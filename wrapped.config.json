@@ -1,0 +1,20 @@
+{
+  "group": "Spookyboyz",
+  "year": 2026,
+  "members": [
+    { "id": "dex", "name": "Dex", "color": "#ff4d5a" },
+    { "id": "mort", "name": "Mort", "color": "#7cff6b" },
+    { "id": "ezra", "name": "Ezra", "color": "#ffd23f" },
+    { "id": "gus", "name": "Gus", "color": "#5bc0ff" },
+    { "id": "wren", "name": "Wren", "color": "#c77dff" }
+  ],
+  "pickTagPrefix": "picked-by-",
+  "awards": [
+    { "category": "Best Kill", "blurb": "You know the one." },
+    { "category": "Best Villain", "blurb": "Most iconic menace of the year." },
+    { "category": "Most Likely to Haunt Your Dreams", "blurb": "Lights stayed on." },
+    { "category": "Erase From Memory", "blurb": "Two hours we're never getting back." },
+    { "category": "Force On a Non-Horror Friend", "blurb": "The gateway drug." }
+  ],
+  "tmdbOverrides": {}
+}

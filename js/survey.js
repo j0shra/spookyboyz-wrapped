@@ -1,0 +1,229 @@
+// The Recount ballot: type your name, re-score every film alone, vote the Spookies, seal it.
+// Answers autosave in this browser; "Seal my ballot" sends them to the Google Sheet (or downloads them in demo mode).
+(() => {
+  const S = window.SURVEY;
+  const CFG = window.SURVEY_CONFIG || {};
+  const app = document.getElementById('survey');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const day = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const stars = r => { const f = Math.floor(r + 1e-9); return '★'.repeat(f) + (r - f >= 0.5 - 1e-9 ? '½' : ''); };
+  const hue = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+  const films = [...S.films].sort((a, b) => a.date.localeCompare(b.date));
+  const norm = s => s.trim().toLowerCase();
+
+  let me = null, ballot = null;
+  const storeKey = id => `spookyboyz-ballot-${S.year}-${id}`;
+  const load = id => { try { return JSON.parse(localStorage.getItem(storeKey(id))); } catch { return null; } };
+  function save() {
+    ballot.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(storeKey(me.id), JSON.stringify(ballot)); } catch { /* private mode: still works, just no autosave */ }
+    progress();
+  }
+  const entry = slug => (ballot.films[slug] = ballot.films[slug] || { seen: true, score: null, quote: '', killGuess: null });
+  const isDone = slug => { const e = ballot.films[slug]; return !!e && (e.seen === false || typeof e.score === 'number'); };
+
+  // ---------- Screen 1: who are you ----------
+  function renderWho(msg = '') {
+    me = null;
+    app.innerHTML = `
+      <section class="sv-who">
+        <div class="kicker">${S.sample ? 'Sample data · ' : ''}Official ballot · ${esc(S.group)} ${S.year}</div>
+        <h1 class="chroma">The Recount</h1>
+        <p class="lede">On the night, we voted together. Now you re-score every film <b>alone</b>. Nobody sees your votes until show night.</p>
+        <form class="sv-name" autocomplete="off">
+          <label for="name">Type your name</label>
+          <div class="row">
+            <input id="name" name="name" list="members" placeholder="Your name" autofocus>
+            <button class="btn" type="submit">Enter ►</button>
+          </div>
+          <datalist id="members">${S.members.map(m => `<option value="${esc(m.name)}">`).join('')}</datalist>
+          <p class="sv-msg">${esc(msg)}</p>
+        </form>
+      </section>`;
+    app.querySelector('form').addEventListener('submit', e => {
+      e.preventDefault();
+      const typed = norm(app.querySelector('#name').value);
+      if (!typed) return;
+      const hit = S.members.find(m => norm(m.name) === typed || m.id === typed)
+        || (S.members.filter(m => norm(m.name).startsWith(typed)).length === 1 ? S.members.find(m => norm(m.name).startsWith(typed)) : null);
+      if (!hit) return renderWho(`“${app.querySelector('#name').value.trim()}” isn’t on the guest list. Use the name the group knows you by.`);
+      me = hit;
+      ballot = load(me.id) || { member: me.id, year: S.year, films: {}, awards: {} };
+      renderBallot();
+    });
+  }
+
+  // ---------- Screen 2: the ballot ----------
+  function posterMini(f) {
+    return f.poster
+      ? `<img class="sv-poster" src="${esc(f.poster)}" alt="">`
+      : `<div class="sv-poster ph" style="--h:${hue(f.title)}"><span>${esc(f.title)}</span></div>`;
+  }
+  function rater(f) {
+    return `<div class="rate" role="group" aria-label="Your score for ${esc(f.title)}">
+      ${[1, 2, 3, 4, 5].map(i => `<span class="star"><i class="fill"></i>
+        <button type="button" class="half l" data-v="${i - 0.5}" aria-label="${i - 0.5} stars"></button>
+        <button type="button" class="half r" data-v="${i}" aria-label="${i} stars"></button></span>`).join('')}
+      <span class="rate-val"></span></div>`;
+  }
+  function filmCard(f, i) {
+    return `<article class="sv-film" id="film-${f.slug}" data-slug="${f.slug}">
+      ${posterMini(f)}
+      <div class="sv-fbody">
+        <div class="sv-num">TAPE ${String(i + 1).padStart(2, '0')}</div>
+        <h3>${esc(f.title)} <span class="dim">${f.year}</span></h3>
+        <div class="sv-meta">Watched ${day(f.date)} · the night’s verdict <span class="stars">${stars(f.official)}</span> ${f.official.toFixed(1)}</div>
+        <div class="sv-rate-row">${rater(f)}
+          <label class="sv-skip"><input type="checkbox" class="seen-off"> Didn’t see it</label></div>
+        <div class="sv-extra">
+          <label>Defend your score <span class="dim">(optional, read out on the night)</span>
+            <input type="text" class="quote" maxlength="140" placeholder="One line. Make it count."></label>
+          <label class="kg">How many people die in it?
+            <input type="number" class="kill" min="0" max="999" inputmode="numeric" placeholder="Guess"></label>
+        </div>
+      </div>
+    </article>`;
+  }
+  function paint(card) {
+    const e = ballot.films[card.dataset.slug] || {};
+    const v = typeof e.score === 'number' ? e.score : 0;
+    card.querySelectorAll('.star').forEach((s, i) => s.style.setProperty('--f', `${Math.max(0, Math.min(1, v - i)) * 100}%`));
+    card.querySelector('.rate-val').textContent = v ? v.toFixed(1) : '';
+    const skip = e.seen === false;
+    card.classList.toggle('skipped', skip);
+    card.classList.toggle('done', isDone(card.dataset.slug));
+    card.querySelector('.seen-off').checked = skip;
+    card.querySelector('.quote').value = e.quote || '';
+    card.querySelector('.kill').value = typeof e.killGuess === 'number' ? e.killGuess : '';
+  }
+  function progress() {
+    const n = films.filter(f => isDone(f.slug)).length;
+    const bar = app.querySelector('.sv-progress');
+    if (!bar) return;
+    bar.querySelector('b').textContent = `${n} / ${films.length}`;
+    bar.querySelector('i').style.width = `${(n / films.length) * 100}%`;
+    const saved = app.querySelector('.sv-saved');
+    if (saved) { saved.textContent = 'saved'; saved.classList.remove('flash'); void saved.offsetWidth; saved.classList.add('flash'); }
+  }
+  function renderBallot() {
+    const done = !!ballot.submittedAt;
+    app.innerHTML = `
+      <header class="sv-bar">
+        <span class="who" style="--c:${me.color}">${esc(me.name)}</span>
+        <div class="sv-progress"><div class="track"><i></i></div><b></b> <span class="dim">rated</span></div>
+        <span class="sv-saved dim"></span>
+        <button class="btn small sv-switch" type="button">Not ${esc(me.name)}?</button>
+      </header>
+      <section class="sv-intro">
+        <div class="kicker">Official ballot · ${esc(S.group)} ${S.year}</div>
+        <h1 class="chroma">${esc(me.name)}, the floor is yours</h1>
+        <p class="lede">Score each film the way you feel about it <b>now</b>, in half stars. Skip any you missed.
+          Your answers save on this device as you go, so you can stop and come back.${CFG.deadline ? ` Seal it by <b>${esc(CFG.deadline)}</b>.` : ''}</p>
+        ${done ? `<p class="sv-note">You sealed a ballot on ${new Date(ballot.submittedAt).toLocaleString()}. Change anything and seal again: the latest one counts.</p>` : ''}
+      </section>
+      <section class="sv-films">${films.map(filmCard).join('')}</section>
+      ${S.awards && S.awards.length ? `<section class="sv-awards">
+        <div class="kicker">And now</div><h2>The Spookies</h2>
+        <p class="lede">One pick per award. Ballots are revealed one by one on the night.</p>
+        ${S.awards.map((a, i) => `<label class="sv-award"><span><b>${esc(a.category)}</b><span class="dim">${esc(a.blurb)}</span></span>
+          <select data-award="${esc(a.category)}"><option value="">Pick a film…</option>
+          ${[...films].sort((x, y) => x.title.localeCompare(y.title)).map(f => `<option value="${f.slug}">${esc(f.title)} (${f.year})</option>`).join('')}</select></label>`).join('')}
+      </section>` : ''}
+      <section class="sv-submit">
+        <div class="sv-missing"></div>
+        <button class="btn big sv-seal" type="button">Seal my ballot</button>
+        <p class="sv-msg"></p>
+      </section>`;
+
+    app.querySelectorAll('.sv-film').forEach(paint);
+    app.querySelectorAll('select[data-award]').forEach(s => (s.value = ballot.awards[s.dataset.award] || ''));
+    progress(); missing();
+
+    app.addEventListener('click', onClick);
+    app.addEventListener('input', onInput);
+    app.addEventListener('change', onInput);
+  }
+  function onClick(e) {
+    if (e.target.closest('.sv-switch')) { teardown(); return renderWho(); }
+    if (e.target.closest('.sv-seal')) return seal();
+    const jump = e.target.closest('[data-jump]');
+    if (jump) { document.getElementById(`film-${jump.dataset.jump}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const half = e.target.closest('.half');
+    if (half) {
+      const card = half.closest('.sv-film'), en = entry(card.dataset.slug), v = +half.dataset.v;
+      en.score = en.score === v ? null : v; // click the same value again to clear it
+      en.seen = true;
+      paint(card); save(); missing();
+    }
+  }
+  function onInput(e) {
+    const card = e.target.closest('.sv-film');
+    if (card) {
+      const en = entry(card.dataset.slug);
+      if (e.target.classList.contains('seen-off')) { en.seen = !e.target.checked; if (!en.seen) en.score = null; paint(card); missing(); }
+      if (e.target.classList.contains('quote')) en.quote = e.target.value.slice(0, 140);
+      if (e.target.classList.contains('kill')) { const n = parseInt(e.target.value, 10); en.killGuess = Number.isFinite(n) && n >= 0 ? n : null; }
+      card.classList.toggle('done', isDone(card.dataset.slug));
+      return save();
+    }
+    const sel = e.target.closest('select[data-award]');
+    if (sel) { if (sel.value) ballot.awards[sel.dataset.award] = sel.value; else delete ballot.awards[sel.dataset.award]; save(); missing(); }
+  }
+  function teardown() { app.removeEventListener('click', onClick); app.removeEventListener('input', onInput); app.removeEventListener('change', onInput); }
+  function missing() {
+    const box = app.querySelector('.sv-missing');
+    if (!box) return;
+    const left = films.filter(f => !isDone(f.slug));
+    const awardsLeft = (S.awards || []).filter(a => !ballot.awards[a.category]);
+    box.innerHTML = !left.length && !awardsLeft.length
+      ? '<p class="up">Every film scored and every award picked. Seal it.</p>'
+      : `<p>${left.length ? `Still to score: ${left.map(f => `<button type="button" class="chip" data-jump="${f.slug}">${esc(f.title)}</button>`).join(' ')}` : ''}
+         ${awardsLeft.length ? `<br>Awards left: ${awardsLeft.map(a => esc(a.category)).join(', ')}` : ''}</p>`;
+  }
+
+  // ---------- Sealing ----------
+  function download(payload) {
+    const blob = new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `spookyboyz-ballot-${me.id}.json` });
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  async function seal() {
+    const left = films.filter(f => !isDone(f.slug)).length;
+    if (left && !confirm(`You haven’t scored ${left} film${left > 1 ? 's' : ''}. Seal anyway? (You can seal again later.)`)) return;
+    const btn = app.querySelector('.sv-seal'), msg = app.querySelector('.sv-submit .sv-msg');
+    const payload = { ...ballot, member: me.id, name: me.name, submittedAt: new Date().toISOString(), key: CFG.key || '' };
+    btn.disabled = true; btn.textContent = 'Sealing…'; msg.textContent = '';
+    if (!CFG.endpoint) {
+      delete payload.key;
+      download(payload);
+      return sealed(true, payload.submittedAt);
+    }
+    try {
+      // text/plain keeps this a "simple" request, so Google Apps Script accepts it without a CORS preflight.
+      const r = await fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      const j = await r.json().catch(() => ({ ok: r.ok }));
+      if (!j.ok) throw new Error(j.error || `Server said ${r.status}`);
+      sealed(false, payload.submittedAt);
+    } catch (err) {
+      btn.disabled = false; btn.textContent = 'Seal my ballot';
+      msg.innerHTML = `Couldn’t send it (${esc(err.message)}). Your answers are still saved here. Try again, or <button type="button" class="chip dl">download your ballot</button> and send the file to whoever runs the show.`;
+      msg.querySelector('.dl').onclick = () => { delete payload.key; download(payload); };
+    }
+  }
+  function sealed(demo, at) {
+    ballot.submittedAt = at; save(); teardown();
+    app.innerHTML = `
+      <section class="sv-who">
+        <div class="stamp on">BALLOT SEALED</div>
+        <h1 class="chroma" style="margin-top:2rem">See you on show night</h1>
+        <p class="lede">${demo
+          ? 'Demo mode: no Google Sheet is connected yet, so your ballot was downloaded as a file instead.'
+          : 'Your votes are in. Nobody sees them until the recount.'}
+          Changed your mind? Come back and seal again: the latest ballot counts.</p>
+        <div class="btnrow"><button class="btn" type="button" id="again">Back to my ballot</button></div>
+      </section>`;
+    app.querySelector('#again').onclick = renderBallot;
+  }
+
+  renderWho();
+})();

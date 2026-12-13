@@ -1,0 +1,226 @@
+// Turns raw WRAPPED data (official Letterboxd score + per-person survey votes)
+// into everything the slides need. Pure functions, no DOM.
+function computeStats(D) {
+  const mean = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+  const sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+  const byId = Object.fromEntries(D.members.map(m => [m.id, m]));
+  const yearStart = new Date(`${D.year}-01-01T00:00:00`);
+  const DAY = 864e5;
+
+  const films = D.films.map(f => {
+    const voters = Object.keys(f.votes);
+    // A film nobody re-scored keeps the night's score, so it still ranks and charts sensibly.
+    const vals = voters.length ? voters.map(id => f.votes[id]) : [f.official];
+    const date = new Date(f.date + 'T12:00:00');
+    const recount = mean(vals);
+    return {
+      ...f, voters, date, recount,
+      delta: recount - f.official,
+      spread: sd(vals), min: Math.min(...vals), max: Math.max(...vals),
+      week: Math.floor((date - yearStart) / DAY / 7),
+      critic: f.official * 20,
+      gapRT: f.official * 20 - f.rt,
+      gapIMDb: f.official * 2 - f.imdb,
+    };
+  }).sort((a, b) => a.date - b.date);
+
+  // ---- The year ----
+  const minutes = films.reduce((s, f) => s + f.runtime, 0);
+  const weeks = [...new Set(films.map(f => f.week))].sort((a, b) => a - b);
+  let streak = 1, best = 1;
+  for (let i = 1; i < weeks.length; i++) {
+    streak = weeks[i] === weeks[i - 1] + 1 ? streak + 1 : 1;
+    best = Math.max(best, streak);
+  }
+  const countBy = (arr, key) => {
+    const c = {};
+    arr.forEach(x => { const k = key(x); c[k] = (c[k] || 0) + 1; });
+    return Object.entries(c).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(b[0]));
+  };
+  const subgenres = countBy(films, f => f.subgenre);
+  const decades = countBy(films, f => `${Math.floor(f.year / 10) * 10}s`)
+    .sort((a, b) => a[0].localeCompare(b[0]));
+  const directors = countBy(films, f => f.director);
+  const oldest = films.reduce((a, b) => (b.year < a.year ? b : a));
+  const longest = films.reduce((a, b) => (b.runtime > a.runtime ? b : a));
+
+  // ---- Critics ----
+  // Only films with a Rotten Tomatoes score take part; the reel is skipped if fewer than 3 have one.
+  const rated = films.filter(f => typeof f.rt === 'number');
+  const byGap = [...rated].sort((a, b) => b.gapRT - a.gapRT);
+  // "We were right" only counts films we actually liked; "critics were right" only films critics loved.
+  const weRight = byGap.filter(f => f.official >= 3).slice(0, 3);
+  const criticsRight = byGap.filter(f => f.rt >= 80).slice(-3).reverse();
+  const withImdb = rated.filter(f => typeof f.imdb === 'number');
+  const avgOfficialPct = mean(rated.map(f => f.critic));
+  const avgRT = mean(rated.map(f => f.rt));
+  const avgIMDbPct = mean(withImdb.map(f => f.imdb * 10));
+  const corr = (xs, ys) => {
+    const mx = mean(xs), my = mean(ys);
+    const num = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0);
+    return num / Math.sqrt(xs.reduce((s, x) => s + (x - mx) ** 2, 0) * ys.reduce((s, y) => s + (y - my) ** 2, 0));
+  };
+  const corrRT = rated.length > 2 ? corr(rated.map(f => f.official), rated.map(f => f.rt)) : 0;
+  const corrIMDb = withImdb.length > 2 ? corr(withImdb.map(f => f.official), withImdb.map(f => f.imdb)) : 0;
+
+  // ---- The recount ----
+  const rankBy = (key) => [...films].sort((a, b) => b[key] - a[key] || b.recount - a.recount || a.title.localeCompare(b.title));
+  const officialRank = rankBy('official');
+  const recountRank = rankBy('recount');
+  films.forEach(f => {
+    f.officialPos = officialRank.indexOf(f) + 1;
+    f.recountPos = recountRank.indexOf(f) + 1;
+  });
+  const byDelta = [...films].sort((a, b) => a.delta - b.delta);
+  const remorse = byDelta[0];
+  const grower = byDelta[byDelta.length - 1];
+  const reveals = [...films].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 6)
+    .sort((a, b) => Math.abs(a.delta) - Math.abs(b.delta)); // save the biggest for last
+  const overturned = films.filter(f => Math.abs(f.delta) >= 0.5);
+
+  // ---- The boyz ----
+  const allMembers = D.members.map(m => {
+    const mine = films.filter(f => m.id in f.votes);
+    const dev = mine.filter(f => f.voters.length > 1).map(f => {
+      const others = f.voters.filter(id => id !== m.id).map(id => f.votes[id]);
+      return f.votes[m.id] - mean(others);
+    });
+    const picks = films.filter(f => f.pickedBy === m.id);
+    const sortedPicks = [...picks].sort((a, b) => b.recount - a.recount);
+    return {
+      ...m,
+      attended: mine.length,
+      missed: films.length - mine.length,
+      avgVote: mean(mine.map(f => f.votes[m.id])),
+      generosity: mean(dev),
+      volatility: sd(dev),
+      drift: mean(mine.map(f => Math.abs(f.votes[m.id] - f.official))),
+      fives: mine.filter(f => f.votes[m.id] === 5).length,
+      picks, pickAvg: picks.length ? mean(picks.map(f => f.recount)) : 0,
+      bestPick: sortedPicks[0], worstPick: sortedPicks[sortedPicks.length - 1],
+      draggedDown: [],
+    };
+  });
+  const mById = Object.fromEntries(allMembers.map(m => [m.id, m]));
+  // Only people who actually scored something get archetypes, pairings and leaderboards.
+  const members = allMembers.filter(m => m.attended > 0);
+
+  // Who dragged it down: lowest vote, strictly alone at the bottom, ≥1 star below everyone else's average.
+  films.forEach(f => {
+    if (f.voters.length < 3) return;
+    const sorted = [...f.voters].sort((a, b) => f.votes[a] - f.votes[b]);
+    const lo = sorted[0];
+    if (f.votes[lo] === f.votes[sorted[1]]) return;
+    const others = mean(sorted.slice(1).map(id => f.votes[id]));
+    const gap = others - f.votes[lo];
+    if (gap >= 1) mById[lo].draggedDown.push({ film: f, gap });
+  });
+  members.forEach(m => m.draggedDown.sort((a, b) => b.gap - a.gap));
+
+  // Archetypes: greedy, one per person, in priority order.
+  const ARCH = [
+    { title: 'The Final Girl', blurb: 'Most generous rater. Sees the good in every masked maniac.', score: m => m.generosity,
+      stat: m => `${Math.abs(m.generosity).toFixed(2)} stars above everyone else, on average` },
+    { title: 'The Killer', blurb: 'Harshest rater. No film leaves alive.', score: m => -m.generosity,
+      stat: m => `${Math.abs(m.generosity).toFixed(2)} stars below everyone else, on average` },
+    { title: 'The Ghost', blurb: 'Missed the most movie nights. Here in spirit.', score: m => m.missed,
+      stat: m => `Missed ${m.missed} of ${films.length} nights` },
+    { title: 'The Jump Scare', blurb: 'Most unpredictable scores. Nobody saw that coming.', score: m => m.volatility,
+      stat: m => `Swing of ±${m.volatility.toFixed(2)} stars from the group` },
+    { title: 'The Cult Leader', blurb: 'Their picks scored the highest. The flock follows.', score: m => m.pickAvg,
+      stat: m => `Picks averaged ${m.pickAvg.toFixed(2)}★` },
+    { title: 'The Survivor', blurb: 'Closest to the group on everything. Suspiciously normal.', score: m => -Math.abs(m.generosity),
+      stat: m => `Only ${Math.abs(m.generosity).toFixed(2)} stars from consensus` },
+  ];
+  const unassigned = new Set(members.map(m => m.id));
+  for (const a of ARCH) {
+    if (!unassigned.size) break;
+    const pick = [...unassigned].map(id => mById[id]).sort((x, y) => a.score(y) - a.score(x))[0];
+    pick.archetype = { title: a.title, blurb: a.blurb, stat: a.stat(pick) };
+    unassigned.delete(pick.id);
+  }
+  // Anyone left (groups bigger than the archetype list) becomes a Survivor.
+  unassigned.forEach(id => { mById[id].archetype = { title: 'The Survivor', blurb: ARCH[5].blurb, stat: ARCH[5].stat(mById[id]) }; });
+
+  // Agreement matrix: mean absolute difference on shared films.
+  const pairs = [];
+  const gap = {};
+  members.forEach(a => {
+    gap[a.id] = {};
+    members.forEach(b => {
+      if (a.id === b.id) { gap[a.id][b.id] = null; return; }
+      const shared = films.filter(f => a.id in f.votes && b.id in f.votes);
+      const g = shared.length ? mean(shared.map(f => Math.abs(f.votes[a.id] - f.votes[b.id]))) : null;
+      gap[a.id][b.id] = g;
+      if (a.id < b.id && g != null) pairs.push({ a, b, gap: g, shared: shared.length });
+    });
+  });
+  pairs.sort((x, y) => x.gap - y.gap);
+  members.forEach(m => {
+    const others = members.filter(o => o.id !== m.id && gap[m.id][o.id] != null);
+    others.sort((x, y) => gap[m.id][x.id] - gap[m.id][y.id]);
+    m.soulmate = others[0];
+    m.nemesis = others[others.length - 1];
+  });
+
+  // Film superlatives
+  const divisive = [...films].sort((a, b) => b.spread - a.spread)[0];
+  const banger = [...films].sort((a, b) => b.min - a.min || b.recount - a.recount)[0];
+  const dud = [...films].sort((a, b) => a.max - b.max || a.recount - b.recount)[0];
+
+  // ---- Body count (outside data: kill counts, jump scares, dog deaths) ----
+  const withKills = films.filter(f => typeof f.kills === 'number');
+  let body = null;
+  if (withKills.length) {
+    const totalKills = withKills.reduce((s, f) => s + f.kills, 0);
+    const killMinutes = withKills.reduce((s, f) => s + f.runtime, 0);
+    const deadliest = [...withKills].sort((a, b) => b.kills - a.kills);
+    const withJumps = films.filter(f => typeof f.jumps === 'number');
+    const jumpiest = [...withJumps].sort((a, b) => b.jumps / b.runtime - a.jumps / a.runtime);
+    // Over/under: everyone's kill-count guesses vs the real number.
+    const guessers = D.members.map(m => {
+      const g = withKills.filter(f => f.killGuesses && m.id in f.killGuesses)
+        .map(f => ({ film: f, guess: f.killGuesses[m.id], err: f.killGuesses[m.id] - f.kills }));
+      return { member: mById[m.id], n: g.length, avgErr: g.length ? mean(g.map(x => Math.abs(x.err))) : null,
+        bias: g.length ? mean(g.map(x => x.err)) : 0, worst: [...g].sort((a, b) => Math.abs(b.err) - Math.abs(a.err))[0],
+        bullseyes: g.filter(x => x.err === 0).length };
+    }).filter(g => g.n).sort((a, b) => a.avgErr - b.avgErr);
+    body = {
+      totalKills, perHour: totalKills / (killMinutes / 60), everyMin: killMinutes / totalKills,
+      deadliest, safest: deadliest[deadliest.length - 1],
+      corrKills: withKills.length > 2 ? corr(withKills.map(f => f.kills), withKills.map(f => f.recount)) : 0,
+      totalJumps: withJumps.reduce((s, f) => s + f.jumps, 0),
+      totalMajor: withJumps.reduce((s, f) => s + (f.majorJumps || 0), 0),
+      jumpiest, corrJumps: withJumps.length > 2 ? corr(withJumps.map(f => f.jumps), withJumps.map(f => f.recount)) : 0,
+      dogs: films.filter(f => f.dog === true), dogKnown: films.filter(f => typeof f.dog === 'boolean').length,
+      guessers, estimated: withKills.filter(f => f.killSource === 'group estimate').length,
+    };
+  }
+
+  // ---- Awards ----
+  const titleMap = Object.fromEntries(films.map(f => [f.title, f]));
+  // Awards nobody has voted on yet (e.g. before ballots are imported) are left out of the show.
+  const awards = (D.awards || []).filter(a => a.ballots && Object.keys(a.ballots).length).map(a => {
+    const tally = {};
+    Object.entries(a.ballots).forEach(([id, t]) => { (tally[t] = tally[t] || []).push(id); });
+    const ranked = Object.entries(tally).sort((x, y) => y[1].length - x[1].length);
+    const top = ranked[0][1].length;
+    return { ...a, ranked, winners: ranked.filter(r => r[1].length === top).map(r => titleMap[r[0]] || { title: r[0] }) };
+  });
+
+  return {
+    group: D.group, year: D.year, sample: !!D.sample,
+    films, members, byId: mById,
+    year_: { minutes, nights: films.length, streak: best, weeks, subgenres, decades, directors, oldest, longest },
+    critics: rated.length >= 3 ? { rated, weRight, criticsRight, avgOfficialPct, avgRT, avgIMDbPct, corrRT, corrIMDb } : null,
+    recount: { officialRank, recountRank, remorse, grower, reveals, overturned },
+    boyz: { pairs, gap, divisive, banger, dud },
+    body,
+    awards,
+  };
+}
+
+function signed(x, digits = 2) {
+  const v = Math.abs(x).toFixed(digits);
+  return (x > 0 ? '+' : x < 0 ? '−' : '±') + v;
+}

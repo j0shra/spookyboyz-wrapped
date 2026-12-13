@@ -1,0 +1,429 @@
+"""Build the show's data from the group's Letterboxd export.
+
+    python3 scripts/build_data.py data/letterboxd/          # the unzipped export folder (or its diary.csv)
+
+What it does, per film watched in the configured year:
+  1. Reads diary.csv: title, year, watch date, the group's rating (the official score), tags (who picked it).
+  2. Finds the film on TMDB: runtime, director, cast, keywords (for the subgenre), poster, backdrop, trailer.
+  3. Gets IMDb / Rotten Tomatoes / Metacritic from OMDb, and a title logo from fanart.tv.
+  4. Downloads the artwork into assets/ so the site never depends on TMDB during the show.
+  5. Merges data/outside.csv (kills, jump scares, dog, who picked it, subgenre fixes). Creates it if missing.
+  6. Writes js/data.js (for the show) and js/survey-films.js (for the survey; no votes).
+
+Votes already imported with import_ballots.py are kept, so you can rebuild at any time.
+API keys come from .env or the environment: TMDB_API_KEY (required), OMDB_API_KEY, FANART_API_KEY (optional).
+Every API answer is cached in .cache/, so re-runs are fast and free. --refresh ignores the cache.
+"""
+import argparse
+import csv
+import hashlib
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CACHE = ROOT / ".cache" / "http"
+UA = "spookyboyz-wrapped/1.0 (personal year-in-review site)"
+TMDB_API = "https://api.themoviedb.org/3"
+TMDB_IMG = "https://image.tmdb.org/t/p/"
+PREFIX = "window.WRAPPED = "
+REFRESH = False
+
+# First match wins. Terms are compared against TMDB keyword names.
+SUBGENRES = [
+    ("Found Footage", ["found footage", "mockumentary", "faux documentary"]),
+    ("Vampire", ["vampire"]),
+    ("Slasher", ["slasher", "serial killer", "masked killer", "killer"]),
+    ("Possession", ["possession", "demonic possession", "exorcism", "demon"]),
+    ("Folk Horror", ["folk horror", "witch", "witchcraft", "paganism", "pagan"]),
+    ("Body Horror", ["body horror", "mutation", "transformation", "body modification"]),
+    ("Creature", ["monster", "creature", "creature feature", "alien", "zombie", "werewolf", "shark", "giant animal", "cave"]),
+    ("Supernatural", ["ghost", "haunted house", "haunting", "curse", "supernatural", "paranormal"]),
+    ("Psychological", ["psychological horror", "psychological thriller", "gaslighting"]),
+]
+OUTSIDE_COLUMNS = ["slug", "title", "year", "picked_by", "subgenre", "kills", "kill_source", "jumps", "major_jumps", "dog", "notes"]
+
+
+# ---------- plumbing ----------
+def load_env():
+    env = ROOT / ".env"
+    if env.exists():
+        for line in env.read_text().splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def http_json(url, headers=None):
+    """GET JSON with a disk cache keyed by the request. 404 → None. Retries on 429/5xx."""
+    key = hashlib.sha1((url + json.dumps(headers or {}, sort_keys=True)).encode()).hexdigest()
+    path = CACHE / f"{key}.json"
+    if path.exists() and not REFRESH:
+        return json.loads(path.read_text())
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json", **(headers or {})})
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                data = json.loads(r.read().decode("utf-8"))
+            break
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                data = None
+                break
+            if e.code in (429, 500, 502, 503, 504) and attempt < 4:
+                time.sleep(1.5 * 2 ** attempt)
+                continue
+            raise RuntimeError(f"HTTP {e.code} from {urllib.parse.urlsplit(url).netloc}") from None
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data))
+    return data
+
+
+def download(url, dest):
+    """Save an image once; returns the site-relative path, or None if it failed."""
+    dest = ROOT / dest
+    if not dest.exists() or REFRESH:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                dest.write_bytes(r.read())
+        except Exception as e:  # noqa: BLE001 - artwork is nice-to-have
+            print(f"  ! couldn't download {url} ({e})")
+            return None
+    return dest.relative_to(ROOT).as_posix()
+
+
+def slugify(title, year):
+    return re.sub(r"[^a-z0-9]+", "-", title.lower().replace("&", "and")).strip("-") + f"-{year}"
+
+
+def norm(s):
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def to_int(v):
+    try:
+        return int(str(v).strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def to_bool(v):
+    v = str(v or "").strip().lower()
+    return True if v in ("y", "yes", "true", "1", "dies") else False if v in ("n", "no", "false", "0", "lives") else None
+
+
+# ---------- sources ----------
+class TMDB:
+    def __init__(self, key):
+        self.key = key
+        self.bearer = key.startswith("eyJ")  # the long "API Read Access Token"
+
+    def get(self, path, **params):
+        if not self.bearer:
+            params["api_key"] = self.key
+        headers = {"Authorization": f"Bearer {self.key}"} if self.bearer else None
+        return http_json(f"{TMDB_API}{path}?{urllib.parse.urlencode(params)}", headers)
+
+    def match(self, title, year, override=None):
+        """Return (tmdb_id, sure?) for a Letterboxd title + year."""
+        if override:
+            return int(override), True
+        results = (self.get("/search/movie", query=title, year=year, include_adult="false") or {}).get("results") or []
+        if not results:
+            results = (self.get("/search/movie", query=title, include_adult="false") or {}).get("results") or []
+        if not results:
+            return None, False
+
+        def rank(m):
+            same_title = norm(title) in (norm(m.get("title")), norm(m.get("original_title")))
+            y = to_int((m.get("release_date") or "")[:4])
+            return (same_title, y == year, y is not None and abs(y - year) <= 1, m.get("popularity") or 0)
+
+        best = max(results, key=rank)
+        r = rank(best)
+        return best["id"], bool(r[0] and r[1])
+
+    def details(self, tmdb_id):
+        return self.get(f"/movie/{tmdb_id}", append_to_response="credits,videos,keywords,images,external_ids",
+                        include_image_language="en,null")
+
+
+def omdb_scores(key, imdb_id):
+    if not key or not imdb_id:
+        return {}
+    d = http_json(f"https://www.omdbapi.com/?{urllib.parse.urlencode({'i': imdb_id, 'apikey': key})}") or {}
+    if d.get("Response") == "False":
+        return {}
+    out = {}
+    try:
+        out["imdb"] = float(d.get("imdbRating"))
+    except (TypeError, ValueError):
+        pass
+    for r in d.get("Ratings") or []:
+        if r.get("Source") == "Rotten Tomatoes":
+            out["rt"] = to_int(str(r.get("Value", "")).rstrip("%"))
+    out["metacritic"] = to_int(d.get("Metascore"))
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def fanart_logo(key, tmdb_id):
+    if not key:
+        return None
+    d = http_json(f"https://webservice.fanart.tv/v3/movies/{tmdb_id}?{urllib.parse.urlencode({'api_key': key})}") or {}
+    logos = (d.get("hdmovielogo") or []) + (d.get("movielogo") or [])
+    logos = [l for l in logos if l.get("url")]
+    if not logos:
+        return None
+    best = max(logos, key=lambda l: (l.get("lang") == "en", l in (d.get("hdmovielogo") or []), to_int(l.get("likes")) or 0))
+    return best["url"]
+
+
+def pick_trailer(videos):
+    yt = [v for v in videos if v.get("site") == "YouTube" and v.get("key") and v.get("type") in ("Trailer", "Teaser")]
+    if not yt:
+        return None
+    # Trailer over teaser, official over fan uploads, English first, then the oldest (the original release trailer).
+    yt.sort(key=lambda v: (v.get("type") != "Trailer", not v.get("official"), v.get("iso_639_1") not in ("en", None),
+                           v.get("published_at") or ""))
+    v = yt[0]
+    return {"site": "YouTube", "key": v["key"], "name": v.get("name") or "Trailer"}
+
+
+def subgenre_for(details):
+    kws = [k.get("name", "").lower() for k in ((details.get("keywords") or {}).get("keywords") or [])]
+    for name, terms in SUBGENRES:
+        if any(t == k or t in k.split() or (" " in t and t in k) for t in terms for k in kws):
+            return name
+    genres = {g.get("name") for g in details.get("genres") or []}
+    if "Comedy" in genres:
+        return "Horror Comedy"
+    if "Science Fiction" in genres:
+        return "Sci-Fi Horror"
+    if "Thriller" in genres or "Mystery" in genres:
+        return "Psychological"
+    return "Horror"
+
+
+def read_letterboxd(src, year):
+    src = Path(src).expanduser()
+    path = src / "diary.csv" if src.is_dir() else src
+    if not path.exists():
+        sys.exit(f"Can't find {path}. Point this at the unzipped Letterboxd export folder, or its diary.csv.")
+    films, notes = {}, []
+    with path.open(newline="", encoding="utf-8-sig") as fh:
+        for row in csv.DictReader(fh):
+            watched = (row.get("Watched Date") or row.get("Date") or "").strip()
+            if not watched.startswith(str(year)):
+                continue
+            title, y = (row.get("Name") or "").strip(), to_int(row.get("Year"))
+            if not title or not y:
+                continue
+            try:
+                rating = float(row.get("Rating") or "")
+            except ValueError:
+                notes.append(f"{title} ({y}) has no rating in Letterboxd, so it was left out")
+                continue
+            slug = slugify(title, y)
+            if slug in films:
+                notes.append(f"{title} ({y}) was logged twice; using the first watch ({films[slug]['date']})")
+                continue
+            tags = [t.strip().lower() for t in (row.get("Tags") or "").split(",") if t.strip()]
+            films[slug] = {"slug": slug, "title": title, "year": y, "date": watched, "official": rating,
+                           "letterboxd": (row.get("Letterboxd URI") or "").strip() or None, "tags": tags}
+    return sorted(films.values(), key=lambda f: f["date"]), notes
+
+
+def read_outside(path):
+    if not path.exists():
+        return {}
+    with path.open(newline="", encoding="utf-8-sig") as fh:
+        return {r["slug"].strip(): r for r in csv.DictReader(fh) if (r.get("slug") or "").strip()}
+
+
+def write_outside(path, films, existing):
+    """Keep every filled-in value; add a row for any new film."""
+    rows = [existing.get(f["slug"]) or {"slug": f["slug"], "title": f["title"], "year": f["year"]} for f in films]
+    rows += [r for s, r in existing.items() if s not in {f["slug"] for f in films}]  # never drop someone's typing
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=OUTSIDE_COLUMNS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def read_existing(path):
+    if not path.exists():
+        return None
+    text = path.read_text()
+    try:
+        return json.loads(text[text.index(PREFIX) + len(PREFIX):].rstrip().rstrip(";"))
+    except ValueError:
+        return None
+
+
+# ---------- main ----------
+def main():
+    global REFRESH
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("letterboxd", help="unzipped Letterboxd export folder, or its diary.csv")
+    ap.add_argument("--config", type=Path, default=ROOT / "wrapped.config.json")
+    ap.add_argument("--outside", type=Path, default=ROOT / "data" / "outside.csv", help="hand-filled sheet")
+    ap.add_argument("--out", type=Path, default=ROOT / "js" / "data.js")
+    ap.add_argument("--no-images", action="store_true", help="skip downloading artwork")
+    ap.add_argument("--refresh", action="store_true", help="ignore cached API answers and re-download artwork")
+    args = ap.parse_args()
+    REFRESH = args.refresh
+
+    load_env()
+    cfg = json.loads(args.config.read_text())
+    tmdb_key = os.environ.get("TMDB_API_KEY", "").strip()
+    if not tmdb_key:
+        sys.exit("TMDB_API_KEY isn't set. Copy .env.example to .env and add your free TMDB key.")
+    omdb_key = os.environ.get("OMDB_API_KEY", "").strip()
+    fanart_key = os.environ.get("FANART_API_KEY", "").strip()
+    tmdb = TMDB(tmdb_key)
+    members = {m["id"]: m for m in cfg["members"]}
+    by_name = {norm(m["name"]): m["id"] for m in cfg["members"]}
+    prefix = cfg.get("pickTagPrefix", "picked-by-").lower()
+    overrides = cfg.get("tmdbOverrides") or {}
+
+    films, notes = read_letterboxd(args.letterboxd, cfg["year"])
+    if not films:
+        sys.exit(f"No rated films watched in {cfg['year']} found in the export.")
+    outside = read_outside(args.outside)
+    existing = read_existing(args.out)
+    keep_votes = existing is not None and not existing.get("sample")
+    old = {f.get("slug"): f for f in (existing or {}).get("films", [])} if keep_votes else {}
+
+    print(f"{len(films)} films watched in {cfg['year']}. Looking them up…")
+    check, no_rt, out_films = [], [], []
+    for i, f in enumerate(films, start=1):
+        tmdb_id, sure = tmdb.match(f["title"], f["year"], overrides.get(f["slug"]))
+        if not tmdb_id:
+            notes.append(f"{f['title']} ({f['year']}): not found on TMDB. Add its id under tmdbOverrides in the config.")
+            d = {}
+        else:
+            d = tmdb.details(tmdb_id) or {}
+            if not sure:
+                check.append(f"{f['title']} ({f['year']}) → {d.get('title')} ({(d.get('release_date') or '')[:4]}) "
+                             f"https://www.themoviedb.org/movie/{tmdb_id}")
+        print(f"  [{i:>2}/{len(films)}] {f['title']} ({f['year']})"
+              + ("  ← not on TMDB" if not tmdb_id else "" if sure else "  ← check this match"))
+
+        crew = (d.get("credits") or {}).get("crew") or []
+        cast_raw = sorted((d.get("credits") or {}).get("cast") or [], key=lambda c: c.get("order", 99))[:6]
+        imdb_id = d.get("imdb_id") or (d.get("external_ids") or {}).get("imdb_id")
+        scores = omdb_scores(omdb_key, imdb_id)
+        if "rt" not in scores:
+            no_rt.append(f["title"])
+        row = outside.get(f["slug"], {})
+
+        picked = norm(row.get("picked_by"))
+        picked = picked if picked in members else by_name.get(picked)
+        if not picked:
+            for t in f["tags"]:
+                name = norm(t[len(prefix):]) if t.startswith(prefix) else None
+                picked = name if name in members else by_name.get(name or "")
+                if picked:
+                    break
+
+        art = {}
+        if d and not args.no_images:
+            if d.get("poster_path"):
+                art["poster"] = download(f"{TMDB_IMG}w500{d['poster_path']}", f"assets/posters/{f['slug']}.jpg")
+            if d.get("backdrop_path"):
+                art["backdrop"] = download(f"{TMDB_IMG}w1280{d['backdrop_path']}", f"assets/backdrops/{f['slug']}.jpg")
+            logo_url = fanart_logo(fanart_key, tmdb_id)
+            if not logo_url:
+                logos = sorted((d.get("images") or {}).get("logos") or [], key=lambda l: l.get("iso_639_1") != "en")
+                logo_url = f"{TMDB_IMG}w500{logos[0]['file_path']}" if logos else None
+            if logo_url:
+                ext = Path(urllib.parse.urlsplit(logo_url).path).suffix or ".png"
+                art["logo"] = download(logo_url, f"assets/logos/{f['slug']}{ext}")
+        cast = []
+        for c in cast_raw:
+            person = {"name": c.get("name"), "character": c.get("character") or ""}
+            if c.get("profile_path") and not args.no_images:
+                person["profile"] = download(f"{TMDB_IMG}w185{c['profile_path']}", f"assets/cast/{c.get('id')}.jpg")
+            cast.append(person)
+
+        kills = to_int(row.get("kills"))
+        film = {
+            "id": f"f{i:02d}", "slug": f["slug"], "title": f["title"], "year": f["year"],
+            "director": " & ".join(c["name"] for c in crew if c.get("job") == "Director") or "Unknown",
+            "runtime": d.get("runtime") or 90,
+            "subgenre": (row.get("subgenre") or "").strip() or (subgenre_for(d) if d else "Horror"),
+            "date": f["date"], "pickedBy": picked, "official": f["official"],
+            "rt": scores.get("rt"), "imdb": scores.get("imdb"), "metacritic": scores.get("metacritic"),
+            "tmdbId": tmdb_id, "imdbId": imdb_id, "letterboxd": f["letterboxd"],
+            "trailer": pick_trailer((d.get("videos") or {}).get("results") or []),
+            "cast": cast, "budget": d.get("budget") or None, "revenue": d.get("revenue") or None,
+            **{k: v for k, v in art.items() if v},
+            # Ballot data is filled in by import_ballots.py; kept across rebuilds.
+            "votes": old.get(f["slug"], {}).get("votes", {}),
+            "quotes": old.get(f["slug"], {}).get("quotes", {}),
+            "killGuesses": old.get(f["slug"], {}).get("killGuesses", {}),
+        }
+        if kills is not None:
+            film.update(kills=kills, killSource=(row.get("kill_source") or "").strip() or "hand count")
+        for col, key in (("jumps", "jumps"), ("major_jumps", "majorJumps")):
+            if to_int(row.get(col)) is not None:
+                film[key] = to_int(row.get(col))
+        if to_bool(row.get("dog")) is not None:
+            film["dog"] = to_bool(row.get("dog"))
+        out_films.append({k: v for k, v in film.items() if v is not None or k in ("pickedBy",)})
+
+    old_awards = {a["category"]: a.get("ballots", {}) for a in (existing or {}).get("awards", [])} if keep_votes else {}
+    data = {
+        "group": cfg["group"], "year": cfg["year"], "sample": False, "members": cfg["members"],
+        "films": out_films,
+        "awards": [{**a, "ballots": old_awards.get(a["category"], {})} for a in cfg.get("awards", [])],
+    }
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text("// Built by scripts/build_data.py from the Letterboxd export, TMDB, OMDb and fanart.tv.\n"
+                        + PREFIX + json.dumps(data, indent=1, ensure_ascii=False) + ";\n")
+    survey = {
+        "group": cfg["group"], "year": cfg["year"], "sample": False, "members": cfg["members"],
+        "films": [{k: f.get(k) for k in ("slug", "title", "year", "date", "official", "poster")} for f in out_films],
+        "awards": cfg.get("awards", []),
+    }
+    (args.out.parent / "survey-films.js").write_text(
+        "// Built by scripts/build_data.py. Films for the survey; contains NO votes.\n"
+        "window.SURVEY = " + json.dumps(survey, indent=1, ensure_ascii=False) + ";\n")
+    write_outside(args.outside, out_films, outside)
+
+    # ---------- report ----------
+    print(f"\nWrote {args.out.relative_to(ROOT) if args.out.is_relative_to(ROOT) else args.out} and js/survey-films.js "
+          f"({len(out_films)} films{', votes kept' if keep_votes and any(f['votes'] for f in out_films) else ''}).")
+    if check:
+        print("\nCHECK THESE MATCHES (fix wrong ones with tmdbOverrides in wrapped.config.json):\n  " + "\n  ".join(check))
+    no_pick = [f["title"] for f in out_films if not f.get("pickedBy")]
+    if no_pick:
+        print(f"\nNO PICKER ({len(no_pick)}): tag them '{prefix}<name>' in Letterboxd or fill picked_by in "
+              f"{args.outside.name}:\n  " + ", ".join(no_pick))
+    if not omdb_key:
+        print("\nNo OMDB_API_KEY: IMDb, Rotten Tomatoes and Metacritic scores were skipped.")
+    elif no_rt:
+        print(f"\nNO ROTTEN TOMATOES SCORE ({len(no_rt)}): " + ", ".join(no_rt))
+    if not fanart_key:
+        print("\nNo FANART_API_KEY: title logos come from TMDB only (fewer of them).")
+    no_trailer = [f["title"] for f in out_films if not f.get("trailer")]
+    if no_trailer:
+        print(f"\nNO TRAILER FOUND: " + ", ".join(no_trailer))
+    blank = sum(1 for f in out_films if "kills" not in f)
+    print(f"\nOutside data: {len(out_films) - blank} of {len(out_films)} films have kill counts. "
+          f"Fill in {args.outside.relative_to(ROOT) if args.outside.is_relative_to(ROOT) else args.outside} and run this again.")
+    if notes:
+        print("\nNOTES:\n  " + "\n  ".join(notes))
+
+
+if __name__ == "__main__":
+    main()

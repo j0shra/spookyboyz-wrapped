@@ -1,0 +1,192 @@
+"""Load sealed survey ballots into the show's data.
+
+Takes the Google Sheet export (File → Download → CSV of the "Ballots" tab) and/or
+ballot .json files downloaded in demo mode, keeps each person's LATEST ballot, and
+rewrites every film's votes, quotes, kill-count guesses and the Spookies ballots in js/data.js.
+
+Everything else in data.js (films, scores, art, kill counts) is left alone.
+
+    python3 scripts/import_ballots.py ~/Downloads/Ballots.csv --dry-run   # report only
+    python3 scripts/import_ballots.py ~/Downloads/Ballots.csv             # write js/data.js
+    python3 scripts/import_ballots.py Ballots.csv dex.json --deadline 2027-01-09T23:59
+
+Votes from anyone with no ballot are removed: after an import, the show reflects ballots only.
+"""
+import argparse
+import csv
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PREFIX = "window.WRAPPED = "
+VALID_SCORES = {x / 2 for x in range(1, 11)}  # 0.5 … 5.0
+
+
+def read_data(path):
+    text = path.read_text()
+    start = text.index(PREFIX) + len(PREFIX)
+    return json.loads(text[start:].rstrip().rstrip(";"))
+
+
+def write_data(path, data):
+    path.write_text("// Votes loaded by scripts/import_ballots.py from sealed survey ballots.\n"
+                    + PREFIX + json.dumps(data, indent=1, ensure_ascii=False) + ";\n")
+
+
+def parse_time(s):
+    if not s:
+        return None
+    s = str(s).strip()
+    for fmt in (None, "%m/%d/%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%m/%d/%Y"):
+        try:
+            t = datetime.fromisoformat(s.replace("Z", "+00:00")) if fmt is None else datetime.strptime(s, fmt)
+            return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def load_ballots(paths, problems):
+    """Yield (ballot, source label) from Sheet CSV exports and .json ballot files."""
+    csv.field_size_limit(10_000_000)
+    for p in paths:
+        p = Path(p).expanduser()
+        files = sorted(p.glob("*.json")) + sorted(p.glob("*.csv")) if p.is_dir() else [p]
+        for f in files:
+            if not f.exists():
+                problems.append(f"{f}: file not found")
+                continue
+            if f.suffix.lower() == ".json":
+                try:
+                    yield json.loads(f.read_text()), f.name
+                except json.JSONDecodeError as e:
+                    problems.append(f"{f.name}: not valid JSON ({e})")
+                continue
+            with f.open(newline="", encoding="utf-8-sig") as fh:
+                for i, row in enumerate(csv.reader(fh), start=1):
+                    cell = next((c for c in reversed(row) if c.strip().startswith("{")), None)
+                    if cell is None:
+                        continue  # header or blank row
+                    try:
+                        b = json.loads(cell)
+                    except json.JSONDecodeError as e:
+                        problems.append(f"{f.name} row {i}: ballot JSON is broken ({e})")
+                        continue
+                    b.setdefault("submittedAt", row[0] if row else None)
+                    yield b, f"{f.name} row {i}"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("sources", nargs="+", help="Sheet CSV export(s), ballot .json file(s), or a folder of them")
+    ap.add_argument("--data", default=ROOT / "js" / "data.js", type=Path, help="data file to read (default js/data.js)")
+    ap.add_argument("--out", type=Path, help="where to write (default: same as --data)")
+    ap.add_argument("--deadline", help="ignore ballots sealed after this time, e.g. 2027-01-09T23:59")
+    ap.add_argument("--dry-run", action="store_true", help="print the report, write nothing")
+    args = ap.parse_args()
+
+    data = read_data(args.data)
+    members = {m["id"]: m for m in data["members"]}
+    by_name = {m["name"].strip().lower(): m["id"] for m in data["members"]}
+    films = {f.get("slug"): f for f in data["films"]}
+    if None in films:
+        sys.exit("Films in the data file have no 'slug'. Regenerate it with the current scripts first.")
+    deadline = parse_time(args.deadline) if args.deadline else None
+    if args.deadline and not deadline:
+        sys.exit(f"Couldn't read --deadline {args.deadline!r}. Use a form like 2027-01-09T23:59.")
+
+    problems, late = [], []
+    latest, counts = {}, {}
+    for b, src in load_ballots(args.sources, problems):
+        mid = str(b.get("member", "")).strip().lower()
+        mid = mid if mid in members else by_name.get(str(b.get("name", "")).strip().lower())
+        if not mid:
+            problems.append(f"{src}: ballot from unknown member {b.get('member') or b.get('name')!r}, skipped")
+            continue
+        when = parse_time(b.get("submittedAt"))
+        if deadline and when and when > deadline:
+            late.append(f"{members[mid]['name']} ({src}, sealed {when:%b %d %H:%M})")
+            continue
+        counts[mid] = counts.get(mid, 0) + 1
+        key = when or datetime.min.replace(tzinfo=timezone.utc)
+        if mid not in latest or key >= latest[mid][0]:
+            latest[mid] = (key, b, src)
+
+    # Wipe ballot-derived fields, then rebuild them from the latest ballot per person.
+    for f in data["films"]:
+        f["votes"], f["quotes"], f["killGuesses"] = {}, {}, {}
+    award_names = {a["category"] for a in data.get("awards", [])}
+    for a in data.get("awards", []):
+        a["ballots"] = {}
+
+    lines = []
+    for mid in members:
+        if mid not in latest:
+            continue
+        when, b, src = latest[mid]
+        scored = skipped = awards = 0
+        for slug, e in (b.get("films") or {}).items():
+            film = films.get(slug)
+            if film is None:
+                problems.append(f"{members[mid]['name']}: film {slug!r} isn't in the data file, ignored")
+                continue
+            if not isinstance(e, dict) or e.get("seen") is False:
+                skipped += 1
+                continue
+            score = e.get("score")
+            if isinstance(score, (int, float)) and float(score) in VALID_SCORES:
+                film["votes"][mid] = float(score)
+                scored += 1
+            elif score is not None:
+                problems.append(f"{members[mid]['name']}: score {score!r} for {film['title']} isn't 0.5–5 in halves, ignored")
+            quote = str(e.get("quote") or "").strip()[:140]
+            if quote and mid in film["votes"]:
+                film["quotes"][mid] = quote
+            kg = e.get("killGuess")
+            if isinstance(kg, int) and 0 <= kg <= 999:
+                film["killGuesses"][mid] = kg
+        for cat, slug in (b.get("awards") or {}).items():
+            if cat not in award_names:
+                problems.append(f"{members[mid]['name']}: award {cat!r} isn't in the data file, ignored")
+            elif slug not in films:
+                problems.append(f"{members[mid]['name']}: award pick {slug!r} for {cat} isn't a known film, ignored")
+            else:
+                next(a for a in data["awards"] if a["category"] == cat)["ballots"][mid] = films[slug]["title"]
+                awards += 1
+        unscored = len(films) - scored - skipped
+        stamp = when.strftime("%b %d %H:%M") if when.year > 1 else "no timestamp"
+        extra = f", latest of {counts[mid]}" if counts[mid] > 1 else ""
+        lines.append(f"  {members[mid]['name']:<10} sealed {stamp}{extra}: {scored} scored, {skipped} skipped"
+                     + (f", {unscored} left blank" if unscored else "") + f", {awards}/{len(award_names)} awards")
+
+    missing = [m["name"] for mid, m in members.items() if mid not in latest]
+    no_votes = [f["title"] for f in data["films"] if not f["votes"]]
+    one_vote = [f["title"] for f in data["films"] if len(f["votes"]) == 1]
+
+    print(f"BALLOTS ({len(latest)} of {len(members)} people)")
+    print("\n".join(lines) or "  none")
+    if missing:
+        print(f"\nNO BALLOT YET: {', '.join(missing)}")
+    if late:
+        print("\nIGNORED, SEALED AFTER THE DEADLINE:\n  " + "\n  ".join(late))
+    if no_votes:
+        print(f"\nFILMS NOBODY SCORED (the show keeps the night's score for these): {', '.join(no_votes)}")
+    if one_vote:
+        print(f"\nFILMS WITH ONLY ONE SCORE: {', '.join(one_vote)}")
+    if problems:
+        print("\nPROBLEMS:\n  " + "\n  ".join(problems))
+
+    totals = (sum(len(f["votes"]) for f in data["films"]), sum(len(f["quotes"]) for f in data["films"]),
+              sum(len(f["killGuesses"]) for f in data["films"]))
+    if args.dry_run:
+        print(f"\nDry run: would write {totals[0]} scores, {totals[1]} quotes, {totals[2]} kill guesses. Nothing written.")
+        return
+    out = args.out or args.data
+    write_data(out, data)
+    print(f"\nWrote {out}: {totals[0]} scores, {totals[1]} quotes, {totals[2]} kill guesses.")
+
+
+if __name__ == "__main__":
+    main()

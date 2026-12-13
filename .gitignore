@@ -1,0 +1,11 @@
+# API keys
+.env
+# API response cache (rebuildable)
+.cache/
+# Raw exports and ballots: personal, and the ballots would spoil show night
+data/letterboxd/
+data/ballots/
+*.ballot.json
+.DS_Store
+__pycache__/
+.claude/

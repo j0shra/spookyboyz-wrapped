@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spookyboyz Wrapped</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=VT323&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="osd">
+      <span class="play">PLAY ►</span>
+      <span id="sampleTag" hidden>SAMPLE DATA</span>
+      <span class="spacer"></span>
+      <span id="chapter"></span>
+      <span id="timecode">SP 0:00:00</span>
+    </header>
+    <main id="stage" aria-live="polite"></main>
+    <footer class="hint">
+      <span>← → step</span><span>O objection</span><span>C courtroom</span><span>F fullscreen</span>
+    </footer>
+    <div id="progress"><div></div></div>
+  </div>
+
+  <section id="court" hidden>
+    <div class="court-head">
+      <h2>THE COURTROOM</h2>
+      <div class="court-sort">
+        Sort:
+        <button data-sort="date" class="active">Date</button>
+        <button data-sort="official">Official</button>
+        <button data-sort="recount">Recount</button>
+        <button data-sort="delta">Biggest change</button>
+        <button data-sort="spread">Most divisive</button>
+      </div>
+      <button class="court-close" title="Back to the show (C)">✕ Back to the show</button>
+    </div>
+    <div class="court-body">
+      <div class="court-list"></div>
+      <div class="court-detail"></div>
+    </div>
+  </section>
+
+  <article id="film" hidden aria-label="Film page"></article>
+
+  <div id="objection" hidden><span>OBJECTION!</span></div>
+  <div class="crt" aria-hidden="true"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
