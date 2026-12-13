@@ -3,6 +3,12 @@
 A static "year in review" for the Spookyboyz horror movie night, built to be shown on the TV and argued over.
 No build step: it's plain HTML/CSS/JS, so it can go straight onto GitHub Pages.
 
+- **The show:** https://j0shra.github.io/spookyboyz-wrapped/
+- **The ballot:** https://j0shra.github.io/spookyboyz-wrapped/survey.html
+
+GitHub Pages republishes the site a minute or two after every push to `main`.
+This repo is public, so don't push real votes before show night.
+
 **Right now everything runs on FAKE sample data** (`js/data.js`, made by `scripts/make_sample_data.py`).
 
 ## Run it
