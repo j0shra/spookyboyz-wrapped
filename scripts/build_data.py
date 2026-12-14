@@ -156,10 +156,18 @@ class TMDB:
                         include_image_language="en,null")
 
 
+OMDB_REJECTED = []
+
+
 def omdb_scores(key, imdb_id):
-    if not key or not imdb_id:
+    if not key or not imdb_id or OMDB_REJECTED:
         return {}
-    d = http_json(f"https://www.omdbapi.com/?{urllib.parse.urlencode({'i': imdb_id, 'apikey': key})}") or {}
+    try:
+        d = http_json(f"https://www.omdbapi.com/?{urllib.parse.urlencode({'i': imdb_id, 'apikey': key})}") or {}
+    except RuntimeError as e:
+        # A new OMDb key does nothing until the activation link in its email is clicked (until then: HTTP 401).
+        OMDB_REJECTED.append(str(e))
+        return {}
     if d.get("Response") == "False":
         return {}
     out = {}
@@ -418,6 +426,9 @@ def main():
               f"{args.outside.name}:\n  " + ", ".join(no_pick))
     if not omdb_key:
         print("\nNo OMDB_API_KEY: IMDb, Rotten Tomatoes and Metacritic scores were skipped.")
+    elif OMDB_REJECTED:
+        print(f"\nOMDb REJECTED THE KEY ({OMDB_REJECTED[0]}): no critic scores this time. A new key only works after "
+              "you click the activation link OMDb emailed you. Then run this again.")
     elif no_rt:
         print(f"\nNO ROTTEN TOMATOES SCORE ({len(no_rt)}): " + ", ".join(no_rt))
     if not fanart_key:
