@@ -252,6 +252,38 @@ def read_letterboxd(src, year):
     return sorted(films.values(), key=lambda f: f["date"]), notes
 
 
+def franchise_of(details, slug, cfg):
+    """A franchise name to link films across years: TMDB's collection, tidied, unless the config says otherwise."""
+    fixed = (cfg.get("franchiseOverrides") or {}).get(slug)
+    if fixed is not None:
+        return fixed or None
+    name = ((details or {}).get("belongs_to_collection") or {}).get("name")
+    if not name:
+        return None
+    name = re.sub(r"\s*-?\s*\bcollection\b\s*$", "", name, flags=re.I)
+    return re.sub(r"\s*\((reboot|remake)\)\s*", " ", name, flags=re.I).strip() or None
+
+
+def build_previous(tmdb, cfg, src, year, no_images, notes):
+    """Last year's films, kept light: enough for the "Previously on" reel (scores, runtime, subgenre, franchise, poster)."""
+    films, _ = read_letterboxd(src, year)
+    overrides = cfg.get("tmdbOverrides") or {}
+    out = []
+    for f in films:
+        tmdb_id, sure = tmdb.match(f["title"], f["year"], overrides.get(f["slug"]))
+        d = (tmdb.details(tmdb_id) if tmdb_id else None) or {}
+        if tmdb_id and not sure:
+            notes.append(f"{year}: {f['title']} ({f['year']}) matched {d.get('title')} "
+                         f"({(d.get('release_date') or '')[:4]}); fix with tmdbOverrides if wrong")
+        film = {"slug": f["slug"], "title": f["title"], "year": f["year"], "date": f["date"], "official": f["official"],
+                "runtime": d.get("runtime") or 90, "subgenre": subgenre_for(d) if d else "Horror",
+                "franchise": franchise_of(d, f["slug"], cfg), "tmdbId": tmdb_id}
+        if d.get("poster_path") and not no_images:
+            film["poster"] = download(f"{TMDB_IMG}w342{d['poster_path']}", f"assets/posters/{f['slug']}.jpg")
+        out.append({k: v for k, v in film.items() if v is not None})
+    return out
+
+
 def read_outside(path):
     if not path.exists():
         return {}
@@ -380,6 +412,7 @@ def main():
             "tmdbId": tmdb_id, "imdbId": imdb_id, "letterboxd": f["letterboxd"],
             "trailer": pick_trailer((d.get("videos") or {}).get("results") or []),
             "cast": cast, "budget": d.get("budget") or None, "revenue": d.get("revenue") or None,
+            "franchise": franchise_of(d, f["slug"], cfg),
             **{k: v for k, v in art.items() if v},
             # Ballot data is filled in by import_ballots.py; kept across rebuilds.
             "votes": old.get(f["slug"], {}).get("votes", {}),
@@ -397,10 +430,15 @@ def main():
         out_films.append({k: v for k, v in film.items() if v is not None or k in ("pickedBy",)})
 
     old_awards = {a["category"]: a.get("ballots", {}) for a in (existing or {}).get("awards", [])} if keep_votes else {}
+    prev_year = cfg.get("previousYear", cfg["year"] - 1)
+    previous = build_previous(tmdb, cfg, args.letterboxd, prev_year, args.no_images, notes) if prev_year else []
+    if previous:
+        print(f"Plus {len(previous)} films from {prev_year} for the \"Previously on\" reel.")
     data = {
         "group": cfg["group"], "year": cfg["year"], "sample": False, "members": cfg["members"],
         "films": out_films,
         "awards": [{**a, "ballots": old_awards.get(a["category"], {})} for a in cfg.get("awards", [])],
+        "previous": {"year": prev_year, "films": previous} if previous else None,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("// Built by scripts/build_data.py from the Letterboxd export, TMDB, OMDb and fanart.tv.\n"

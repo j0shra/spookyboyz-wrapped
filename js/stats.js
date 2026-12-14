@@ -208,8 +208,44 @@ function computeStats(D) {
     return { ...a, ranked, winners: ranked.filter(r => r[1].length === top).map(r => titleMap[r[0]] || { title: r[0] }) };
   });
 
+  // ---- Previously on: last year's Letterboxd films (scores only; no ballots) ----
+  let prev = null;
+  const P = (D.previous && D.previous.films) || [];
+  if (P.length >= 5) {
+    const sortBy = (l, k) => [...l].sort((x, y) => y[k] - x[k]);
+    const sum = l => {
+      const sc = l.map(f => f.official);
+      return {
+        films: l.length, minutes: l.reduce((t, f) => t + (f.runtime || 0), 0), avg: mean(sc),
+        fours: sc.filter(x => x >= 4).length / l.length,
+        fives: l.filter(f => f.official === 5), notHorror: l.filter(f => f.subgenre === 'Not Even Horror').length,
+        top: Math.max(...sc), bottom: Math.min(...sc),
+      };
+    };
+    const hist = l => Array.from({ length: 10 }, (_, i) => l.filter(f => f.official === (i + 1) / 2).length);
+    const then = sum(P), now = sum(films);
+    const pool = {};
+    P.forEach(f => f.franchise && (pool[f.franchise] = pool[f.franchise] || []).push({ ...f, seen: D.previous.year }));
+    films.forEach(f => f.franchise && (pool[f.franchise] = pool[f.franchise] || []).push({ ...f, seen: D.year }));
+    // Franchises we kept watching across both years, and how each fared.
+    const sagas = Object.entries(pool).filter(([, l]) => new Set(l.map(f => f.seen)).size > 1).map(([name, l]) => {
+      const entries = [...l].sort((x, y) => x.seen - y.seen || x.year - y.year);
+      const a = mean(l.filter(f => f.seen !== D.year).map(f => f.official)), b = mean(l.filter(f => f.seen === D.year).map(f => f.official));
+      return { name, entries, then: a, now: b, delta: b - a };
+    }).sort((x, y) => y.entries.length - x.entries.length);
+    // The biggest single-year franchise run (a marathon), from either year.
+    const runs = Object.values(pool).flatMap(l => [D.previous.year, D.year].map(y => l.filter(f => f.seen === y))).filter(l => l.length >= 4);
+    const binge = runs.sort((x, y) => y.length - x.length)[0] || null;
+    prev = {
+      year: D.previous.year, then, now, histThen: hist(P), histNow: hist(films), sagas,
+      binge: binge && { name: binge[0].franchise, seen: binge[0].seen, films: binge, avg: mean(binge.map(f => f.official)) },
+      champsThen: P.filter(f => f.official === then.top), champsNow: films.filter(f => f.official === now.top),
+      floorThen: P.filter(f => f.official === then.bottom), floorNow: films.filter(f => f.official === now.bottom),
+    };
+  }
+
   return {
-    group: D.group, year: D.year, sample: !!D.sample,
+    group: D.group, year: D.year, sample: !!D.sample, prev,
     films, members, byId: mById,
     year_: { minutes, nights: films.length, streak: best, weeks, subgenres, decades, directors, oldest, longest },
     critics: rated.length >= 3 ? { rated, weRight, criticsRight, avgOfficialPct, avgRT, avgIMDbPct, corrRT, corrIMDb } : null,

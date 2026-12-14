@@ -44,7 +44,8 @@
   "tmdbOverrides": {
     "ick-2024": 1218493,
     "hellbender-2021": 848886,
-    "the-toxic-avenger-2023": 338969
+    "the-toxic-avenger-2023": 338969,
+    "hell-of-a-summer-2023": 999243
   },
   "filmExtras": {
     "milk-and-serial-2024": {
@@ -54,5 +55,13 @@
       "letterboxd": "https://letterboxd.com/film/milk-serial/",
       "imdbId": "tt22075376"
     }
+  },
+  "previousYear": 2025,
+  "franchiseOverrides": {
+    "_note": "Link films TMDB doesn't put in one collection. Value \"\" unlinks a film.",
+    "the-toxic-avenger-2023": "The Toxic Avenger",
+    "predator-killer-of-killers-2025": "Predator",
+    "evil-dead-ii-1987": "Evil Dead",
+    "evil-dead-burn-2026": "Evil Dead"
   }
 }

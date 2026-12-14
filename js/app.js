@@ -16,6 +16,7 @@
   S.films.forEach(f => (f.slug = f.slug || `${slugify(f.title)}-${f.year}`));
   const bySlug = Object.fromEntries(S.films.map(f => [f.slug, f]));
   // A film title that opens its page. Clicks on links never advance the show.
+  const hue = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   const fl = f => `<a class="filmlink" href="#film/${f.slug}">${esc(f.title)}</a>`;
 
   // ---------- Slide builders ----------
@@ -77,6 +78,89 @@
     <h2>Decades raided</h2>
     <div class="bars">${barList(Y.decades, maxDec)}</div>
     <p class="lede" data-step="${Y.decades.length + 1}">Most-booked director${dirTied.length > 1 ? 's' : ''}: <b>${dirTied.map(esc).join(', ')}</b> (${topDir[1]} films${dirTied.length > 1 ? ' each' : ''}).</p>`);
+
+  // ---- Previously on: this year vs. last year's Letterboxd ----
+  const PV = S.prev;
+  if (PV) {
+    const ly = PV.year, T = PV.then, N = PV.now;
+    // Films from last year have no film page; this year's link to theirs.
+    const pt = f => (f.seen === ly || !S.films.includes(f) ? esc(f.title) : fl(f));
+    const names = l => l.map(f => `<b>${pt(f)}</b>`).join(', ').replace(/, ([^,]*)$/, ' and $1');
+    const arrow = (a, b, fmt, higherIs = '') => {
+      const d = b - a, cls = !d ? 'dim' : (d > 0) === (higherIs !== 'down') ? 'up' : 'down';
+      return `<td>${fmt(a)}</td><td>${fmt(b)}</td><td class="${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '='}</td>`;
+    };
+    reel(n++, `Previously on ${esc(S.group)}`, `We dug up ${ly} from the Letterboxd archive. Let’s see if we got better or just older.`);
+
+    const rows = [
+      ['Films watched', T.films, N.films, v => v],
+      ['Hours in the dark', T.minutes / 60, N.minutes / 60, v => Math.round(v)],
+      ['Average score', T.avg, N.avg, v => `${v.toFixed(2)}★`],
+      ['Rated 4★ or better', T.fours, N.fours, v => `${Math.round(v * 100)}%`],
+      ['Perfect 5s', T.fives.length, N.fives.length, v => v],
+      ['“Not Even Horror” detours', T.notHorror, N.notHorror, v => v, 'down'],
+    ];
+    const harsher = N.avg < T.avg - 0.05, softer = N.avg > T.avg + 0.05;
+    add('PREVIOUSLY ON', `
+      <div class="kicker">Tale of the tape</div>
+      <h2>${ly} vs. ${S.year}</h2>
+      <table class="tape"><tr><th></th><th>${ly}</th><th>${S.year}</th><th></th></tr>
+        ${rows.map(([label, a, b, fmt, hi], i) => `<tr data-step="${i + 1}"><th>${label}</th>${arrow(a, b, fmt, hi)}</tr>`).join('')}
+      </table>
+      <p class="lede" data-step="${rows.length + 1}">${harsher ? `We got <b class="down">harsher</b>: ${(T.avg - N.avg).toFixed(2)} stars meaner per film.` : softer ? `We got <b class="up">softer</b>: ${(N.avg - T.avg).toFixed(2)} stars kinder per film.` : 'Same scores, same couch. We are nothing if not consistent.'}
+        ${N.notHorror < T.notHorror ? ` And ${T.notHorror - N.notHorror} fewer non-horror detours. Focus.` : ''}</p>`);
+
+    const hmax = Math.max(...PV.histThen, ...PV.histNow, 1);
+    add('PREVIOUSLY ON', `
+      <div class="kicker">The curve</div>
+      <h2>How we hand out stars</h2>
+      <div class="hist">${PV.histThen.map((a, i) => `
+        <div class="hcol"><div class="hbars">
+          <i class="then" data-step="1" style="--h:${(a / hmax) * 100}%" title="${ly}: ${a}"><b>${a || ''}</b></i>
+          <i class="now" data-step="2" style="--h:${(PV.histNow[i] / hmax) * 100}%" title="${S.year}: ${PV.histNow[i]}"><b>${PV.histNow[i] || ''}</b></i>
+        </div><span>${i === 0 ? '½' : ((i + 1) / 2).toString().replace('.5', '½')}</span></div>`).join('')}</div>
+      <p class="lede"><span class="key then"></span> ${ly} &nbsp; <span class="key now" data-step="2"></span><span data-step="2"> ${S.year}</span></p>`);
+
+    if (PV.binge) {
+      const B = PV.binge;
+      add('PREVIOUSLY ON', `
+        <div class="kicker">${B.seen === ly ? 'Never forget' : 'The binge'}</div>
+        <h2>The ${esc(B.name)} binge of ${B.seen}</h2>
+        <div class="big" data-step="1">${B.films.length}<span class="dim" style="font-size:.35em"> films</span></div>
+        <p class="lede" data-step="2">Averaging <b>${B.avg.toFixed(2)}★</b>. Best: ${names(B.films.filter(f => f.official === Math.max(...B.films.map(x => x.official))))}. Worst: ${names(B.films.filter(f => f.official === Math.min(...B.films.map(x => x.official))))}.</p>
+        ${B.films.every(f => f.subgenre === 'Not Even Horror') ? '<p class="lede" data-step="3">Number of those that were horror movies: <b class="red">zero</b>.</p>' : ''}`, 'center');
+    }
+
+    if (PV.sagas.length) {
+      add('PREVIOUSLY ON', `
+        <div class="kicker">The saga continues</div>
+        <h2>Unfinished business from ${ly}</h2>
+        <div class="sagas">${PV.sagas.map((g, i) => `
+          <div class="saga" data-step="${i + 1}">
+            <div class="sg-name">${esc(g.name)}</div>
+            <div class="sg-run">${g.entries.map(f => `
+              <div class="sg-film ${f.seen === S.year ? 'now' : ''}" title="${esc(f.title)} (${f.year})">
+                ${f.poster ? `<img src="${esc(f.poster)}" alt="" loading="lazy">` : `<div class="ph" style="--h:${hue(f.title)}"></div>`}
+                <span>${f.official.toFixed(1)}★</span><small>${f.seen}</small></div>`).join('')}</div>
+            <div class="sg-verdict ${g.delta > 0 ? 'up' : g.delta < 0 ? 'down' : 'dim'}">${g.delta > 0 ? '▲' : g.delta < 0 ? '▼' : '='} ${Math.abs(g.delta).toFixed(1)}</div>
+          </div>`).join('')}</div>
+        <p class="lede" data-step="${PV.sagas.length + 1}">${(() => {
+          const worst = [...PV.sagas].sort((x, y) => x.delta - y.delta)[0];
+          return worst.delta < 0 ? `Biggest letdown: <b>${esc(worst.name)}</b>, down ${Math.abs(worst.delta).toFixed(1)} stars on last year.` : 'Every franchise held up. Suspicious.';
+        })()}</p>`);
+    }
+
+    add('PREVIOUSLY ON', `
+      <div class="kicker">Title defense</div>
+      <h2>Then vs. now</h2>
+      <div class="cards2">
+        <div class="card" data-step="1"><div class="kicker">${ly}’s best (${T.top}★)</div><p>${names(PV.champsThen)}</p></div>
+        <div class="card" data-step="2"><div class="kicker">${S.year}’s best (${N.top}★)</div><p>${names(PV.champsNow)}</p></div>
+        <div class="card" data-step="3"><div class="kicker">${ly}’s floor (${T.bottom}★)</div><p>${names(PV.floorThen)}</p></div>
+        <div class="card" data-step="4"><div class="kicker">${S.year}’s floor (${N.bottom}★)</div><p>${names(PV.floorNow)}</p></div>
+      </div>
+      ${N.bottom < T.bottom ? `<p class="lede" data-step="5">New low. ${names(PV.floorNow)} went where no ${ly} film dared.</p>` : ''}`);
+  }
 
   // ---- Reel 2: critics
   const C = S.critics;
@@ -534,7 +618,6 @@
   // ---------- Film pages (#film/<slug>) ----------
   const filmEl = $('#film');
   let filmCur = null, filmFromApp = false;
-  const hue = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   const attr = u => esc(String(u));
 
   function posterHtml(f) {
