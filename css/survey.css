@@ -80,3 +80,5 @@ body.survey-page { overflow: auto; height: auto; min-height: 100%; }
   .star { width: 2.3rem; height: 2.3rem; }
   .star::before, .star .fill::before { font-size: 2.3rem; line-height: 2.3rem; width: 2.3rem; }
 }
+.sv-code { width: 100%; font: 1rem/1.3 'VT323', monospace; background: #000; color: #7cff6b; border: 1px solid rgba(255,255,255,.25); padding: .7rem; word-break: break-all; resize: none; margin: .4rem 0 1rem; }
+.sv-msg.ok { color: #7cff6b; }

@@ -1,11 +1,13 @@
 """Load sealed survey ballots into the show's data.
 
-Takes the Google Sheet export (File → Download → CSV of the "Ballots" tab) and/or
-ballot .json files downloaded in demo mode, keeps each person's LATEST ballot, and
+Takes ballot codes (the SPOOKY1.….END text people send after sealing), pasted in or saved
+in any text file, plus ballot .json files or a Google Sheet CSV export. Keeps each person's LATEST ballot, and
 rewrites every film's votes, quotes, kill-count guesses and the Spookies ballots in js/data.js.
 
 Everything else in data.js (films, scores, art, kill counts) is left alone.
 
+    python3 scripts/import_ballots.py -                  # paste the texts, then press Ctrl-D
+    python3 scripts/import_ballots.py ballots.txt --dry-run   # codes saved in a file; report only
     python3 scripts/import_ballots.py ~/Downloads/Ballots.csv --dry-run   # report only
     python3 scripts/import_ballots.py ~/Downloads/Ballots.csv             # write js/data.js
     python3 scripts/import_ballots.py Ballots.csv dex.json --deadline 2027-01-09T23:59
@@ -13,9 +15,12 @@ Everything else in data.js (films, scores, art, kill counts) is left alone.
 Votes from anyone with no ballot are removed: after an import, the show reflects ballots only.
 """
 import argparse
+import base64
 import csv
 import json
+import re
 import sys
+import zlib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -48,12 +53,37 @@ def parse_time(s):
     return None
 
 
+CODE = re.compile(r"SPOOKY([01])\.([A-Za-z0-9_\-\s]+?)\.END")
+
+
+def read_codes(text, label, problems):
+    """Find every ballot code in a blob of text (a pasted message thread, a notes file…)."""
+    found = 0
+    for n, m in enumerate(CODE.finditer(text), start=1):
+        found += 1
+        raw = re.sub(r"\s+", "", m.group(2))
+        try:
+            blob = base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4))
+            if m.group(1) == "1":
+                blob = zlib.decompress(blob, -15)  # the browser's deflate-raw
+            yield json.loads(blob.decode("utf-8")), f"{label} code {n}"
+        except Exception as e:  # noqa: BLE001 - a mangled paste shouldn't stop the others
+            problems.append(f"{label} code {n}: couldn't read it ({e.__class__.__name__}); it may be cut off. Ask for it again.")
+    if not found:
+        problems.append(f"{label}: no ballot codes found in it")
+
+
 def load_ballots(paths, problems):
     """Yield (ballot, source label) from Sheet CSV exports and .json ballot files."""
     csv.field_size_limit(10_000_000)
     for p in paths:
+        if p == "-":
+            if sys.stdin.isatty():
+                print("Paste the ballot codes (whole texts are fine), then press Ctrl-D:", file=sys.stderr)
+            yield from read_codes(sys.stdin.read(), "pasted text", problems)
+            continue
         p = Path(p).expanduser()
-        files = sorted(p.glob("*.json")) + sorted(p.glob("*.csv")) if p.is_dir() else [p]
+        files = sorted(p.glob("*.json")) + sorted(p.glob("*.csv")) + sorted(p.glob("*.txt")) if p.is_dir() else [p]
         for f in files:
             if not f.exists():
                 problems.append(f"{f}: file not found")
@@ -63,6 +93,9 @@ def load_ballots(paths, problems):
                     yield json.loads(f.read_text()), f.name
                 except json.JSONDecodeError as e:
                     problems.append(f"{f.name}: not valid JSON ({e})")
+                continue
+            if f.suffix.lower() != ".csv":
+                yield from read_codes(f.read_text(encoding="utf-8", errors="replace"), f.name, problems)
                 continue
             with f.open(newline="", encoding="utf-8-sig") as fh:
                 for i, row in enumerate(csv.reader(fh), start=1):
@@ -80,7 +113,7 @@ def load_ballots(paths, problems):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("sources", nargs="+", help="Sheet CSV export(s), ballot .json file(s), or a folder of them")
+    ap.add_argument("sources", nargs="+", help="'-' to paste ballot codes, or text files of codes, ballot .json files, Sheet CSV exports, or a folder of them")
     ap.add_argument("--data", default=ROOT / "js" / "data.js", type=Path, help="data file to read (default js/data.js)")
     ap.add_argument("--out", type=Path, help="where to write (default: same as --data)")
     ap.add_argument("--deadline", help="ignore ballots sealed after this time, e.g. 2027-01-09T23:59")

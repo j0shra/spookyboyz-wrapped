@@ -1,5 +1,6 @@
 // The Recount ballot: type your name, re-score every film alone, vote the Spookies, seal it.
-// Answers autosave in this browser; "Seal my ballot" sends them to the Google Sheet (or downloads them in demo mode).
+// Answers autosave in this browser. "Seal my ballot" turns them into a short ballot code to text to whoever runs the show
+// (or, if an endpoint is configured, sends them to a Google Sheet instead).
 (() => {
   const S = window.SURVEY;
   const CFG = window.SURVEY_CONFIG || {};
@@ -187,6 +188,18 @@
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `spookyboyz-ballot-${me.id}.json` });
     document.body.appendChild(a); a.click(); a.remove();
   }
+  // A ballot code is the ballot as JSON, deflate-compressed and base64url-encoded, behind a recognisable prefix.
+  // scripts/import_ballots.py finds these codes in any pasted text and unpacks them.
+  async function ballotCode(payload) {
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    let out = bytes, tag = 'SPOOKY0';
+    if (window.CompressionStream) {
+      out = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+      tag = 'SPOOKY1';
+    }
+    let bin = ''; out.forEach(b => { bin += String.fromCharCode(b); });
+    return `${tag}.${btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}.END`;
+  }
   async function seal() {
     const left = films.filter(f => !isDone(f.slug)).length;
     if (left && !confirm(`You haven’t scored ${left} film${left > 1 ? 's' : ''}. Seal anyway? (You can seal again later.)`)) return;
@@ -195,34 +208,53 @@
     btn.disabled = true; btn.textContent = 'Sealing…'; msg.textContent = '';
     if (!CFG.endpoint) {
       delete payload.key;
-      download(payload);
-      return sealed(true, payload.submittedAt);
+      return sealed(payload.submittedAt, { code: await ballotCode(payload), payload });
     }
     try {
       // text/plain keeps this a "simple" request, so Google Apps Script accepts it without a CORS preflight.
       const r = await fetch(CFG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
       const j = await r.json().catch(() => ({ ok: r.ok }));
       if (!j.ok) throw new Error(j.error || `Server said ${r.status}`);
-      sealed(false, payload.submittedAt);
+      sealed(payload.submittedAt);
     } catch (err) {
       btn.disabled = false; btn.textContent = 'Seal my ballot';
       msg.innerHTML = `Couldn’t send it (${esc(err.message)}). Your answers are still saved here. Try again, or <button type="button" class="chip dl">download your ballot</button> and send the file to whoever runs the show.`;
       msg.querySelector('.dl').onclick = () => { delete payload.key; download(payload); };
     }
   }
-  function sealed(demo, at) {
+  function sealed(at, send) {
     ballot.submittedAt = at; save(); teardown();
+    const to = esc(CFG.collector || 'whoever runs the show');
     app.innerHTML = `
       <section class="sv-who">
         <div class="stamp on">BALLOT SEALED</div>
+        ${send ? `
+        <h1 class="chroma" style="margin-top:2rem">Now send it to ${to}</h1>
+        <p class="lede">This code <b>is</b> your ballot. Copy it and text it to ${to}. Nobody else can read it, and nothing counts until ${to} gets it.</p>
+        <textarea class="sv-code" readonly rows="5" aria-label="Your ballot code">${esc(send.code)}</textarea>
+        <div class="btnrow">
+          ${navigator.share ? '<button class="btn big" type="button" id="share">Send it ►</button>' : ''}
+          <button class="btn${navigator.share ? '' : ' big'}" type="button" id="copy">Copy code</button>
+        </div>
+        <p class="sv-msg ok" id="copied"></p>
+        <p class="dim small">Code won’t paste? <button type="button" class="chip" id="dl">Download it as a file</button> and send that instead.</p>
+        ` : `
         <h1 class="chroma" style="margin-top:2rem">See you on show night</h1>
-        <p class="lede">${demo
-          ? 'Demo mode: no Google Sheet is connected yet, so your ballot was downloaded as a file instead.'
-          : 'Your votes are in. Nobody sees them until the recount.'}
-          Changed your mind? Come back and seal again: the latest ballot counts.</p>
+        <p class="lede">Your votes are in. Nobody sees them until the recount.</p>`}
+        <p class="dim">Changed your mind? Come back and seal again: the latest ballot counts${send ? ', so send the new code' : ''}.</p>
         <div class="btnrow"><button class="btn" type="button" id="again">Back to my ballot</button></div>
       </section>`;
     app.querySelector('#again').onclick = renderBallot;
+    if (!send) return;
+    const box = app.querySelector('.sv-code'), note = app.querySelector('#copied');
+    box.onfocus = () => box.select();
+    app.querySelector('#copy').onclick = async () => {
+      try { await navigator.clipboard.writeText(send.code); } catch { box.focus(); box.select(); document.execCommand('copy'); }
+      note.textContent = `Copied. Now paste it in a text to ${CFG.collector || 'whoever runs the show'}.`;
+    };
+    const sh = app.querySelector('#share');
+    if (sh) sh.onclick = () => navigator.share({ text: `My Spookyboyz ballot (${me.name}):\n${send.code}` }).catch(() => {});
+    app.querySelector('#dl').onclick = () => download(send.payload);
   }
 
   renderWho();

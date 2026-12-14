@@ -87,31 +87,32 @@ The ballot lives on the site. Each person types their name, which must match a m
 - guesses each film's kill count
 - picks the Spookies awards
 
-Answers autosave in that browser. "Seal my ballot" sends them; people can seal again and the latest counts.
+Answers autosave in that browser. **"Seal my ballot" gives a ballot code**: a block of text starting `SPOOKY1.` and ending `.END`.
+They text that code to Josh (`collector` in `js/survey-config.js`); on a phone the **Send it** button opens the share sheet.
+The code is the whole ballot, compressed. Nothing leaves the site any other way, and there is no server or form to set up.
+People can seal again; the latest code counts. If a code won't paste, the page can download the ballot as a file instead.
 
 The survey page loads only `js/survey-films.js` (titles and official scores), never anyone's votes,
-so it can go live before show night without spoiling anything. **Don't publish the real `js/data.js` until show night:**
+so it can go live before show night without spoiling anything. **Don't publish the real `js/data.js` with votes until show night:**
 the repo is public, so anything pushed is visible.
 
-### Connect it to a Google Sheet (one time, about 5 minutes)
+**This is honor system.** Anyone with the link can make a ballot for anyone, but only codes Josh actually receives count.
 
-1. Make a new Google Sheet.
-2. Extensions → Apps Script. Replace everything with `scripts/survey-endpoint.gs` and save.
-3. Deploy → New deployment → type **Web app**. Execute as: **Me**. Who has access: **Anyone**. Deploy, then approve the permissions.
-4. Copy the web app URL into `js/survey-config.js` as `endpoint`. Optionally set the same `key` in both files, and a `deadline`.
-5. Open the URL in a browser: it should answer `{"ok":true,...}`.
-
-Each sealed ballot becomes a row in the **Ballots** tab: time received, member, films rated, and the ballot as JSON.
-With no `endpoint` set, the page runs in demo mode and the ballot downloads as a `.json` file instead.
-
-**This is honor system.** Anyone with the link can submit as anyone. The `key` only keeps out strangers; it's visible in the page source.
+(Optional, not used: `scripts/survey-endpoint.gs` can collect ballots in a Google Sheet instead. Set its web app URL as `endpoint`.)
 
 ### Load the ballots into the show
 
-When the ballots are in, download the Sheet's **Ballots** tab (File → Download → CSV), then:
+When the codes are in, paste them all at once. Whole text threads are fine: it finds the codes and ignores the chatter,
+and a code that got split across lines still works.
 
 ```bash
-python3 scripts/import_ballots.py ~/Downloads/Ballots.csv --dry-run
+python3 scripts/import_ballots.py - --dry-run
+```
+
+Paste, then press Ctrl-D. Or save the texts into a file such as `data/ballots/codes.txt`, which git ignores, and pass that:
+
+```bash
+python3 scripts/import_ballots.py data/ballots/codes.txt --dry-run
 ```
 
 That prints a report without changing anything:
@@ -123,7 +124,8 @@ That prints a report without changing anything:
 
 Run it again without `--dry-run` to write the votes into `js/data.js`.
 - Each person's **latest** ballot counts.
-- Ballot files downloaded in demo mode can be passed too, or a whole folder of them.
+- Downloaded ballot files (`.json`) can be passed too, or a whole folder of files.
+- A code that was cut off is reported under PROBLEMS; ask that person to send it again.
 - `--deadline 2027-01-09T23:59` ignores anything sealed after that time.
 - After an import, every vote, quote, kill guess and award ballot comes from the ballots. Nothing else in the data file changes.
 - A film nobody re-scored keeps the night's score.
