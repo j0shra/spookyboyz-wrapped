@@ -218,16 +218,19 @@
   if (BC) {
     reel(n++, 'The Body Count', 'Outside data: kill counts, jump scares, and the most important question in cinema.');
     const mins = BC.everyMin;
+    // Jump-scare slides need counts for a decent share of the films, or they'd mislead.
+    const jumpsOK = BC.jumpiest.length >= Math.max(5, S.films.length / 3);
     add('BODY COUNT', `
       <div class="kicker">The carnage</div>
       <h2>Bodies on the floor</h2>
       <div class="stats">
         <div class="stat" data-step="1"><div class="num red">${BC.totalKills}</div><div class="lbl">on-screen kills</div></div>
         <div class="stat" data-step="2"><div class="num">${mins.toFixed(1)}<span class="dim">m</span></div><div class="lbl">someone died every ${mins.toFixed(1)} minutes</div></div>
-        ${BC.totalJumps ? `<div class="stat" data-step="3"><div class="num">${BC.totalJumps}</div><div class="lbl">jump scares survived</div></div>
+        ${jumpsOK ? `<div class="stat" data-step="3"><div class="num">${BC.totalJumps}</div><div class="lbl">jump scares survived</div></div>
         <div class="stat" data-step="4"><div class="num">${BC.totalMajor}</div><div class="lbl">“major” ones (we screamed)</div></div>` : ''}
       </div>
-      <p class="lede" data-step="5">That’s <b>${BC.perHour.toFixed(1)} kills an hour</b>. ${BC.estimated ? `<span class="dim">(${BC.estimated} film${BC.estimated > 1 ? 's' : ''} had no published count, so we used the group’s estimate.)</span>` : ''}</p>`);
+      <p class="lede" data-step="5">That’s <b>${BC.perHour.toFixed(1)} kills an hour</b>. ${BC.estimated ? `<span class="dim">(${BC.estimated} film${BC.estimated > 1 ? 's' : ''} had no published count, so we used the group’s estimate.)</span>` : ''}
+        ${BC.counted < S.films.length || BC.minimums ? `<span class="dim">Counted for ${BC.counted} of ${S.films.length} films${BC.minimums ? `; ${BC.minimums} of those are minimums, so the real toll is higher` : ''}.</span>` : ''}</p>`);
 
     const top = BC.deadliest.slice(0, 8);
     const kmax = top[0].kills;
@@ -237,7 +240,7 @@
       <div class="bars kills">${top.map((f, i) => `
         <div class="bar" data-step="${top.length - i}" style="--w:${(f.kills / kmax) * 100}%">
           <span>${i + 1}. ${fl(f)}${f.killSource === 'group estimate' ? '<sup class="dim">est</sup>' : ''}</span><div class="track"><div class="fill"></div></div><span class="val">${f.kills}</span></div>`).join('')}</div>
-      <p class="lede" data-step="${top.length + 1}">Gentlest night: <b>${esc(BC.safest.title)}</b>, with just ${BC.safest.kills} ${BC.safest.kills === 1 ? 'death' : 'deaths'}.</p>`);
+      <p class="lede" data-step="${top.length + 1}">Gentlest night: <b>${esc(BC.safest.title)}</b>, ${BC.safest.kills ? `with just ${BC.safest.kills} ${BC.safest.kills === 1 ? 'death' : 'deaths'}.` : 'with <b>zero</b> deaths. Somehow.'}</p>`);
 
     // Kills vs how much we liked it
     const W2 = 900, H2 = 470, P2 = 60;
@@ -252,7 +255,7 @@
         <line x1="${P2}" y1="${H2 - P2}" x2="${W2 - P2}" y2="${H2 - P2}" stroke="rgba(255,255,255,.3)"/>
         <line x1="${P2}" y1="${H2 - P2}" x2="${P2}" y2="${P2}" stroke="rgba(255,255,255,.3)"/>
         ${[1, 2, 3, 4, 5].map(v => `<text x="${P2 - 12}" y="${ky(v) + 6}" text-anchor="end">${v}★</text>`).join('')}
-        ${[0, 5, 10, 15, 20, 25].filter(v => v <= kmax).map(v => `<text x="${kx(v)}" y="${H2 - P2 + 26}" text-anchor="middle">${v}</text>`).join('')}
+        ${(() => { const st = [5, 10, 20, 25, 50, 100].find(x => kmax / x <= 6) || 200; return Array.from({ length: Math.floor(kmax / st) + 1 }, (_, i) => i * st); })().map(v => `<text x="${kx(v)}" y="${H2 - P2 + 26}" text-anchor="middle">${v}</text>`).join('')}
         <text x="${W2 / 2}" y="${H2 - 6}" text-anchor="middle">KILLS</text>
         <text x="16" y="${H2 / 2}" text-anchor="middle" transform="rotate(-90 16 ${H2 / 2})">RECOUNT SCORE</text>
         <g data-step="1">${S.films.filter(f => typeof f.kills === 'number').map(f => `<circle class="dot" cx="${kx(f.kills)}" cy="${ky(f.recount)}" r="7" fill="#ff2e3a" fill-opacity=".8"><title>${esc(f.title)}: ${f.kills} kills, ${f.recount.toFixed(2)}★</title></circle>`).join('')}</g>
@@ -261,7 +264,7 @@
       <p class="lede" data-step="3"><b>${verdict}</b> <span class="dim">(r = ${BC.corrKills.toFixed(2)})</span></p>`);
 
     const jtop = BC.jumpiest.slice(0, 5);
-    if (jtop.length) {
+    if (jumpsOK) {
     const jmax = jtop[0].jumps / jtop[0].runtime * 60;
     add('BODY COUNT', `
       <div class="kicker">Heart rate</div>
@@ -292,9 +295,10 @@
       add('BODY COUNT', `
         <div class="center"><div class="kicker">The most important stat</div>
         <h2>Does the dog die?</h2>
-        <div class="big" data-step="1">${BC.dogs.length}<span class="dim" style="font-size:.4em"> / ${BC.dogKnown}</span></div>
+        <div class="big" data-step="1">${BC.dogs.length}${BC.dogNo ? `<span class="dim" style="font-size:.4em"> / ${BC.dogKnown}</span>` : ''}</div>
+        ${BC.dogNo ? '' : `<p class="lede" data-step="1">dog${BC.dogs.length === 1 ? '' : 's'} died on screen this year that we know of.</p>`}
         <p class="lede" data-step="2">${BC.dogs.length ? `Rest in peace to the good boys of ${BC.dogs.map(f => `<b>${fl(f)}</b>`).join(', ')}.` : 'Every dog survived. A perfect year.'}</p>
-        <p class="dim" data-step="2" style="font-family:var(--mono);font-size:1.3rem">SOURCE: DOESTHEDOGDIE.COM</p></div>`);
+        </div>`);
     }
   }
 

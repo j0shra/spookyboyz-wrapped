@@ -169,6 +169,7 @@ function computeStats(D) {
   const dud = [...films].sort((a, b) => a.max - b.max || a.recount - b.recount)[0];
 
   // ---- Body count (outside data: kill counts, jump scares, dog deaths) ----
+  const rank = xs => { const o = xs.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = []; for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2; i = j + 1; } return r; };
   const withKills = films.filter(f => typeof f.kills === 'number');
   let body = null;
   if (withKills.length) {
@@ -188,12 +189,15 @@ function computeStats(D) {
     body = {
       totalKills, perHour: totalKills / (killMinutes / 60), everyMin: killMinutes / totalKills,
       deadliest, safest: deadliest[deadliest.length - 1],
-      corrKills: withKills.length > 2 ? corr(withKills.map(f => f.kills), withKills.map(f => f.recount)) : 0,
+      // Rank correlation, so a couple of action-movie massacres (John Wick) can't decide the verdict alone.
+      corrKills: withKills.length > 2 ? corr(rank(withKills.map(f => f.kills)), rank(withKills.map(f => f.recount))) : 0,
       totalJumps: withJumps.reduce((s, f) => s + f.jumps, 0),
       totalMajor: withJumps.reduce((s, f) => s + (f.majorJumps || 0), 0),
       jumpiest, corrJumps: withJumps.length > 2 ? corr(withJumps.map(f => f.jumps), withJumps.map(f => f.recount)) : 0,
       dogs: films.filter(f => f.dog === true), dogKnown: films.filter(f => typeof f.dog === 'boolean').length,
       guessers, estimated: withKills.filter(f => f.killSource === 'group estimate').length,
+      counted: withKills.length, minimums: withKills.filter(f => /minimum/i.test(f.killSource || '')).length,
+      dogNo: films.filter(f => f.dog === false).length,
     };
   }
 

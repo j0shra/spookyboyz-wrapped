@@ -82,7 +82,9 @@ window.WRAPPED = {
    "logo": "assets/logos/companion-2025.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 7,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f02",
@@ -146,7 +148,9 @@ window.WRAPPED = {
    "logo": "assets/logos/goldfinger-1964.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 62,
+   "killSource": "BondUnlimited"
   },
   {
    "id": "f03",
@@ -266,7 +270,10 @@ window.WRAPPED = {
    "logo": "assets/logos/ice-cream-man-1995.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 3,
+   "killSource": "Wikipedia plot (our count, minimum)",
+   "dog": true
   },
   {
    "id": "f05",
@@ -330,7 +337,9 @@ window.WRAPPED = {
    "logo": "assets/logos/heart-eyes-2025.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 9,
+   "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
    "id": "f06",
@@ -394,7 +403,10 @@ window.WRAPPED = {
    "logo": "assets/logos/john-wick-2014.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 77,
+   "killSource": "Published counts (Rotten Tomatoes et al.)",
+   "dog": true
   },
   {
    "id": "f07",
@@ -458,7 +470,9 @@ window.WRAPPED = {
    "logo": "assets/logos/five-nights-at-freddy-s-2-2025.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 11,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f08",
@@ -700,7 +714,9 @@ window.WRAPPED = {
    "logo": "assets/logos/return-to-silent-hill-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 3,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f12",
@@ -761,7 +777,9 @@ window.WRAPPED = {
    "logo": "assets/logos/pretty-lethal-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 6,
+   "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
    "id": "f13",
@@ -889,7 +907,9 @@ window.WRAPPED = {
    "logo": "assets/logos/28-years-later-the-bone-temple-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 9,
+   "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
    "id": "f15",
@@ -951,7 +971,9 @@ window.WRAPPED = {
    "logo": "assets/logos/oddity-2024.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 3,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f16",
@@ -1077,7 +1099,9 @@ window.WRAPPED = {
    "logo": "assets/logos/i-know-what-you-did-last-summer-2025.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 8,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f18",
@@ -1140,7 +1164,9 @@ window.WRAPPED = {
    "logo": "assets/logos/send-help-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 4,
+   "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
    "id": "f19",
@@ -1186,7 +1212,9 @@ window.WRAPPED = {
    "budget": 1000,
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 3,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f20",
@@ -1249,7 +1277,9 @@ window.WRAPPED = {
    "logo": "assets/logos/lee-cronin-s-the-mummy-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 3,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f21",
@@ -1313,7 +1343,9 @@ window.WRAPPED = {
    "logo": "assets/logos/scream-7-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 10,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f22",
@@ -1437,7 +1469,9 @@ window.WRAPPED = {
    "logo": "assets/logos/faces-of-death-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 5,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f24",
@@ -1500,7 +1534,9 @@ window.WRAPPED = {
    "logo": "assets/logos/dangerous-animals-2025.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 4,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f25",
@@ -1564,7 +1600,9 @@ window.WRAPPED = {
    "logo": "assets/logos/backrooms-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 2,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f26",
@@ -1591,7 +1629,9 @@ window.WRAPPED = {
    "poster": "assets/posters/undertone-2025.jpg",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 0,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f27",
@@ -1714,7 +1754,9 @@ window.WRAPPED = {
    "logo": "assets/logos/spree-2020.svg",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 7,
+   "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
    "id": "f29",
@@ -1778,7 +1820,10 @@ window.WRAPPED = {
    "logo": "assets/logos/evil-dead-burn-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 6,
+   "killSource": "Wikipedia plot (our count, minimum)",
+   "dog": true
   },
   {
    "id": "f30",
@@ -1842,7 +1887,11 @@ window.WRAPPED = {
    "logo": "assets/logos/evil-dead-ii-1987.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 6,
+   "killSource": "Wikipedia plot (our count)",
+   "jumps": 27,
+   "majorJumps": 5
   },
   {
    "id": "f31",
@@ -1905,7 +1954,9 @@ window.WRAPPED = {
    "logo": "assets/logos/passenger-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 4,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f32",
@@ -2024,7 +2075,9 @@ window.WRAPPED = {
    "logo": "assets/logos/jackass-best-and-last-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 0,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f34",
@@ -2085,7 +2138,8 @@ window.WRAPPED = {
    "logo": "assets/logos/resident-evil-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "dog": true
   },
   {
    "id": "f35",
@@ -2103,7 +2157,9 @@ window.WRAPPED = {
    "cast": [],
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 4,
+   "killSource": "Wikipedia plot (our count)"
   },
   {
    "id": "f36",
@@ -2165,7 +2221,9 @@ window.WRAPPED = {
    "logo": "assets/logos/the-mortuary-assistant-2026.png",
    "votes": {},
    "quotes": {},
-   "killGuesses": {}
+   "killGuesses": {},
+   "kills": 1,
+   "killSource": "Wikipedia plot (our count)"
   }
  ],
  "awards": [
