@@ -79,8 +79,8 @@
         <div class="sv-extra">
           <label>Defend your score <span class="dim">(optional, read out on the night)</span>
             <input type="text" class="quote" maxlength="140" placeholder="One line. Make it count."></label>
-          <label class="kg">How many people die in it?
-            <input type="number" class="kill" min="0" max="999" inputmode="numeric" placeholder="Guess"></label>
+          ${f.killCount === false ? '' : `<label class="kg">How many people die in it?
+            <input type="number" class="kill" min="0" max="999" inputmode="numeric" placeholder="Guess"></label>`}
         </div>
       </div>
     </article>`;
@@ -95,7 +95,8 @@
     card.classList.toggle('done', isDone(card.dataset.slug));
     card.querySelector('.seen-off').checked = skip;
     card.querySelector('.quote').value = e.quote || '';
-    card.querySelector('.kill').value = typeof e.killGuess === 'number' ? e.killGuess : '';
+    const kill = card.querySelector('.kill');
+    if (kill) kill.value = typeof e.killGuess === 'number' ? e.killGuess : '';
   }
   function progress() {
     const n = films.filter(f => isDone(f.slug)).length;

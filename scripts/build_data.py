@@ -445,7 +445,9 @@ def main():
                         + PREFIX + json.dumps(data, indent=1, ensure_ascii=False) + ";\n")
     survey = {
         "group": cfg["group"], "year": cfg["year"], "sample": False, "members": cfg["members"],
-        "films": [{k: f.get(k) for k in ("slug", "title", "year", "date", "official", "poster")} for f in out_films],
+        # killCount false = no kill count yet, so the ballot skips the kill guess for it (the count itself stays secret).
+        "films": [{**{k: f.get(k) for k in ("slug", "title", "year", "date", "official", "poster")}, "killCount": "kills" in f}
+                  for f in out_films],
         "awards": cfg.get("awards", []),
     }
     (args.out.parent / "survey-films.js").write_text(
