@@ -241,7 +241,7 @@ function computeStats(D) {
     const runs = Object.values(pool).flatMap(l => [D.previous.year, D.year].map(y => l.filter(f => f.seen === y))).filter(l => l.length >= 4);
     const binge = runs.sort((x, y) => y.length - x.length)[0] || null;
     prev = {
-      year: D.previous.year, then, now, histThen: hist(P), histNow: hist(films), sagas,
+      year: D.previous.year, films: P, then, now, histThen: hist(P), histNow: hist(films), sagas,
       binge: binge && { name: binge[0].franchise, seen: binge[0].seen, films: binge, avg: mean(binge.map(f => f.official)) },
       champsThen: P.filter(f => f.official === then.top), champsNow: films.filter(f => f.official === now.top),
       floorThen: P.filter(f => f.official === then.bottom), floorNow: films.filter(f => f.official === now.bottom),

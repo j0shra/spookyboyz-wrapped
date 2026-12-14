@@ -18,12 +18,35 @@
   // A film title that opens its page. Clicks on links never advance the show.
   const hue = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
   const fl = f => `<a class="filmlink" href="#film/${f.slug}">${esc(f.title)}</a>`;
+  // Image paths are relative to the page, but a url() inside a CSS variable resolves against the stylesheet (css/), so make them absolute.
+  const cssUrl = u => `url('${esc(new URL(u, document.baseURI).href)}')`;
+  // Artwork helpers. pimg: one poster (or a coloured stand-in). wall: a dim mosaic of posters.
+  const pimg = (f, cls = 'pth') => f && f.poster ? `<img class="${cls}" src="${esc(f.poster)}" alt="" loading="lazy">` : `<span class="${cls} ph" style="--h:${hue(f ? f.title : 'x')}"></span>`;
+  const svgPoster = (f, x, y, w = 30) => f && f.poster ? `<image href="${esc(f.poster)}" x="${x - w / 2}" y="${y - w * 0.75}" width="${w}" height="${w * 1.5}" preserveAspectRatio="xMidYMid slice"/><rect x="${x - w / 2}" y="${y - w * 0.75}" width="${w}" height="${w * 1.5}" fill="none" stroke="#fff" stroke-width="1.5"/>` : '';
+  const prow = (list, cls = '') => `<div class="prow ${cls}">${list.map(f => pimg(f, 'pmd')).join('')}</div>`;
+  const chip = (f, text) => `<span class="chip">${pimg(f, 'pth')}<span>${text}</span></span>`;
+  const ytSrc = (key, sound) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0&playsinline=1&modestbranding=1${sound ? '' : `&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(key)}&start=8`}`;
+  // A film's trailer, playing with sound once its step is revealed (see applySteps).
+  const tv = (f, stepN) => f.trailer && f.trailer.site === 'YouTube'
+    ? `<div class="tv" data-step="${stepN}" data-yt="${esc(f.trailer.key)}" style="--bd:${cssUrl(f.backdrop || f.poster || '')}"></div>` : '';
 
   // ---------- Slide builders ----------
   const slides = [];
-  const add = (chapter, html, cls = '') => slides.push({ chapter, html, cls });
-  const reel = (n, title, lede) => add(`REEL ${n}`, `
-    <div class="reel"><div class="kicker">Reel ${n}</div><h2 class="chroma">${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}</div>`, 'center');
+  // bg: { film, video } puts the film's backdrop (and optionally its muted trailer) behind the slide;
+  // { wall: films } puts a poster mosaic there. The film in bg is also what T plays.
+  const add = (chapter, html, cls = '', bg = null) => slides.push({ chapter, html, cls, bg });
+  const reel = (n, title, lede, bg) => add(`REEL ${n}`, `
+    <div class="reel"><div class="kicker">Reel ${n}</div><h2 class="chroma">${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}
+    ${bg && bg.film && bg.video ? `<div class="now-showing">NOW SHOWING: ${esc(bg.film.title)}</div>` : ''}</div>`, 'center', bg);
+  const bgHtml = bg => {
+    if (!bg) return '';
+    if (bg.wall) return `<div class="slide-bg wallbg" aria-hidden="true"><div class="pwall">${bg.wall.filter(f => f.poster).map(f => `<img src="${esc(f.poster)}" alt="" loading="lazy">`).join('')}</div></div>`;
+    const f = bg.film;
+    if (!f) return '';
+    const vid = bg.video && f.trailer && f.trailer.site === 'YouTube'
+      ? `<iframe src="${ytSrc(f.trailer.key, false)}" allow="autoplay; encrypted-media" tabindex="-1" title=""></iframe>` : '';
+    return `<div class="slide-bg ${vid ? 'video' : ''}" aria-hidden="true" style="--bd:${cssUrl(f.backdrop || f.poster || '')}">${vid}</div>`;
+  };
 
   // Title
   add('', `
@@ -33,12 +56,12 @@
       <div class="sub">WRAPPED ${S.year}</div>
       <p class="lede">${S.films.length} tapes. ${D.members.length} boyz. One recount.</p>
       <div class="blink">PRESS ► TO PLAY</div>
-    </div>`, 'center');
+    </div>`, 'center', { wall: S.films });
 
   // ---- Reel 1: the year
   const Y = S.year_;
   let n = 1; // reel counter (Body Count is optional)
-  reel(n++, 'The Year in Screams', 'Every Friday we said "one more." Here’s what that added up to.');
+  reel(n++, 'The Year in Screams', 'Every Friday we said "one more." Here’s what that added up to.', { film: S.films[0], video: true });
 
   add('THE YEAR', `
     <div class="kicker">The damage</div>
@@ -47,9 +70,10 @@
       <div class="stat" data-step="1"><div class="num">${Y.nights}</div><div class="lbl">movie nights</div></div>
       <div class="stat" data-step="2"><div class="num">${Math.round(Y.minutes / 60)}<span class="dim">h</span></div><div class="lbl">${Y.minutes.toLocaleString()} minutes of screaming</div></div>
       <div class="stat" data-step="3"><div class="num">${Y.streak}</div><div class="lbl">week longest streak</div></div>
-      <div class="stat" data-step="4"><div class="num">${S.year - Y.oldest.year}</div><div class="lbl">year-old relic: ${esc(Y.oldest.title)}</div></div>
+      <div class="stat" data-step="4"><div class="num">${S.year - Y.oldest.year}</div><div class="lbl">year-old relic</div></div>
     </div>
-    <p class="lede" data-step="5">Longest sit: <b>${esc(Y.longest.title)}</b>, ${Y.longest.runtime} minutes. Bladders were tested.</p>`);
+    <p class="lede chips" data-step="5">${chip(Y.oldest, `Oldest relic: <b>${fl(Y.oldest)}</b> (${Y.oldest.year})`)}
+      ${chip(Y.longest, `Longest sit: <b>${fl(Y.longest)}</b>, ${Y.longest.runtime} minutes. Bladders were tested.`)}</p>`, '', { film: Y.oldest });
 
   const hit = new Set(Y.weeks);
   const octWeeks = S.films.filter(f => f.date.getMonth() === 9).length;
@@ -58,17 +82,18 @@
     <h2>Every Friday, lit up</h2>
     <div class="cal" data-step="1">${Array.from({ length: 52 }, (_, w) => {
       const d = new Date(S.year, 0, 1 + w * 7);
-      return `<div class="wk ${hit.has(w) ? 'hit' : ''} ${d.getMonth() === 9 ? 'oct' : ''}"></div>`;
+      const wf = S.films.find(f => f.week === w);
+      return `<div class="wk ${hit.has(w) ? 'hit' : ''} ${d.getMonth() === 9 ? 'oct' : ''}" ${wf && wf.poster ? `style="--p:${cssUrl(wf.poster)}" title="${esc(wf.title)}"` : ''}></div>`;
     }).join('')}</div>
     <div class="months" data-step="1">${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map(m => `<span>${m}</span>`).join('')}</div>
     <p class="lede" data-step="2">${52 - Y.weeks.length} weeks off. October? <b style="color:#ff8a1f">${octWeeks} for ${octWeeks}.</b> We are professionals.</p>`);
 
-  const barList = (rows, max) => rows.map(([k, v], i) =>
-    `<div class="bar" data-step="${i + 1}" style="--w:${(v / max) * 100}%"><span>${esc(k)}</span><div class="track"><div class="fill"></div></div><span class="val">${v}</span></div>`).join('');
+  const barList = (rows, max, filmsFor) => rows.map(([k, v], i) =>
+    `<div class="bar ${filmsFor ? 'withp' : ''}" data-step="${i + 1}" style="--w:${(v / max) * 100}%"><span>${esc(k)}</span><div class="track"><div class="fill"></div>${filmsFor ? `<div class="pstrip">${filmsFor(k).slice(0, 12).map(f => pimg(f, 'pxs')).join('')}</div>` : ''}</div><span class="val">${v}</span></div>`).join('');
   add('THE YEAR', `
     <div class="kicker">The flavor</div>
     <h2>What kind of scared</h2>
-    <div class="bars">${barList(Y.subgenres, Y.subgenres[0][1])}</div>`);
+    <div class="bars">${barList(Y.subgenres, Y.subgenres[0][1], k => S.films.filter(f => f.subgenre === k))}</div>`);
 
   const maxDec = Math.max(...Y.decades.map(d => d[1]));
   const topDir = Y.directors[0];
@@ -76,7 +101,7 @@
   add('THE YEAR', `
     <div class="kicker">The archive</div>
     <h2>Decades raided</h2>
-    <div class="bars">${barList(Y.decades, maxDec)}</div>
+    <div class="bars">${barList(Y.decades, maxDec, k => S.films.filter(f => `${Math.floor(f.year / 10) * 10}s` === k))}</div>
     <p class="lede" data-step="${Y.decades.length + 1}">Most-booked director${dirTied.length > 1 ? 's' : ''}: <b>${dirTied.map(esc).join(', ')}</b> (${topDir[1]} films${dirTied.length > 1 ? ' each' : ''}).</p>`);
 
   // ---- Previously on: this year vs. last year's Letterboxd ----
@@ -90,7 +115,7 @@
       const d = b - a, cls = !d ? 'dim' : (d > 0) === (higherIs !== 'down') ? 'up' : 'down';
       return `<td>${fmt(a)}</td><td>${fmt(b)}</td><td class="${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '='}</td>`;
     };
-    reel(n++, `Previously on ${esc(S.group)}`, `We dug up ${ly} from the Letterboxd archive. Let’s see if we got better or just older.`);
+    reel(n++, `Previously on ${esc(S.group)}`, `We dug up ${ly} from the Letterboxd archive. Let’s see if we got better or just older.`, { wall: PV.films || [] });
 
     const rows = [
       ['Films watched', T.films, N.films, v => v],
@@ -128,6 +153,7 @@
         <h2>The ${esc(B.name)} binge of ${B.seen}</h2>
         <div class="big" data-step="1">${B.films.length}<span class="dim" style="font-size:.35em"> films</span></div>
         <p class="lede" data-step="2">Averaging <b>${B.avg.toFixed(2)}★</b>. Best: ${names(B.films.filter(f => f.official === Math.max(...B.films.map(x => x.official))))}. Worst: ${names(B.films.filter(f => f.official === Math.min(...B.films.map(x => x.official))))}.</p>
+        <div data-step="2">${prow(B.films, 'center')}</div>
         ${B.films.every(f => f.subgenre === 'Not Even Horror') ? '<p class="lede" data-step="3">Number of those that were horror movies: <b class="red">zero</b>.</p>' : ''}`, 'center');
     }
 
@@ -154,10 +180,10 @@
       <div class="kicker">Title defense</div>
       <h2>Then vs. now</h2>
       <div class="cards2">
-        <div class="card" data-step="1"><div class="kicker">${ly}’s best (${T.top}★)</div><p>${names(PV.champsThen)}</p></div>
-        <div class="card" data-step="2"><div class="kicker">${S.year}’s best (${N.top}★)</div><p>${names(PV.champsNow)}</p></div>
-        <div class="card" data-step="3"><div class="kicker">${ly}’s floor (${T.bottom}★)</div><p>${names(PV.floorThen)}</p></div>
-        <div class="card" data-step="4"><div class="kicker">${S.year}’s floor (${N.bottom}★)</div><p>${names(PV.floorNow)}</p></div>
+        <div class="card" data-step="1"><div class="kicker">${ly}’s best (${T.top}★)</div>${prow(PV.champsThen.slice(0, 6), 'sm')}<p>${names(PV.champsThen)}</p></div>
+        <div class="card" data-step="2"><div class="kicker">${S.year}’s best (${N.top}★)</div>${prow(PV.champsNow.slice(0, 6), 'sm')}<p>${names(PV.champsNow)}</p></div>
+        <div class="card" data-step="3"><div class="kicker">${ly}’s floor (${T.bottom}★)</div>${prow(PV.floorThen.slice(0, 6), 'sm')}<p>${names(PV.floorThen)}</p></div>
+        <div class="card" data-step="4"><div class="kicker">${S.year}’s floor (${N.bottom}★)</div>${prow(PV.floorNow.slice(0, 6), 'sm')}<p>${names(PV.floorNow)}</p></div>
       </div>
       ${N.bottom < T.bottom ? `<p class="lede" data-step="5">New low. ${names(PV.floorNow)} went where no ${ly} film dared.</p>` : ''}`);
   }
@@ -165,7 +191,7 @@
   // ---- Reel 2: critics
   const C = S.critics;
   if (C) {
-  reel(n++, 'Us vs. The Critics', 'Our official Letterboxd scores, scaled to 100, against Rotten Tomatoes and IMDb.');
+  reel(n++, 'Us vs. The Critics', 'Our official Letterboxd scores, scaled to 100, against Rotten Tomatoes and IMDb.', { film: C.weRight[0], video: true });
 
   const W = 900, H = 520, P = 60;
   const sx = v => P + (v / 100) * (W - 2 * P), sy = v => H - P - (v / 100) * (H - 2 * P);
@@ -177,7 +203,7 @@
   // Labels: put them on the open side, then nudge apart vertically so none overlap.
   const labels = C.rated.filter(f => labelled.has(f.id)).map(f => {
     const left = f.critic > 70;
-    return { f, left, px: pos[f.id].x, py: pos[f.id].y, x: pos[f.id].x + (left ? -14 : 14), y: pos[f.id].y + 6 };
+    return { f, left, px: pos[f.id].x, py: pos[f.id].y, x: pos[f.id].x + (left ? -24 : 24), y: pos[f.id].y + 6 };
   }).sort((a, b) => a.y - b.y);
   labels.forEach((l, i) => labels.slice(0, i).forEach(o => {
     if (o.left === l.left && Math.abs(o.x - l.x) < 160 && l.y - o.y < 24) l.y = o.y + 24;
@@ -195,28 +221,28 @@
       <text x="${sx(14)}" y="${sy(92)}" fill="#5bc0ff">critics liked it more ↖</text>
       <text x="${sx(98)}" y="${sy(8)}" text-anchor="end" fill="#ff4d5a">↘ we liked it more</text>
       <g data-step="1">${C.rated.map(f => `<circle class="dot" cx="${pos[f.id].x}" cy="${pos[f.id].y}" r="7" fill="${f.gapRT >= 0 ? '#ff4d5a' : '#5bc0ff'}" fill-opacity=".85"><title>${esc(f.title)}: us ${f.critic}, RT ${f.rt}</title></circle>`).join('')}</g>
-      <g data-step="2">${labels.map(l => `<line x1="${l.px}" y1="${l.py}" x2="${l.x}" y2="${l.y - 6}" stroke="rgba(255,255,255,.3)"/><text class="lbl" x="${l.x + (l.left ? -4 : 4)}" y="${l.y}" text-anchor="${l.left ? 'end' : 'start'}">${esc(l.f.title)}</text>`).join('')}</g>
+      <g data-step="2">${labels.map(l => `<line x1="${l.px}" y1="${l.py}" x2="${l.x}" y2="${l.y - 6}" stroke="rgba(255,255,255,.3)"/><text class="lbl" x="${l.x + (l.left ? -4 : 4)}" y="${l.y}" text-anchor="${l.left ? 'end' : 'start'}">${esc(l.f.title)}</text>${svgPoster(l.f, l.px, l.py)}`).join('')}</g>
     </svg>
     <p class="lede" data-step="3">On average we score films <b>${C.avgOfficialPct.toFixed(0)}</b>. RT says <b>${C.avgRT.toFixed(0)}</b>, IMDb <b>${C.avgIMDbPct.toFixed(0)}</b>.
       We track IMDb ${Math.abs(C.corrIMDb) > Math.abs(C.corrRT) ? '<b>closer</b> than' : 'less closely than'} the critics (r = ${C.corrIMDb.toFixed(2)} vs ${C.corrRT.toFixed(2)}).</p>`);
 
   const cmpRows = films => films.map((f, i) => `
     <div class="cmp-row" data-step="${i + 1}">
-      <div><h3>${fl(f)}</h3><div class="dim">${f.year} · ${esc(f.director)}</div></div>
+      <div class="cmp-t">${pimg(f, 'pmd')}<div><h3>${fl(f)}</h3><div class="dim">${f.year} · ${esc(f.director)}</div></div></div>
       <div class="cmp-bars">
         <div style="--c:var(--tape);--w:${f.critic}%"><span>US</span><i></i><span>${f.critic}</span></div>
         <div style="--c:#ff4d5a;--w:${f.rt}%"><span>RT</span><i></i><span>${f.rt}</span></div>
         ${f.imdb != null ? `<div style="--c:#5bc0ff;--w:${f.imdb * 10}%"><span>IMDb</span><i></i><span>${f.imdb}</span></div>` : ''}
       </div>
     </div>`).join('');
-  add('THE CRITICS', `<div class="kicker">Vindicated</div><h2>We were right</h2><p class="lede">Films we rated way above the critics.</p><div class="cmp">${cmpRows(C.weRight)}</div>`);
-  add('THE CRITICS', `<div class="kicker">Humbled</div><h2>The critics were right</h2><p class="lede">Films the critics loved and we… did not.</p><div class="cmp">${cmpRows(C.criticsRight)}</div>`);
+  add('THE CRITICS', `<div class="kicker">Vindicated</div><h2>We were right</h2><p class="lede">Films we rated way above the critics.</p><div class="cmp">${cmpRows(C.weRight)}</div>`, '', { film: C.weRight[0] });
+  add('THE CRITICS', `<div class="kicker">Humbled</div><h2>The critics were right</h2><p class="lede">Films the critics loved and we… did not.</p><div class="cmp">${cmpRows(C.criticsRight)}</div>`, '', { film: C.criticsRight[0] });
   }
 
   // ---- Us vs. Letterboxd (part of the critics reel; gets its own title card if there were no critic scores) ----
   const LB = S.lbx;
   if (LB) {
-    if (!C) reel(n++, 'Us vs. the Internet', 'Our scores against everyone else on Letterboxd.');
+    if (!C) reel(n++, 'Us vs. the Internet', 'Our scores against everyone else on Letterboxd.', { film: LB.byGap[0], video: true });
     const g = LB.avgGap;
     const big = v => v >= 1e6 ? `${(v / 1e6).toFixed(1)} million` : v.toLocaleString();
     add('THE CRITICS', `
@@ -226,26 +252,26 @@
         <div class="stat" data-step="1"><div class="num ${g > 0 ? 'up' : 'down'}">${g > 0 ? '+' : '−'}${Math.abs(g).toFixed(2)}★</div><div class="lbl">${g > 0 ? 'more generous' : 'harsher'} than the average Letterboxd user</div></div>
         <div class="stat" data-step="2"><div class="num">${LB.agree.length}<span class="dim" style="font-size:.5em">/${LB.films.length}</span></div><div class="lbl">films we scored within a quarter star of the crowd</div></div>
       </div>
-      <p class="lede" data-step="3">Most-rated film we watched: <b>${fl(LB.popular[0])}</b>, ${big(LB.popular[0].lbCount)} ratings.
-        Least: <b>${fl(LB.popular[LB.popular.length - 1])}</b>. We are among just ${LB.popular[LB.popular.length - 1].lbCount.toLocaleString()} people who rated it.</p>`);
+      <p class="lede chips" data-step="3">${chip(LB.popular[0], `Most-rated film we watched: <b>${fl(LB.popular[0])}</b>, ${big(LB.popular[0].lbCount)} ratings.`)}
+        ${chip(LB.popular[LB.popular.length - 1], `Least: <b>${fl(LB.popular[LB.popular.length - 1])}</b>. We are among just ${LB.popular[LB.popular.length - 1].lbCount.toLocaleString()} people who rated it.`)}</p>`, '', { film: LB.popular[0] });
 
     const gmax = Math.max(...LB.films.map(f => Math.abs(f.lbGap)), 0.5);
     const gapRows = (list, cls) => list.map((f, i) => `
       <div class="lbrow ${cls}" data-step="${i + 1}" style="--w:${(Math.abs(f.lbGap) / gmax) * 100}%">
-        <span class="t">${fl(f)}</span><span class="us">${f.official}★</span><div class="track"><i></i></div><span class="lb">${f.lbAvg.toFixed(2)}★</span>
+        ${pimg(f, 'pxs')}<span class="t">${fl(f)}</span><span class="us">${f.official}★</span><div class="track"><i></i></div><span class="lb">${f.lbAvg.toFixed(2)}★</span>
         <b>${f.lbGap > 0 ? '+' : '−'}${Math.abs(f.lbGap).toFixed(1)}</b></div>`).join('');
     if (LB.hills.length) add('THE CRITICS', `
       <div class="kicker">Hills we will die on</div>
       <h2>We loved them. Letterboxd didn’t.</h2>
       <div class="lbhead"><span></span><span>US</span><span></span><span>LETTERBOXD</span><span></span></div>
       <div class="lbrows">${gapRows(LB.hills, 'up')}</div>
-      <p class="lede" data-step="${LB.hills.length + 1}">Even allowing for our usual +${Math.max(g, 0).toFixed(1)}, these are the movies we’ll be defending in the replies.</p>`);
+      <p class="lede" data-step="${LB.hills.length + 1}">Even allowing for our usual +${Math.max(g, 0).toFixed(1)}, these are the movies we’ll be defending in the replies.</p>`, '', { film: LB.hills[0] });
     if (LB.colder.length) add('THE CRITICS', `
       <div class="kicker">Cold-blooded</div>
       <h2>The internet liked them more.</h2>
       <div class="lbhead"><span></span><span>US</span><span></span><span>LETTERBOXD</span><span></span></div>
       <div class="lbrows">${gapRows(LB.colder, 'down')}</div>
-      <p class="lede" data-step="${LB.colder.length + 1}">${LB.colder.some(f => f.year < 2000) ? 'Even the classics aren’t safe on this couch.' : 'The internet can keep these.'}</p>`);
+      <p class="lede" data-step="${LB.colder.length + 1}">${LB.colder.some(f => f.year < 2000) ? 'Even the classics aren’t safe on this couch.' : 'The internet can keep these.'}</p>`, '', { film: LB.colder[0] });
   }
 
   // ---- Follow the money: TMDB budgets and worldwide box office ----
@@ -253,7 +279,7 @@
   if (MO) {
     const usd = v => v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(v < 1e7 && v % 1e6 ? 1 : 0)}M` : `$${Math.round(v / 1e3)}K`;
     const mult = m => (m >= 10 ? Math.round(m) : m.toFixed(m < 1 ? 2 : 1)) + '×';
-    reel(n++, 'Follow the Money', `Hollywood spent ${usd(MO.totalBudget)} making our Friday nights. Was it worth it?`);
+    reel(n++, 'Follow the Money', `Hollywood spent ${usd(MO.totalBudget)} making our Friday nights. Was it worth it?`, { film: MO.priciest, video: true });
 
     const B = MO.bestReturn;
     add('THE MONEY', `
@@ -262,10 +288,10 @@
       <div class="stats">
         <div class="stat" data-step="1"><div class="num">${usd(MO.totalBudget)}</div><div class="lbl">to make ${MO.funded.length} of our films</div></div>
         <div class="stat" data-step="2"><div class="num">${usd(MO.totalRevenue)}</div><div class="lbl">they made back worldwide</div></div>
-        <div class="stat" data-step="3"><div class="num">${usd(MO.priciest.budget)}</div><div class="lbl">priciest: ${esc(MO.priciest.title)}</div></div>
-        <div class="stat" data-step="4"><div class="num">${usd(MO.cheapest.budget)}</div><div class="lbl">cheapest: ${esc(MO.cheapest.title)}</div></div>
+        <div class="stat" data-step="3">${pimg(MO.priciest, 'pstat')}<div class="num">${usd(MO.priciest.budget)}</div><div class="lbl">priciest: ${esc(MO.priciest.title)}</div></div>
+        <div class="stat" data-step="4">${pimg(MO.cheapest, 'pstat')}<div class="num">${usd(MO.cheapest.budget)}</div><div class="lbl">cheapest: ${esc(MO.cheapest.title)}</div></div>
       </div>
-      ${B ? `<p class="lede" data-step="5">Best investment: <b>${fl(B)}</b> turned ${usd(B.budget)} into ${usd(B.revenue)}. That’s <b class="up">${mult(B.multiple)}</b> its budget.</p>` : ''}`);
+      ${B ? `<p class="lede chips" data-step="5">${chip(B, `Best investment: <b>${fl(B)}</b> turned ${usd(B.budget)} into ${usd(B.revenue)}. That’s <b class="up">${mult(B.multiple)}</b> its budget.`)}</p>` : ''}`, '', { film: B });
 
     // Budget (log scale) vs the night's score
     const W3 = 900, H3 = 470, P3 = 64;
@@ -284,12 +310,12 @@
         ${ticks.map(v => `<text x="${bx(v)}" y="${H3 - P3 + 26}" text-anchor="middle">${usd(v)}</text>`).join('')}
         <text x="${W3 / 2}" y="${H3 - 6}" text-anchor="middle">BUDGET (each step is 10× more)</text>
         <g data-step="1">${MO.funded.map(f => `<circle class="dot" cx="${bx(f.budget)}" cy="${by(f.official)}" r="7" fill="#7cff6b" fill-opacity=".8"><title>${esc(f.title)}: ${usd(f.budget)}, ${f.official}★</title></circle>`).join('')}</g>
-        <g data-step="2">${lab.map(f => { const right = bx(f.budget) > W3 * 0.7; return `<text class="lbl" x="${bx(f.budget) + (right ? -14 : 14)}" y="${by(f.official) + 6}" text-anchor="${right ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
+        <g data-step="2">${lab.map(f => { const right = bx(f.budget) > W3 * 0.7; return `${svgPoster(f, bx(f.budget), by(f.official))}<text class="lbl" x="${bx(f.budget) + (right ? -24 : 24)}" y="${by(f.official) + 6}" text-anchor="${right ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
       </svg>
       <p class="lede" data-step="3"><b>${mverdict}</b> <span class="dim">(r = ${MO.corr.toFixed(2)})</span></p>`);
 
     const pricey = MO.perStar[0];
-    const row = f => `<li><b>${fl(f)}</b> <span class="dim">${usd(f.budget)} → ${usd(f.revenue)} (${mult(f.multiple)})</span> · ${f.official}★</li>`;
+    const row = f => `<li>${pimg(f, 'pxs')}<span><b>${fl(f)}</b> <span class="dim">${usd(f.budget)} → ${usd(f.revenue)} (${mult(f.multiple)})</span> · ${f.official}★</span></li>`;
     add('THE MONEY', `
       <div class="kicker">Out of step with America</div>
       <h2>Bombs we loved, hits we hated</h2>
@@ -300,13 +326,13 @@
           ${MO.hitsHated.length ? `<ul class="plain">${MO.hitsHated.map(row).join('')}</ul>` : '<p class="dim">Nothing. America and us agree on the hits.</p>'}</div>
       </div>
       <p class="lede" data-step="3">Most expensive star: <b>${fl(pricey)}</b> cost ${usd(pricey.perStar)} per star we gave it.
-        ${MO.fresh.length ? `<span class="dim">(${MO.fresh.map(f => esc(f.title)).join(', ')} ${MO.fresh.length > 1 ? 'are' : 'is'} still in theaters, so ${MO.fresh.length > 1 ? 'they’re' : 'it’s'} not judged yet.)</span>` : ''}</p>`);
+        ${MO.fresh.length ? `<span class="dim">(${MO.fresh.map(f => esc(f.title)).join(', ')} ${MO.fresh.length > 1 ? 'are' : 'is'} still in theaters, so ${MO.fresh.length > 1 ? 'they’re' : 'it’s'} not judged yet.)</span>` : ''}</p>`, '', { film: MO.bombsLoved[0] || pricey });
   }
 
   // ---- Reel: the body count (outside data) ----
   const BC = S.body;
   if (BC) {
-    reel(n++, 'The Body Count', 'Outside data: kill counts, jump scares, and the most important question in cinema.');
+    reel(n++, 'The Body Count', 'Outside data: kill counts, jump scares, and the most important question in cinema.', { film: BC.deadliest[0], video: true });
     const mins = BC.everyMin;
     // Jump-scare slides need counts for a decent share of the films, or they'd mislead.
     const jumpsOK = BC.jumpiest.length >= Math.max(5, S.films.length / 3);
@@ -320,7 +346,7 @@
         <div class="stat" data-step="4"><div class="num">${BC.totalMajor}</div><div class="lbl">“major” ones (we screamed)</div></div>` : ''}
       </div>
       <p class="lede" data-step="5">That’s <b>${BC.perHour.toFixed(1)} kills an hour</b>. ${BC.estimated ? `<span class="dim">(${BC.estimated} film${BC.estimated > 1 ? 's' : ''} had no published count, so we used the group’s estimate.)</span>` : ''}
-        ${BC.counted < S.films.length || BC.minimums ? `<span class="dim">Counted for ${BC.counted} of ${S.films.length} films${BC.minimums ? `; ${BC.minimums} of those are minimums, so the real toll is higher` : ''}.</span>` : ''}</p>`);
+        ${BC.counted < S.films.length || BC.minimums ? `<span class="dim">Counted for ${BC.counted} of ${S.films.length} films${BC.minimums ? `; ${BC.minimums} of those are minimums, so the real toll is higher` : ''}.</span>` : ''}</p>`, '', { film: BC.deadliest[0] });
 
     const top = BC.deadliest.slice(0, 8);
     const kmax = top[0].kills;
@@ -329,7 +355,7 @@
       <h2>The deadliest nights</h2>
       <div class="bars kills">${top.map((f, i) => `
         <div class="bar" data-step="${top.length - i}" style="--w:${(f.kills / kmax) * 100}%">
-          <span>${i + 1}. ${fl(f)}${f.killSource === 'group estimate' ? '<sup class="dim">est</sup>' : ''}</span><div class="track"><div class="fill"></div></div><span class="val">${f.kills}</span></div>`).join('')}</div>
+          <span class="withthumb">${pimg(f, 'pxs')}${i + 1}. ${fl(f)}${f.killSource === 'group estimate' ? '<sup class="dim">est</sup>' : ''}</span><div class="track"><div class="fill"></div></div><span class="val">${f.kills}</span></div>`).join('')}</div>
       <p class="lede" data-step="${top.length + 1}">Gentlest night: <b>${esc(BC.safest.title)}</b>, ${BC.safest.kills ? `with just ${BC.safest.kills} ${BC.safest.kills === 1 ? 'death' : 'deaths'}.` : 'with <b>zero</b> deaths. Somehow.'}</p>`);
 
     // Kills vs how much we liked it
@@ -349,7 +375,7 @@
         <text x="${W2 / 2}" y="${H2 - 6}" text-anchor="middle">KILLS</text>
         <text x="16" y="${H2 / 2}" text-anchor="middle" transform="rotate(-90 16 ${H2 / 2})">RECOUNT SCORE</text>
         <g data-step="1">${S.films.filter(f => typeof f.kills === 'number').map(f => `<circle class="dot" cx="${kx(f.kills)}" cy="${ky(f.recount)}" r="7" fill="#ff2e3a" fill-opacity=".8"><title>${esc(f.title)}: ${f.kills} kills, ${f.recount.toFixed(2)}★</title></circle>`).join('')}</g>
-        <g data-step="2">${lab.map((f, i) => { const left = f.kills > kmax * 0.7; return `<text class="lbl" x="${kx(f.kills) + (left ? -14 : 14)}" y="${ky(f.recount) + 6 + (i === 2 ? 18 : 0)}" text-anchor="${left ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
+        <g data-step="2">${lab.map((f, i) => { const left = f.kills > kmax * 0.7; return `${svgPoster(f, kx(f.kills), ky(f.recount))}<text class="lbl" x="${kx(f.kills) + (left ? -24 : 24)}" y="${ky(f.recount) + 6 + (i === 2 ? 18 : 0)}" text-anchor="${left ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
       </svg>
       <p class="lede" data-step="3"><b>${verdict}</b> <span class="dim">(r = ${BC.corrKills.toFixed(2)})</span></p>`);
 
@@ -387,6 +413,7 @@
         <h2>Does the dog die?</h2>
         <div class="big" data-step="1">${BC.dogs.length}${BC.dogNo ? `<span class="dim" style="font-size:.4em"> / ${BC.dogKnown}</span>` : ''}</div>
         ${BC.dogNo ? '' : `<p class="lede" data-step="1">dog${BC.dogs.length === 1 ? '' : 's'} died on screen this year that we know of.</p>`}
+        ${BC.dogs.length ? `<div data-step="2">${prow(BC.dogs, 'center rip')}</div>` : ''}
         <p class="lede" data-step="2">${BC.dogs.length ? `Rest in peace to the good boys of ${BC.dogs.map(f => `<b>${fl(f)}</b>`).join(', ')}.` : 'Every dog survived. A perfect year.'}</p>
         </div>`);
     }
@@ -400,10 +427,10 @@
       <div class="center"><div class="kicker">The recount</div>
       <h2>Waiting on ballots</h2>
       <div class="big">${S.members.length}<span class="dim" style="font-size:.4em"> / ${D.members.length}</span></div>
-      <p class="lede">sealed so far. The Recount and The Boyz unlock once at least two ballots are in.</p></div>`, 'center');
+      <p class="lede">sealed so far. The Recount and The Boyz unlock once at least two ballots are in.</p></div>`, 'center', { wall: S.films });
   } else {
   // ---- Reel 3: the recount
-  reel(n++, 'The Recount', `On the night, we voted together. This month, everyone re-scored every film <b>alone</b>. ${R.overturned.length} verdicts moved by half a star or more. Let’s see.`);
+  reel(n++, 'The Recount', `On the night, we voted together. This month, everyone re-scored every film <b>alone</b>. ${R.overturned.length} verdicts moved by half a star or more. Let’s see.`, { film: R.reveals[0], video: true });
 
   R.reveals.forEach((f, idx) => {
     let step = 0;
@@ -423,29 +450,29 @@
     const kind = f.delta <= -0.5 ? ['VERDICT OVERTURNED', ''] : f.delta >= 0.5 ? ['UPGRADED ON APPEAL', 'rise'] : ['VERDICT UPHELD', 'upheld'];
     add('THE RECOUNT', `
       <div class="trial-head">
-        <div><div class="kicker">The Spookyboyz v. · Case ${idx + 1} of ${R.reveals.length}</div><h2>${fl(f)}</h2><div class="meta">${filmMeta(f)}</div></div>
+        <div class="cmp-t">${pimg(f, 'pmd')}<div><div class="kicker">The Spookyboyz v. · Case ${idx + 1} of ${R.reveals.length}</div><h2>${fl(f)}</h2><div class="meta">${filmMeta(f)}</div></div></div>
         <div class="verdict"><div class="lbl">ORIGINAL VERDICT</div><div class="v">${f.official.toFixed(1)} ${starsHtml(f.official)}</div></div>
       </div>
       <div class="votes">${cards}</div>
       <div class="outcome">
         <div class="newavg" data-step="${step + 1}">NEW SCORE ${f.recount.toFixed(2)} ${chg(f.delta, 2)}</div>
         <div class="stamp ${kind[1]}" data-step="${step + 2}">${kind[0]}</div>
-      </div>`);
+      </div>`, '', { film: f });
   });
 
   add('THE RECOUNT', `
     <div class="kicker">Hindsight is 20/20</div>
     <h2>Biggest swings of the year</h2>
     <div class="cols">
-      <div class="card" data-step="1"><div class="kicker">Buyer’s remorse</div><h3>${fl(R.remorse)}</h3>
+      <div class="card withp" data-step="1">${pimg(R.remorse, 'pcard')}<div class="kicker">Buyer’s remorse</div><h3>${fl(R.remorse)}</h3>
         <div class="big down">▼${Math.abs(R.remorse.delta).toFixed(1)}</div><div class="meta">${R.remorse.official.toFixed(1)} on the night → ${R.remorse.recount.toFixed(2)} now</div></div>
-      <div class="card" data-step="2"><div class="kicker">The grower</div><h3>${fl(R.grower)}</h3>
+      <div class="card withp" data-step="2">${pimg(R.grower, 'pcard')}<div class="kicker">The grower</div><h3>${fl(R.grower)}</h3>
         <div class="big up">▲${R.grower.delta.toFixed(1)}</div><div class="meta">${R.grower.official.toFixed(1)} on the night → ${R.grower.recount.toFixed(2)} now</div></div>
     </div>`);
 
   // ---- Reel 4: the boyz
   const B = S.boyz;
-  reel(n++, 'The Boyz', 'Every one of you has a type. The data knows what it is.');
+  reel(n++, 'The Boyz', 'Every one of you has a type. The data knows what it is.', { wall: S.films });
 
   add('THE BOYZ', `
     <div class="kicker">Casting call</div>
@@ -520,16 +547,16 @@
     <div class="kicker">Superlatives</div>
     <h2>Agreement, or lack of it</h2>
     <div class="cols" style="grid-template-columns:repeat(3,1fr)">
-      <div class="card" data-step="1"><div class="kicker">Most divisive</div><h3>${fl(B.divisive)}</h3><p class="meta">${votesLine(B.divisive)}</p></div>
-      <div class="card" data-step="2"><div class="kicker">Unanimous banger</div><h3>${fl(B.banger)}</h3><p class="meta">Nobody went below ${B.banger.min.toFixed(1)}. ${votesLine(B.banger)}</p></div>
-      <div class="card" data-step="3"><div class="kicker">Unanimous dud</div><h3>${fl(B.dud)}</h3><p class="meta">Nobody went above ${B.dud.max.toFixed(1)}. ${votesLine(B.dud)}</p></div>
+      <div class="card withp" data-step="1">${pimg(B.divisive, 'pcard')}<div class="kicker">Most divisive</div><h3>${fl(B.divisive)}</h3><p class="meta">${votesLine(B.divisive)}</p></div>
+      <div class="card withp" data-step="2">${pimg(B.banger, 'pcard')}<div class="kicker">Unanimous banger</div><h3>${fl(B.banger)}</h3><p class="meta">Nobody went below ${B.banger.min.toFixed(1)}. ${votesLine(B.banger)}</p></div>
+      <div class="card withp" data-step="3">${pimg(B.dud, 'pcard')}<div class="kicker">Unanimous dud</div><h3>${fl(B.dud)}</h3><p class="meta">Nobody went above ${B.dud.max.toFixed(1)}. ${votesLine(B.dud)}</p></div>
     </div>`);
 
   } // end READY
 
   // ---- Reel 5: the spookies
   if (S.awards.length) {
-    reel(n++, 'The Spookies', 'Ballots were secret. Until now.');
+    reel(n++, 'The Spookies', 'Ballots were secret. Until now.', { wall: S.films });
     S.awards.forEach(a => {
       let step = 0;
       const cards = D.members.map(m => {
@@ -544,7 +571,7 @@
       add('THE SPOOKIES', `
         <div class="center"><div class="kicker">And the Spookie goes to…</div><h2>${esc(a.category)}</h2><p class="lede">${esc(a.blurb)}</p></div>
         <div class="ballots">${cards}</div>
-        <div class="winner" data-step="${step + 1}"><div class="trophy">🏆</div>
+        <div class="winner" data-step="${step + 1}">${prow(w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).filter(Boolean), 'center')}<div class="trophy">🏆</div>
           <h2>${w.map(x => esc(x.title)).join(' & ')}</h2>
           <p class="dim">${w.length > 1 ? 'A tie' : ''} ${n} vote${n > 1 ? 's' : ''}</p></div>`);
     });
@@ -557,13 +584,28 @@
     <div class="kicker">The final recount</div>
     <h2>Top ${top}: then vs. now</h2>
     <div class="final">
-      <div><h3 class="dim">On the night</h3><ol>${offTop.map((f, i) => `<li class="${i === 0 ? 'top' : ''}"><span class="pos">${i + 1}</span><span class="t">${fl(f)}</span><span class="mv">${f.official.toFixed(1)}</span></li>`).join('')}</ol></div>
+      <div><h3 class="dim">On the night</h3><ol>${offTop.map((f, i) => `<li class="${i === 0 ? 'top' : ''}"><span class="pos">${i + 1}</span>${pimg(f, 'pxs')}<span class="t">${fl(f)}</span><span class="mv">${f.official.toFixed(1)}</span></li>`).join('')}</ol></div>
       <div><h3 class="red">After the recount</h3><ol>${recTop.map((f, i) => {
         const mv = f.officialPos - f.recountPos;
         const mvs = mv > 0 ? `<span class="up">▲${mv}</span>` : mv < 0 ? `<span class="down">▼${-mv}</span>` : '<span class="dim">＝</span>';
-        return `<li class="${i === 0 ? 'top' : ''}" data-step="${top - i}"><span class="pos">${i + 1}</span><span class="t">${fl(f)}</span><span class="mv">${f.recount.toFixed(2)} ${f.officialPos > top ? '<span class="gold">NEW</span>' : mvs}</span></li>`;
+        return `<li class="${i === 0 ? 'top' : ''}" data-step="${top - i}"><span class="pos">${i + 1}</span>${pimg(f, 'pxs')}<span class="t">${fl(f)}</span><span class="mv">${f.recount.toFixed(2)} ${f.officialPos > top ? '<span class="gold">NEW</span>' : mvs}</span></li>`;
       }).join('')}</ol></div>
     </div>`);
+
+  // Feature presentation: the year's top film, logo, then its trailer with sound.
+  const fy = R.recountRank[0];
+  if (fy) {
+    const tied = (READY ? R.recountRank.filter(f => f !== fy && f.recount === fy.recount) : R.officialRank.filter(f => f !== fy && f.official === fy.official));
+    add('FEATURE PRESENTATION', `
+      <div class="fy">
+        <div class="kicker">${READY ? 'After the recount, your film of the year' : 'Tonight’s feature presentation: the top of the pile'}</div>
+        ${fy.logo ? `<img class="fy-logo" src="${esc(fy.logo)}" alt="${esc(fy.title)}">` : `<h2 class="chroma">${esc(fy.title)}</h2>`}
+        <p class="lede">${fl(fy)} · ${fy.year} · ${esc(fy.director)} · <b>${(READY ? fy.recount : fy.official).toFixed(READY ? 2 : 1)}★</b>
+          ${tied.length ? `<span class="dim">(tied with ${tied.map(f => esc(f.title)).join(', ')})</span>` : ''}</p>
+        ${tv(fy, 1) || `<div data-step="1">${pimg(fy, 'pbig')}</div>`}
+        <p class="dim small" data-step="1">Press T on any slide to play that film’s trailer.</p>
+      </div>`, 'center', { film: fy });
+  }
 
   // End
   add('', `
@@ -573,7 +615,7 @@
       <p class="lede">See you next Friday. Same couch. New nightmare.</p>
       ${S.films.some(f => f.tmdbId) ? '<p class="dim small">Film data and artwork from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>' : ''}
       <div class="btnrow"><button class="btn" data-act="court">⚖ Open the Courtroom</button><button class="btn" data-act="rewind">⏪ Rewind</button></div>
-    </div>`, 'center');
+    </div>`, 'center', { wall: S.films });
 
   // ---------- Sound (WebAudio, no files) ----------
   let ctx;
@@ -608,7 +650,8 @@
   function render(i, atEnd = false) {
     cur = Math.max(0, Math.min(slides.length - 1, i));
     const s = slides[cur];
-    stage.innerHTML = `<div class="slide ${s.cls}">${s.html}</div>`;
+    closeTrailer();
+    stage.innerHTML = `${bgHtml(s.bg)}<div class="slide ${s.cls}">${s.html}</div>`;
     step = atEnd ? maxStep() : 0;
     applySteps(false);
     $('#chapter').textContent = s.chapter ? `${s.chapter} · ` : '';
@@ -622,6 +665,12 @@
       const on = +e.dataset.step <= step;
       if (on && !e.classList.contains('on') && +e.dataset.step === step) newest = e;
       e.classList.toggle('on', on);
+      // A revealed .tv starts its trailer (with sound: the key press counts as the user's go-ahead); hiding it stops it.
+      if (e.dataset.yt) {
+        const playing = e.querySelector('iframe');
+        if (on && !playing) e.innerHTML = `<iframe src="${ytSrc(e.dataset.yt, true)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Trailer"></iframe>`;
+        if (!on && playing) e.innerHTML = '';
+      }
     });
     if (withSound && newest) {
       if (newest.classList.contains('stamp')) { sfx.stamp(); shake(); }
@@ -637,6 +686,18 @@
     if (step > 0) { step--; applySteps(false); }
     else if (cur > 0) render(cur - 1, true);
   }
+  // T: play the current slide's film trailer full screen, with sound. T or Esc again closes it.
+  const tvEl = document.createElement('div');
+  tvEl.id = 'trailerbox'; tvEl.hidden = true;
+  document.body.appendChild(tvEl);
+  function closeTrailer() { tvEl.hidden = true; tvEl.innerHTML = ''; }
+  function openTrailer(f) {
+    if (!f || !f.trailer || f.trailer.site !== 'YouTube') return false;
+    tvEl.innerHTML = `<div class="tb-head"><b>${esc(f.title)}</b> <span class="dim">· T or Esc to close</span></div><iframe src="${ytSrc(f.trailer.key, true)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${esc(f.title)} trailer"></iframe>`;
+    tvEl.hidden = false;
+    return true;
+  }
+  tvEl.addEventListener('click', closeTrailer);
   function shake() { document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
   let objTimer;
   function objection() {
@@ -750,7 +811,7 @@
       .map(([id, g]) => ({ id, g, err: Math.abs(g - f.kills) })).sort((a, b) => a.err - b.err) : [];
     const cast = (f.cast || []).slice(0, 6);
     return `
-      <div class="film-hero" style="--h:${hue(f.title)};${f.backdrop ? `--bd:url('${attr(f.backdrop)}')` : ''}">
+      <div class="film-hero" style="--h:${hue(f.title)};${f.backdrop ? `--bd:${cssUrl(f.backdrop)}` : ''}">
         <nav class="film-nav">
           <button class="film-back" title="Back (Esc)">← Back</button>
           <span class="dim">TAPE ${String(i + 1).padStart(2, '0')} / ${S.films.length}</span>
@@ -833,12 +894,18 @@
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
+    if (!tvEl.hidden && (k === 't' || k === 'T' || k === 'Escape')) return closeTrailer();
     if (k === 'o' || k === 'O') return objection();
     if (!filmEl.hidden) {
       const i = S.films.indexOf(filmCur);
       if (k === 'Escape' || k === 'Backspace') { e.preventDefault(); closeFilm(); }
       else if (k === 'ArrowRight' && S.films[i + 1]) location.replace(`#film/${S.films[i + 1].slug}`);
       else if (k === 'ArrowLeft' && S.films[i - 1]) location.replace(`#film/${S.films[i - 1].slug}`);
+      return;
+    }
+    if ((k === 't' || k === 'T') && court.hidden) {
+      const s = slides[cur];
+      if (!openTrailer(s.bg && s.bg.film)) { const pl = stage.querySelector('.tv'); if (pl) { step = Math.max(step, +pl.dataset.step); applySteps(false); } }
       return;
     }
     if (k === 'c' || k === 'C') return toggleCourt();
