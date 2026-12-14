@@ -79,6 +79,8 @@ window.WRAPPED = {
    ],
    "budget": 10000000,
    "revenue": 36869122,
+   "recap": "During a weekend getaway at a secluded lakeside estate, a group of friends finds themselves entangled in a web of secrets, deception, and advanced technology. As tensions rise and loyalties are tested, they uncover unsettling truths about themselves and the world around them.",
+   "tagline": "Find someone made just for you.",
    "poster": "assets/posters/companion-2025.jpg",
    "backdrop": "assets/backdrops/companion-2025.jpg",
    "logo": "assets/logos/companion-2025.png",
@@ -146,6 +148,8 @@ window.WRAPPED = {
    ],
    "budget": 3000000,
    "revenue": 124900000,
+   "recap": "Special agent 007 comes face to face with one of the most notorious villains of all time, and now he must outwit and outgun the powerful tycoon to prevent him from cashing in on a devious scheme to raid Fort Knox—and obliterate the world's economy.",
+   "tagline": "Everything he touches turns into excitement!",
    "franchise": "James Bond",
    "poster": "assets/posters/goldfinger-1964.jpg",
    "backdrop": "assets/backdrops/goldfinger-1964.jpg",
@@ -212,6 +216,8 @@ window.WRAPPED = {
      "profile": "assets/cast/8211.jpg"
     }
    ],
+   "recap": "Science teacher Hank’s life changes when he reconnects with his first love and suspects that a new student may be his daughter—all while facing an alien threat in their town.",
+   "tagline": "Don't touch.",
    "poster": "assets/posters/ick-2024.jpg",
    "backdrop": "assets/backdrops/ick-2024.jpg",
    "logo": "assets/logos/ick-2024.png",
@@ -272,6 +278,8 @@ window.WRAPPED = {
     }
    ],
    "budget": 2000000,
+   "recap": "Young Gregory Tudor sees his local ice cream man murdered and later grows up to inherit his business, opting to inject gruesome ingredients—including human body parts—into his frozen confections. When one of the neighborhood boys goes missing, the local kids suspect Gregory and band together to get to the bottom of…",
+   "tagline": "I scream, you scream, we all scream for the...",
    "franchise": "Ice Cream Man",
    "poster": "assets/posters/ice-cream-man-1995.jpg",
    "backdrop": "assets/backdrops/ice-cream-man-1995.jpg",
@@ -341,6 +349,8 @@ window.WRAPPED = {
    ],
    "budget": 18000000,
    "revenue": 33129099,
+   "recap": "When the \"Heart Eyes Killer\" strikes Seattle, a pair of co-workers pulling overtime on Valentine's Day are mistaken for a couple by the elusive couple-hunting killer. Now, they must spend the most romantic night of the year running for their lives.",
+   "tagline": "No couple is safe.",
    "franchise": "Heart Eyes",
    "poster": "assets/posters/heart-eyes-2025.jpg",
    "backdrop": "assets/backdrops/heart-eyes-2025.jpg",
@@ -409,6 +419,8 @@ window.WRAPPED = {
    ],
    "budget": 20000000,
    "revenue": 86085191,
+   "recap": "Ex-hitman John Wick comes out of retirement to track down the gangsters that took everything from him.",
+   "tagline": "Don't set him off.",
    "franchise": "John Wick",
    "poster": "assets/posters/john-wick-2014.jpg",
    "backdrop": "assets/backdrops/john-wick-2014.jpg",
@@ -478,6 +490,8 @@ window.WRAPPED = {
    ],
    "budget": 36000000,
    "revenue": 239568877,
+   "recap": "One year since the supernatural nightmare at Freddy Fazbear's Pizza, the stories about what transpired there have been twisted into a campy local legend, inspiring the town's first ever Fazfest. With the truth kept from her, Abby sneaks out to reconnect with Freddy, Bonnie, Chica, and Foxy, setting into motion a…",
+   "tagline": "You there?",
    "franchise": "Five Nights at Freddy's",
    "poster": "assets/posters/five-nights-at-freddy-s-2-2025.jpg",
    "backdrop": "assets/backdrops/five-nights-at-freddy-s-2-2025.jpg",
@@ -538,6 +552,8 @@ window.WRAPPED = {
      "character": "Buck"
     }
    ],
+   "recap": "A young widow on a trip to the backwoods stumbles upon the operation of a gang of drug smugglers. They attempt to kill her in order to keep their operation a secret, but she turns out to be more resourceful than they thought, and starts to turn the tables on them.",
+   "tagline": "Born to shop, she learned to kill!",
    "poster": "assets/posters/they-call-me-macho-woman-1989.jpg",
    "backdrop": "assets/backdrops/they-call-me-macho-woman-1989.jpg",
    "votes": {},
@@ -600,6 +616,8 @@ window.WRAPPED = {
     }
    ],
    "revenue": 67474,
+   "recap": "A teen and her mother live simply in a home in the woods, spending their time making rock music. A chance encounter with a fellow teen causes her to uncover a connection between her family and witchcraft, which causes a rift with her mother.",
+   "tagline": "Growing Up is Hell.",
    "poster": "assets/posters/hellbender-2021.jpg",
    "backdrop": "assets/backdrops/hellbender-2021.jpg",
    "logo": "assets/logos/hellbender-2021.png",
@@ -665,6 +683,8 @@ window.WRAPPED = {
    ],
    "budget": 15000000,
    "revenue": 54105064,
+   "recap": "One year after her sister Melanie mysteriously disappeared, Clover and her friends head into the remote valley where she vanished in search of answers. Exploring an abandoned visitor center, they find themselves stalked by a masked killer and horrifically murdered one by one...only to wake up and find themselves…",
+   "tagline": "Every night a different nightmare.",
    "poster": "assets/posters/until-dawn-2025.jpg",
    "backdrop": "assets/backdrops/until-dawn-2025.jpg",
    "logo": "assets/logos/until-dawn-2025.png",
@@ -730,6 +750,8 @@ window.WRAPPED = {
    ],
    "budget": 23000000,
    "revenue": 47976996,
+   "recap": "When James receives a mysterious letter from his lost love Mary, he is drawn to Silent Hill—a once-familiar town now consumed by darkness. As he searches for her, James faces monstrous creatures and unravels a terrifying truth that will push him to the edge of his sanity.",
+   "tagline": "Guilt is a place you can never leave.",
    "franchise": "Silent Hill",
    "poster": "assets/posters/return-to-silent-hill-2026.jpg",
    "backdrop": "assets/backdrops/return-to-silent-hill-2026.jpg",
@@ -796,6 +818,8 @@ window.WRAPPED = {
      "profile": "assets/cast/8445.jpg"
     }
    ],
+   "recap": "A troupe of ballerinas find themselves fighting for survival as they attempt to escape from a remote inn after their bus breaks down on the way to a dance competition.",
+   "tagline": "Blood, sweat and tutus.",
    "poster": "assets/posters/pretty-lethal-2026.jpg",
    "backdrop": "assets/backdrops/pretty-lethal-2026.jpg",
    "logo": "assets/logos/pretty-lethal-2026.png",
@@ -863,6 +887,8 @@ window.WRAPPED = {
    ],
    "budget": 105000000,
    "revenue": 184500000,
+   "recap": "Cast out from his clan, a young Predator finds an unlikely ally in a damaged android and embarks on a treacherous journey in search of the ultimate adversary.",
+   "tagline": "First hunt. Last chance.",
    "franchise": "Predator",
    "poster": "assets/posters/predator-badlands-2025.jpg",
    "backdrop": "assets/backdrops/predator-badlands-2025.jpg",
@@ -929,6 +955,8 @@ window.WRAPPED = {
    ],
    "budget": 63000000,
    "revenue": 58527279,
+   "recap": "Dr. Kelson finds himself in a shocking new relationship - with consequences that could change the world as they know it - and Spike's encounter with Jimmy Crystal becomes a nightmare he can't escape.",
+   "tagline": "Fear is the new faith.",
    "franchise": "28 Days/Weeks/Years Later",
    "poster": "assets/posters/28-years-later-the-bone-temple-2026.jpg",
    "backdrop": "assets/backdrops/28-years-later-the-bone-temple-2026.jpg",
@@ -996,6 +1024,8 @@ window.WRAPPED = {
     }
    ],
    "revenue": 1850519,
+   "recap": "After the brutal murder of her twin sister, Darcy goes after those responsible by using haunted items as her tools for revenge.",
+   "tagline": "Every murder lives on.",
    "poster": "assets/posters/oddity-2024.jpg",
    "backdrop": "assets/backdrops/oddity-2024.jpg",
    "logo": "assets/logos/oddity-2024.png",
@@ -1063,6 +1093,8 @@ window.WRAPPED = {
    ],
    "budget": 20000000,
    "revenue": 19382152,
+   "recap": "A woman answers a help wanted ad to be a housekeeper in a mysterious New York City high-rise, unaware that she is entering a community that has seen a number of disappearances over the years and may be under the grip of a Satanic cult.",
+   "tagline": "Let them try.",
    "poster": "assets/posters/they-will-kill-you-2026.jpg",
    "backdrop": "assets/backdrops/they-will-kill-you-2026.jpg",
    "logo": "assets/logos/they-will-kill-you-2026.svg",
@@ -1127,6 +1159,8 @@ window.WRAPPED = {
    ],
    "budget": 18000000,
    "revenue": 64808120,
+   "recap": "When five friends inadvertently cause a deadly car accident, they cover up their involvement and make a pact to keep it a secret rather than face the consequences. A year later, their past comes back to haunt them and they're forced to confront a horrifying truth: someone knows what they did last summer…and is…",
+   "tagline": "You get the ending you deserve.",
    "franchise": "I Know What You Did Last Summer",
    "poster": "assets/posters/i-know-what-you-did-last-summer-2025.jpg",
    "backdrop": "assets/backdrops/i-know-what-you-did-last-summer-2025.jpg",
@@ -1195,6 +1229,8 @@ window.WRAPPED = {
    ],
    "budget": 40000000,
    "revenue": 94041481,
+   "recap": "Two colleagues become stranded on a deserted island, the only survivors of a plane crash. On the island, they must overcome past grievances and work together to survive, but ultimately, it's a battle of wills and wits to make it out alive.",
+   "tagline": "Meet Linda Liddle... She's from strategy and planning. She's the boss now.",
    "poster": "assets/posters/send-help-2026.jpg",
    "backdrop": "assets/backdrops/send-help-2026.jpg",
    "logo": "assets/logos/send-help-2026.png",
@@ -1262,6 +1298,8 @@ window.WRAPPED = {
    ],
    "budget": 750000,
    "revenue": 524630039,
+   "recap": "After breaking the mysterious \"One Wish Willow\" to win his crush's heart, a hopeless romantic finds himself getting exactly what he asked for but soon discovers that some desires come at a dark, sinister price.",
+   "tagline": "Be careful who you wish for…",
    "poster": "assets/posters/obsession-2025.jpg",
    "backdrop": "assets/backdrops/obsession-2025.jpg",
    "logo": "assets/logos/obsession-2025.png",
@@ -1329,6 +1367,8 @@ window.WRAPPED = {
    ],
    "budget": 22000000,
    "revenue": 90552113,
+   "recap": "The young daughter of a journalist disappears into the desert without a trace—eight years later, the broken family is shocked when she is returned to them, as what should be a joyful reunion turns into a living nightmare.",
+   "tagline": "What happened to Katie?",
    "poster": "assets/posters/lee-cronin-s-the-mummy-2026.jpg",
    "backdrop": "assets/backdrops/lee-cronin-s-the-mummy-2026.jpg",
    "logo": "assets/logos/lee-cronin-s-the-mummy-2026.png",
@@ -1396,6 +1436,8 @@ window.WRAPPED = {
    ],
    "budget": 45000000,
    "revenue": 213835967,
+   "recap": "When a new Ghostface killer emerges in the quiet town where Sidney Prescott has built a new life, her darkest fears are realized as her daughter becomes the next target. Determined to protect her family, Sidney must face the horrors of her past to put an end to the bloodshed once and for all.",
+   "tagline": "Burn it all down.",
    "franchise": "Scream",
    "poster": "assets/posters/scream-7-2026.jpg",
    "backdrop": "assets/backdrops/scream-7-2026.jpg",
@@ -1461,6 +1503,8 @@ window.WRAPPED = {
      "profile": "assets/cast/1416383.jpg"
     }
    ],
+   "recap": "When an oil tycoon and a famous adventurer vanish into the harsh winter of remote northern Alaska, a hand-picked rescue team endeavors to bring them home. What they don’t know is that they are trespassing on The Yeti’s territory, and the elements are the least of their worries.",
+   "tagline": "Fear is primal.",
    "poster": "assets/posters/the-yeti-2026.jpg",
    "backdrop": "assets/backdrops/the-yeti-2026.jpg",
    "logo": "assets/logos/the-yeti-2026.svg",
@@ -1526,6 +1570,8 @@ window.WRAPPED = {
    ],
    "budget": 7400000,
    "revenue": 2610000,
+   "recap": "A moderator on an internet video-sharing platform stumbles across a potential snuff film ring hidden in the depths of the site's content.",
+   "tagline": "You can't unsee it.",
    "franchise": "Faces of Death",
    "poster": "assets/posters/faces-of-death-2026.jpg",
    "backdrop": "assets/backdrops/faces-of-death-2026.jpg",
@@ -1594,6 +1640,8 @@ window.WRAPPED = {
    ],
    "budget": 2000000,
    "revenue": 9207791,
+   "recap": "A savvy and free-spirited surfer is abducted by a shark-obsessed serial killer. Held captive on his boat, she must figure out how to escape before he carries out a ritualistic feeding to the sharks below.",
+   "tagline": "You're safer in the water.",
    "poster": "assets/posters/dangerous-animals-2025.jpg",
    "backdrop": "assets/backdrops/dangerous-animals-2025.jpg",
    "logo": "assets/logos/dangerous-animals-2025.png",
@@ -1661,6 +1709,8 @@ window.WRAPPED = {
    ],
    "budget": 10000000,
    "revenue": 400383733,
+   "recap": "A strange doorway appears in the basement of a furniture showroom.",
+   "tagline": "See how far it goes.",
    "franchise": "Backrooms",
    "poster": "assets/posters/backrooms-2026.jpg",
    "backdrop": "assets/backdrops/backrooms-2026.jpg",
@@ -1729,6 +1779,8 @@ window.WRAPPED = {
    ],
    "budget": 500000,
    "revenue": 21555603,
+   "recap": "The host of a popular paranormal podcast becomes haunted by terrifying recordings mysteriously sent her way.",
+   "tagline": "It wants to be heard.",
    "poster": "assets/posters/undertone-2025.jpg",
    "backdrop": "assets/backdrops/undertone-2025.jpg",
    "logo": "assets/logos/undertone-2025.png",
@@ -1795,6 +1847,8 @@ window.WRAPPED = {
     }
    ],
    "revenue": 3328938,
+   "recap": "When a downtrodden janitor, Winston Gooze, is exposed to a catastrophic toxic accident, he’s transformed into a new kind of hero: The Toxic Avenger. Now, Toxie must rise from outcast to savior, taking on ruthless corporate overlords and corrupt forces who threaten his son, his friends, and his community.",
+   "tagline": "The hero we need now.",
    "franchise": "The Toxic Avenger",
    "poster": "assets/posters/the-toxic-avenger-2023.jpg",
    "backdrop": "assets/backdrops/the-toxic-avenger-2023.jpg",
@@ -1858,6 +1912,8 @@ window.WRAPPED = {
     }
    ],
    "revenue": 43840,
+   "recap": "Desperate for an online following, a rideshare driver has figured out a deadly plan to go viral and he will stop at nothing to get his five minutes of fame.",
+   "tagline": "Murder is trending.",
    "poster": "assets/posters/spree-2020.jpg",
    "backdrop": "assets/backdrops/spree-2020.jpg",
    "logo": "assets/logos/spree-2020.svg",
@@ -1925,6 +1981,8 @@ window.WRAPPED = {
    ],
    "budget": 20000000,
    "revenue": 71491178,
+   "recap": "After her husband's abrupt death, Alice seeks solace with his remaining family — descendants of a leading researcher on demonic possession. As her in-laws transform one by one into creatures that feed on fear, she comes to discover that the vows she took in life survive even in death.",
+   "tagline": "Every family has its demons.",
    "franchise": "Evil Dead",
    "poster": "assets/posters/evil-dead-burn-2026.jpg",
    "backdrop": "assets/backdrops/evil-dead-burn-2026.jpg",
@@ -1994,6 +2052,8 @@ window.WRAPPED = {
    ],
    "budget": 3500000,
    "revenue": 5932279,
+   "recap": "Ash Williams and his girlfriend Linda find a log cabin in the woods with a voice recording from an archeologist who had recorded himself reciting ancient chants from \"The Book of the Dead.\" As they play the recording an evil power is unleashed taking over Linda's body.",
+   "tagline": "Kiss your nerves goodbye!",
    "franchise": "Evil Dead",
    "poster": "assets/posters/evil-dead-ii-1987.jpg",
    "backdrop": "assets/backdrops/evil-dead-ii-1987.jpg",
@@ -2064,6 +2124,8 @@ window.WRAPPED = {
    ],
    "budget": 15000000,
    "revenue": 31620508,
+   "recap": "After a young couple witnesses a gruesome highway accident, they soon realize they did not leave the crash scene alone, as a demonic presence called the Passenger that won't stop until it claims them both turns their van life adventure into a nightmare.",
+   "tagline": "130 million people take road trips every year. 15,400 of them are never seen again.",
    "poster": "assets/posters/passenger-2026.jpg",
    "backdrop": "assets/backdrops/passenger-2026.jpg",
    "logo": "assets/logos/passenger-2026.png",
@@ -2122,6 +2184,8 @@ window.WRAPPED = {
      "character": "George (segment \"Dance, Dance, Dance, Dance\")"
     }
    ],
+   "recap": "V/H/S/MIXTAPE cranks the volume on horror with a blood-soaked collection of cursed music videos, terrifying performances, and found footage. Press play.",
+   "tagline": "Low fidelity. High body count.",
    "franchise": "V/H/S",
    "poster": "assets/posters/v-h-s-mixtape-2026.jpg",
    "backdrop": "assets/backdrops/v-h-s-mixtape-2026.jpg",
@@ -2188,6 +2252,8 @@ window.WRAPPED = {
    ],
    "budget": 10000000,
    "revenue": 27795255,
+   "recap": "The fifth and final installment to Jackass franchise where the crew go on one last insane crusade.",
+   "tagline": "One. Last. Ride.",
    "franchise": "Jackass",
    "poster": "assets/posters/jackass-best-and-last-2026.jpg",
    "backdrop": "assets/backdrops/jackass-best-and-last-2026.jpg",
@@ -2254,6 +2320,8 @@ window.WRAPPED = {
    ],
    "budget": 75000000,
    "revenue": 422730681,
+   "recap": "Medical courier Bryan unwittingly finds himself fighting for survival as one fateful, horrifying night collapses around him in chaos.",
+   "tagline": "A new era of evil.",
    "poster": "assets/posters/resident-evil-2026.jpg",
    "backdrop": "assets/backdrops/resident-evil-2026.jpg",
    "logo": "assets/logos/resident-evil-2026.png",
@@ -2341,6 +2409,8 @@ window.WRAPPED = {
    ],
    "budget": 18000000,
    "revenue": 1718973,
+   "recap": "Rebecca Owens, a recent mortuary science graduate takes a night shift job at River Fields Mortuary. Initially, the job seems straightforward — embalming bodies, completing paperwork, and keeping things tidy.",
+   "tagline": "Alone with the dead.",
    "poster": "assets/posters/the-mortuary-assistant-2026.jpg",
    "backdrop": "assets/backdrops/the-mortuary-assistant-2026.jpg",
    "logo": "assets/logos/the-mortuary-assistant-2026.png",
@@ -2391,6 +2461,8 @@ window.WRAPPED = {
     "subgenre": "Not Even Horror",
     "releaseDate": "2022-08-03",
     "tmdbId": 718930,
+    "director": "David Leitch",
+    "recap": "Unlucky assassin Ladybug is determined to do his job peacefully after one too many gigs gone off the rails. Fate, however, may have other plans, as Ladybug's latest mission puts him on a collision course with lethal adversaries from around the globe—all with connected, yet conflicting, objectives—on the world's…",
     "poster": "assets/posters/bullet-train-2022.jpg"
    },
    {
@@ -2403,6 +2475,8 @@ window.WRAPPED = {
     "subgenre": "Psychological",
     "releaseDate": "2024-10-31",
     "tmdbId": 1138194,
+    "director": "Scott Beck & Bryan Woods",
+    "recap": "Two young missionaries are forced to prove their faith when they knock on the wrong door and are greeted by a diabolical Mr. Reed, becoming ensnared in his deadly game of cat-and-mouse.",
     "poster": "assets/posters/heretic-2024.jpg"
    },
    {
@@ -2415,6 +2489,8 @@ window.WRAPPED = {
     "subgenre": "Body Horror",
     "releaseDate": "2024-09-18",
     "tmdbId": 933260,
+    "director": "Coralie Fargeat",
+    "recap": "A fading celebrity decides to use a black market drug, a cell-replicating substance that temporarily creates a younger, better version of herself.",
     "poster": "assets/posters/the-substance-2024.jpg"
    },
    {
@@ -2428,6 +2504,8 @@ window.WRAPPED = {
     "franchise": "Re-Animator",
     "releaseDate": "1985-10-18",
     "tmdbId": 1694,
+    "director": "Stuart Gordon",
+    "recap": "Conducting clandestine experiments within the morgue at Miskatonic University, scientist Herbert West reveals to a fellow graduate student his groundbreaking work concerning the re-animation of fresh corpses.",
     "poster": "assets/posters/re-animator-1985.jpg"
    },
    {
@@ -2440,6 +2518,8 @@ window.WRAPPED = {
     "subgenre": "Vampire",
     "releaseDate": "2024-12-25",
     "tmdbId": 426063,
+    "director": "Robert Eggers",
+    "recap": "A gothic tale of obsession between a haunted young woman and the terrifying vampire infatuated with her, causing untold horror in its wake.",
     "poster": "assets/posters/nosferatu-2024.jpg"
    },
    {
@@ -2453,6 +2533,8 @@ window.WRAPPED = {
     "franchise": "Re-Animator",
     "releaseDate": "1990-09-01",
     "tmdbId": 18111,
+    "director": "Brian Yuzna",
+    "recap": "Unperturbed by the disastrous outcome of his previous meddling with the dead, Dr. West continues his research into the phenomenon of re-animation; only this time, he plans to create life – starting with the heart of his young protégé Dan's dearly deceased Meg Halsey.",
     "poster": "assets/posters/bride-of-re-animator-1990.jpg"
    },
    {
@@ -2465,6 +2547,8 @@ window.WRAPPED = {
     "subgenre": "Psychological",
     "releaseDate": "2024-02-16",
     "tmdbId": 869291,
+    "director": "Tilman Singer",
+    "recap": "After reluctantly moving to the German Alps with her father and his new family, Gretchen discovers that their new town hides sinister secrets, as she's plagued by strange noises and frightening visions of a woman pursuing her.",
     "poster": "assets/posters/cuckoo-2024.jpg"
    },
    {
@@ -2478,6 +2562,8 @@ window.WRAPPED = {
     "franchise": "Star Wars",
     "releaseDate": "1977-05-25",
     "tmdbId": 11,
+    "director": "George Lucas",
+    "recap": "Princess Leia is captured and held hostage by the evil Imperial forces in their effort to take over the galactic Empire. Venturesome Luke Skywalker and dashing captain Han Solo team together with the loveable robot duo R2-D2 and C-3PO to rescue the beautiful princess and restore peace and justice in the Empire.",
     "poster": "assets/posters/star-wars-1977.jpg"
    },
    {
@@ -2491,6 +2577,8 @@ window.WRAPPED = {
     "franchise": "Star Wars",
     "releaseDate": "1980-05-20",
     "tmdbId": 1891,
+    "director": "Irvin Kershner",
+    "recap": "The epic saga continues as Luke Skywalker, in hopes of defeating the evil Galactic Empire, learns the ways of the Jedi from aging master Yoda. But Darth Vader is more determined than ever to capture Luke.",
     "poster": "assets/posters/the-empire-strikes-back-1980.jpg"
    },
    {
@@ -2504,6 +2592,8 @@ window.WRAPPED = {
     "franchise": "Star Wars",
     "releaseDate": "1983-05-25",
     "tmdbId": 1892,
+    "director": "Richard Marquand",
+    "recap": "Luke Skywalker leads a mission to rescue his friend Han Solo from the clutches of Jabba the Hutt, the Emperor prepares to crush the Rebellion with a more powerful Death Star, and the Rebel fleet mounts a massive attack on the space station. Luke Skywalker confronts Darth Vader in a final climactic duel before the…",
     "poster": "assets/posters/return-of-the-jedi-1983.jpg"
    },
    {
@@ -2517,6 +2607,8 @@ window.WRAPPED = {
     "franchise": "Star Wars",
     "releaseDate": "1999-05-19",
     "tmdbId": 1893,
+    "director": "George Lucas",
+    "recap": "Anakin Skywalker, a young slave strong with the Force, is discovered on Tatooine. Meanwhile, the evil Sith have returned, enacting their plot for revenge against the Jedi.",
     "poster": "assets/posters/star-wars-episode-i-the-phantom-menace-1999.jpg"
    },
    {
@@ -2530,6 +2622,8 @@ window.WRAPPED = {
     "franchise": "Star Wars",
     "releaseDate": "2002-05-15",
     "tmdbId": 1894,
+    "director": "George Lucas",
+    "recap": "Following an assassination attempt on Senator Padmé Amidala, Jedi Knights Anakin Skywalker and Obi-Wan Kenobi investigate a mysterious plot into the heart of the Separatist movement and the beginning of the Clone Wars.",
     "poster": "assets/posters/star-wars-episode-ii-attack-of-the-clones-2002.jpg"
    },
    {
@@ -2543,6 +2637,8 @@ window.WRAPPED = {
     "franchise": "Star Wars",
     "releaseDate": "2005-05-17",
     "tmdbId": 1895,
+    "director": "George Lucas",
+    "recap": "When the sinister Sith unveil a thousand-year-old plot to rule the galaxy, the Republic crumbles and from its ashes rises the evil Galactic Empire. Jedi hero Anakin Skywalker must choose a side.",
     "poster": "assets/posters/star-wars-episode-iii-revenge-of-the-sith-2005.jpg"
    },
    {
@@ -2556,6 +2652,8 @@ window.WRAPPED = {
     "franchise": "Star Wars",
     "releaseDate": "2015-12-15",
     "tmdbId": 140607,
+    "director": "J.J. Abrams",
+    "recap": "Thirty years after defeating the Galactic Empire, Han Solo and his allies face a new threat from the evil Kylo Ren and his army of Stormtroopers.",
     "poster": "assets/posters/star-wars-the-force-awakens-2015.jpg"
    },
    {
@@ -2569,6 +2667,8 @@ window.WRAPPED = {
     "franchise": "Star Wars",
     "releaseDate": "2017-12-13",
     "tmdbId": 181808,
+    "director": "Rian Johnson",
+    "recap": "Rey develops her newly discovered abilities with the guidance of Luke Skywalker, who is unsettled by the strength of her powers. Meanwhile, the Resistance prepares to do battle with the First Order.",
     "poster": "assets/posters/star-wars-the-last-jedi-2017.jpg"
    },
    {
@@ -2582,6 +2682,8 @@ window.WRAPPED = {
     "franchise": "Star Wars",
     "releaseDate": "2019-12-18",
     "tmdbId": 181812,
+    "director": "J.J. Abrams",
+    "recap": "The surviving Resistance faces the First Order once again as the journey of Rey, Finn and Poe Dameron continues. With the power and knowledge of generations behind them, the final battle begins.",
     "poster": "assets/posters/star-wars-the-rise-of-skywalker-2019.jpg"
    },
    {
@@ -2594,6 +2696,8 @@ window.WRAPPED = {
     "subgenre": "Creature",
     "releaseDate": "2025-02-28",
     "tmdbId": 696506,
+    "director": "Bong Joon Ho",
+    "recap": "Unlikely hero Mickey Barnes finds himself in the extraordinary circumstance of working for an employer who demands the ultimate commitment to the job… to die, for a living.",
     "poster": "assets/posters/mickey-17-2025.jpg"
    },
    {
@@ -2606,6 +2710,8 @@ window.WRAPPED = {
     "subgenre": "Body Horror",
     "releaseDate": "2025-03-20",
     "tmdbId": 931349,
+    "director": "Flying Lotus",
+    "recap": "On the mysterious planet of Ash, Riya awakens to find her crew slaughtered. When a man named Brion arrives to rescue her, an ordeal of psychological and physical terror ensues while Riya and Brion must decide if they can trust one another to survive.",
     "poster": "assets/posters/ash-2025.jpg"
    },
    {
@@ -2618,6 +2724,8 @@ window.WRAPPED = {
     "subgenre": "Body Horror",
     "releaseDate": "2025-02-10",
     "tmdbId": 1124620,
+    "director": "Osgood Perkins",
+    "recap": "When twin brothers find a mysterious wind-up monkey, a series of outrageous deaths tear their family apart. Twenty-five years later, the monkey begins a new killing spree forcing the estranged brothers to confront the cursed toy.",
     "poster": "assets/posters/the-monkey-2025.jpg"
    },
    {
@@ -2631,6 +2739,8 @@ window.WRAPPED = {
     "franchise": "Final Destination",
     "releaseDate": "2000-03-17",
     "tmdbId": 9532,
+    "director": "James Wong",
+    "recap": "After a teenager has a terrifying vision of him and his friends dying in a plane crash, he prevents the accident only to have Death hunt them down, one by one.",
     "poster": "assets/posters/final-destination-2000.jpg"
    },
    {
@@ -2644,6 +2754,8 @@ window.WRAPPED = {
     "franchise": "Final Destination",
     "releaseDate": "2003-01-31",
     "tmdbId": 9358,
+    "director": "David R. Ellis",
+    "recap": "When Kimberly has a violent premonition of a highway pileup she blocks the freeway, keeping a few others meant to die, safe...Or are they? The survivors mysteriously start dying and it's up to Kimberly to stop it before she's next.",
     "poster": "assets/posters/final-destination-2-2003.jpg"
    },
    {
@@ -2657,6 +2769,8 @@ window.WRAPPED = {
     "franchise": "Final Destination",
     "releaseDate": "2006-02-09",
     "tmdbId": 9286,
+    "director": "James Wong",
+    "recap": "High school senior Wendy's premonition of a deadly rollercoaster ride saves her life and a lucky few, but not from death itself — which seeks out those who escaped their fate.",
     "poster": "assets/posters/final-destination-3-2006.jpg"
    },
    {
@@ -2670,6 +2784,8 @@ window.WRAPPED = {
     "franchise": "Final Destination",
     "releaseDate": "2009-08-26",
     "tmdbId": 19912,
+    "director": "David R. Ellis",
+    "recap": "A horrifying premonition saves a young man and his friends from death during a racetrack accident but terrible fates await them nonetheless.",
     "poster": "assets/posters/the-final-destination-2009.jpg"
    },
    {
@@ -2683,6 +2799,8 @@ window.WRAPPED = {
     "franchise": "Final Destination",
     "releaseDate": "2011-08-12",
     "tmdbId": 55779,
+    "director": "Steven Quale",
+    "recap": "Death is just as omnipresent as ever, and is unleashed after one man’s premonition saves a group of coworkers from a terrifying suspension bridge collapse. But this group of unsuspecting souls was never supposed to survive, and, in a terrifying race against time, the ill-fated group frantically tries to discover a…",
     "poster": "assets/posters/final-destination-5-2011.jpg"
    },
    {
@@ -2696,6 +2814,8 @@ window.WRAPPED = {
     "franchise": "Final Destination",
     "releaseDate": "2025-05-14",
     "tmdbId": 574475,
+    "director": "Adam Stein & Zach Lipovsky",
+    "recap": "Plagued by a violent recurring nightmare, college student Stefanie heads home to track down the one person who might be able to break the cycle and save her family from the grisly demise that inevitably awaits them all.",
     "poster": "assets/posters/final-destination-bloodlines-2025.jpg"
    },
    {
@@ -2708,6 +2828,8 @@ window.WRAPPED = {
     "subgenre": "Slasher",
     "releaseDate": "2025-05-02",
     "tmdbId": 713364,
+    "director": "Eli Craig",
+    "recap": "Quinn and her father have just moved to the quiet town of Kettle Springs hoping for a fresh start. Instead, she discovers a fractured community that has fallen on hard times after the treasured Baypen Corn Syrup Factory burned down.",
     "poster": "assets/posters/clown-in-a-cornfield-2025.jpg"
    },
    {
@@ -2720,6 +2842,8 @@ window.WRAPPED = {
     "subgenre": "Vampire",
     "releaseDate": "2025-04-16",
     "tmdbId": 1233413,
+    "director": "Ryan Coogler",
+    "recap": "Trying to leave their troubled lives behind, twin brothers return to their hometown to start again, only to discover that an even greater evil is waiting to welcome them back.",
     "poster": "assets/posters/sinners-2025.jpg"
    },
    {
@@ -2732,6 +2856,8 @@ window.WRAPPED = {
     "subgenre": "Found Footage",
     "releaseDate": "2020-04-16",
     "tmdbId": 680593,
+    "director": "Bryan Bertino",
+    "recap": "On a secluded farm in a nondescript rural town, a man is slowly dying. His family gathers to mourn, and soon a darkness grows, marked by waking nightmares and a growing sense that something evil is taking over the family.",
     "poster": "assets/posters/the-dark-and-the-wicked-2020.jpg"
    },
    {
@@ -2745,6 +2871,8 @@ window.WRAPPED = {
     "franchise": "Predator",
     "releaseDate": "2025-06-05",
     "tmdbId": 1376434,
+    "director": "Dan Trachtenberg",
+    "recap": "While three of the fiercest warriors in human history—a Viking raider, a ninja in feudal Japan, and a WWII pilot—are killers in their own right, they are merely prey for their new opponent: the ultimate killer of killers.",
     "poster": "assets/posters/predator-killer-of-killers-2025.jpg"
    },
    {
@@ -2758,6 +2886,8 @@ window.WRAPPED = {
     "franchise": "Weapons",
     "releaseDate": "2025-08-04",
     "tmdbId": 1078605,
+    "director": "Zach Cregger",
+    "recap": "When all but one child from the same class mysteriously vanish on the same night at exactly the same time, a community is left questioning who or what is behind their disappearance.",
     "poster": "assets/posters/weapons-2025.jpg"
    },
    {
@@ -2771,6 +2901,8 @@ window.WRAPPED = {
     "franchise": "28 Days/Weeks/Years Later",
     "releaseDate": "2002-10-31",
     "tmdbId": 170,
+    "director": "Danny Boyle",
+    "recap": "Twenty-eight days after a killer virus was accidentally unleashed from a British research facility, a small group of London survivors are caught in a desperate struggle to protect themselves from the infected. Carried by animals and humans, the virus turns those it infects into homicidal maniacs -- and it's…",
     "poster": "assets/posters/28-days-later-2002.jpg"
    },
    {
@@ -2784,6 +2916,8 @@ window.WRAPPED = {
     "franchise": "28 Days/Weeks/Years Later",
     "releaseDate": "2007-04-26",
     "tmdbId": 1562,
+    "director": "Juan Carlos Fresnadillo",
+    "recap": "Twenty-eight weeks after the spread of a deadly rage virus, the inhabitants of the British Isles have lost their battle against the onslaught, as the virus has killed everyone there. Six months later, a group of Americans dare to set foot on the Isles, convinced the danger has passed.",
     "poster": "assets/posters/28-weeks-later-2007.jpg"
    },
    {
@@ -2796,6 +2930,8 @@ window.WRAPPED = {
     "subgenre": "Folk Horror",
     "releaseDate": "2025-03-17",
     "tmdbId": 1153714,
+    "director": "Alex Scharfman",
+    "recap": "A father and daughter accidentally hit and kill a unicorn while en route to a weekend retreat, where his billionaire boss seeks to exploit the creature’s miraculous curative properties.",
     "poster": "assets/posters/death-of-a-unicorn-2025.jpg"
    },
    {
@@ -2809,6 +2945,8 @@ window.WRAPPED = {
     "franchise": "28 Days/Weeks/Years Later",
     "releaseDate": "2025-06-18",
     "tmdbId": 1100988,
+    "director": "Danny Boyle",
+    "recap": "Twenty-eight years after the Rage virus outbreak, a heavily-defended island survives connected to the mainland by a single causeway. When one of the group leaves the island into the dark heart of the mainland, he discovers secrets, wonders, and horrors that have mutated not only the infected but other survivors as…",
     "poster": "assets/posters/28-years-later-2025.jpg"
    },
    {
@@ -2821,6 +2959,8 @@ window.WRAPPED = {
     "subgenre": "Slasher",
     "releaseDate": "2025-04-03",
     "tmdbId": 999243,
+    "director": "Finn Wolfhard & Billy Bryk",
+    "recap": "When 24-year-old Jason Hochberg arrives for counsellor weekend at his beloved Camp Pineway, his biggest problem is feeling out of touch with his teenage co-workers. Little does he know; a masked killer has murdered camp owners John and Kathy and is preparing to strike again.",
     "poster": "assets/posters/hell-of-a-summer-2023.jpg"
    },
    {
@@ -2834,6 +2974,8 @@ window.WRAPPED = {
     "franchise": "V/H/S",
     "releaseDate": "2025-09-19",
     "tmdbId": 1373445,
+    "director": "Bryan M. Ferguson & Casper Kelly & Micheline Pitt-Norman & R.H. Norman & Alex Ross Perry & Paco Plaza & Anna Zlokovic",
+    "recap": "A collection of Halloween-themed videotapes unleashes a series of twisted, blood-soaked tales, turning trick-or-treat into a struggle for survival.",
     "poster": "assets/posters/v-h-s-halloween-2025.jpg"
    },
    {
@@ -2847,6 +2989,8 @@ window.WRAPPED = {
     "franchise": "The Toxic Avenger",
     "releaseDate": "1984-05-15",
     "tmdbId": 15239,
+    "director": "Lloyd Kaufman & Michael Herz",
+    "recap": "A gang of thugs devise a cruel hoax that goes horribly wrong as Melvin, a nerdy emaciated janitor at the local health club, is cast through a third story window into a vat of hazardous toxic waste.",
     "poster": "assets/posters/the-toxic-avenger-1984.jpg"
    },
    {
@@ -2860,6 +3004,8 @@ window.WRAPPED = {
     "franchise": "Class of Nuke 'Em High",
     "releaseDate": "1986-12-12",
     "tmdbId": 26554,
+    "director": "Richard W. Haines & Lloyd Kaufman",
+    "recap": "The pupils at a high school next to a nuclear power plant start acting and looking strange after buying contaminated drugs from a plant worker.",
     "poster": "assets/posters/class-of-nuke-em-high-1986.jpg"
    },
    {
@@ -2873,6 +3019,8 @@ window.WRAPPED = {
     "franchise": "James Bond",
     "releaseDate": "1995-11-16",
     "tmdbId": 710,
+    "director": "Martin Campbell",
+    "recap": "When a powerful secret defense system is stolen, James Bond is assigned to stop a Russian crime syndicate from using it.",
     "poster": "assets/posters/goldeneye-1995.jpg"
    },
    {
@@ -2886,6 +3034,8 @@ window.WRAPPED = {
     "franchise": "James Bond",
     "releaseDate": "1962-10-07",
     "tmdbId": 646,
+    "director": "Terence Young",
+    "recap": "Agent 007 battles mysterious Dr. No, a scientific genius bent on destroying the U.S.",
     "poster": "assets/posters/dr-no-1962.jpg"
    },
    {
@@ -2899,6 +3049,8 @@ window.WRAPPED = {
     "franchise": "James Bond",
     "releaseDate": "1979-06-26",
     "tmdbId": 698,
+    "director": "Lewis Gilbert",
+    "recap": "After Drax Industries' Moonraker space shuttle is hijacked, secret agent James Bond is assigned to investigate, traveling to California to meet the company's owner, the mysterious Hugo Drax. With the help of scientist Dr.",
     "poster": "assets/posters/moonraker-1979.jpg"
    },
    {
@@ -2912,6 +3064,8 @@ window.WRAPPED = {
     "franchise": "James Bond",
     "releaseDate": "1969-12-18",
     "tmdbId": 668,
+    "director": "Peter R. Hunt",
+    "recap": "With the help of Marc-Ange Draco, head of the Unione Corse crime syndicate, and Draco's troubled daughter Tracy, James Bond tracks his archnemesis, Ernst Stravro Blofeld, to a mountaintop retreat in the Swiss Alps, where he is training an army of beautiful, lethal women.",
     "poster": "assets/posters/on-her-majesty-s-secret-service-1969.jpg"
    },
    {
@@ -2925,6 +3079,8 @@ window.WRAPPED = {
     "franchise": "James Bond",
     "releaseDate": "1989-06-16",
     "tmdbId": 709,
+    "director": "John Glen",
+    "recap": "After capturing the notorious drug lord Franz Sanchez, Bond's close friend and former CIA agent Felix Leiter is left for dead and his wife is murdered. Bond goes rogue and seeks vengeance on those responsible, as he infiltrates Sanchez's organization from the inside.",
     "poster": "assets/posters/licence-to-kill-1989.jpg"
    },
    {
@@ -2937,6 +3093,8 @@ window.WRAPPED = {
     "subgenre": "Creature",
     "releaseDate": "2025-10-23",
     "tmdbId": 701387,
+    "director": "Yorgos Lanthimos",
+    "recap": "Two conspiracy obsessed young men kidnap the high-powered CEO of a major company, convinced that she is an alien intent on destroying planet Earth.",
     "poster": "assets/posters/bugonia-2025.jpg"
    },
    {
@@ -2950,6 +3108,8 @@ window.WRAPPED = {
     "franchise": "M3GAN",
     "releaseDate": "2025-06-25",
     "tmdbId": 1071585,
+    "director": "Gerard Johnstone",
+    "recap": "After the underlying tech for M3GAN is stolen and misused by a powerful defense contractor to create a military-grade weapon known as Amelia, M3GAN's creator Gemma realizes that the only option is to resurrect M3GAN and give her a few upgrades, making her faster, stronger, and more lethal.",
     "poster": "assets/posters/m3gan-2-0-2025.jpg"
    },
    {
@@ -2963,6 +3123,8 @@ window.WRAPPED = {
     "franchise": "The Black Phone",
     "releaseDate": "2025-10-15",
     "tmdbId": 1197137,
+    "director": "Scott Derrickson",
+    "recap": "Four years after defeating The Grabber, Finney Blake is struggling with life after captivity. When his younger sister Gwen begins receiving calls in her dreams from the Black Phone and seeing disturbing visions of three boys being stalked at a winter camp, the siblings become determined to solve the mystery and…",
     "poster": "assets/posters/black-phone-2-2025.jpg"
    },
    {
@@ -2975,9 +3137,1947 @@ window.WRAPPED = {
     "subgenre": "Folk Horror",
     "releaseDate": "2025-05-19",
     "tmdbId": 1151031,
+    "director": "Michael Philippou & Danny Philippou",
+    "recap": "Following the death of their father, a brother and sister are sent to live with a foster mother, only to learn that she is hiding a terrifying secret.",
     "poster": "assets/posters/bring-her-back-2025.jpg"
    }
   ]
  },
- "builtAt": "2026-12-13"
+ "connectors": [
+  {
+   "id": 6,
+   "name": "Anthony Daniels",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "C-3PO"
+    },
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "C-3PO"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "C-3PO"
+    },
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "C-3PO (voice)"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "C-3PO / Dannl Faytonni"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "C-3PO"
+    },
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "C-3PO"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "C-3PO"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "C-3PO"
+    }
+   ],
+   "profile": "assets/cast/6.jpg"
+  },
+  {
+   "id": 4,
+   "name": "Carrie Fisher",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Princess Leia Organa"
+    },
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Princess Leia"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Princess Leia"
+    },
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Princess Leia"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Leia Organa"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "General Leia Organa"
+    }
+   ],
+   "profile": "assets/cast/4.jpg"
+  },
+  {
+   "id": 7908,
+   "name": "Frank Oz",
+   "films": [
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Yoda (Voice)"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Yoda (voice)"
+    },
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Yoda (voice)"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Yoda (voice)"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Yoda (voice)"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Yoda (voice)"
+    }
+   ],
+   "profile": "assets/cast/7908.jpg"
+  },
+  {
+   "id": 2,
+   "name": "Mark Hamill",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Luke Skywalker"
+    },
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Luke Skywalker"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Luke Skywalker"
+    },
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Luke Skywalker"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Luke Skywalker / Dobbu Scay (voice)"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Luke Skywalker"
+    }
+   ],
+   "profile": "assets/cast/2.jpg"
+  },
+  {
+   "id": 9906,
+   "name": "Desmond Llewelyn",
+   "films": [
+    {
+     "slug": "goldfinger-1964",
+     "seen": 2026,
+     "role": "Q"
+    },
+    {
+     "slug": "goldeneye-1995",
+     "seen": 2025,
+     "role": "Q"
+    },
+    {
+     "slug": "moonraker-1979",
+     "seen": 2025,
+     "role": "Q"
+    },
+    {
+     "slug": "on-her-majesty-s-secret-service-1969",
+     "seen": 2025,
+     "role": "Q"
+    },
+    {
+     "slug": "licence-to-kill-1989",
+     "seen": 2025,
+     "role": "Q"
+    }
+   ],
+   "profile": "assets/cast/9906.jpg"
+  },
+  {
+   "id": 27762,
+   "name": "Ian McDiarmid",
+   "films": [
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "The Emperor"
+    },
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Senator Palpatine"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Chancellor Palpatine"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Chancellor Palpatine / Darth Sidious"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Emperor Palpatine"
+    }
+   ],
+   "profile": "assets/cast/27762.jpg"
+  },
+  {
+   "id": 9874,
+   "name": "Bernard Lee",
+   "films": [
+    {
+     "slug": "goldfinger-1964",
+     "seen": 2026,
+     "role": "M"
+    },
+    {
+     "slug": "dr-no-1962",
+     "seen": 2025,
+     "role": "M"
+    },
+    {
+     "slug": "moonraker-1979",
+     "seen": 2025,
+     "role": "M"
+    },
+    {
+     "slug": "on-her-majesty-s-secret-service-1969",
+     "seen": 2025,
+     "role": "M"
+    }
+   ],
+   "profile": "assets/cast/9874.jpg"
+  },
+  {
+   "id": 1,
+   "name": "George Lucas",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Director"
+    },
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Director"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Director"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Director"
+    }
+   ],
+   "profile": "assets/cast/1.jpg"
+  },
+  {
+   "id": 3,
+   "name": "Harrison Ford",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Han Solo"
+    },
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Han Solo"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Han Solo"
+    },
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Han Solo"
+    }
+   ],
+   "profile": "assets/cast/3.jpg"
+  },
+  {
+   "id": 130,
+   "name": "Kenny Baker",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "R2-D2"
+    },
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "R2-D2"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "R2-D2 / Paploo"
+    },
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "R2-D2"
+    }
+   ],
+   "profile": "assets/cast/130.jpg"
+  },
+  {
+   "id": 9878,
+   "name": "Lois Maxwell",
+   "films": [
+    {
+     "slug": "goldfinger-1964",
+     "seen": 2026,
+     "role": "Miss Moneypenny"
+    },
+    {
+     "slug": "dr-no-1962",
+     "seen": 2025,
+     "role": "Miss Moneypenny"
+    },
+    {
+     "slug": "moonraker-1979",
+     "seen": 2025,
+     "role": "Miss Moneypenny"
+    },
+    {
+     "slug": "on-her-majesty-s-secret-service-1969",
+     "seen": 2025,
+     "role": "Miss Moneypenny"
+    }
+   ],
+   "profile": "assets/cast/9878.jpg"
+  },
+  {
+   "id": 24343,
+   "name": "Peter Mayhew",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Chewbacca"
+    },
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Chewbacca"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Chewbacca"
+    },
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Chewbacca"
+    }
+   ],
+   "profile": "assets/cast/24343.jpg"
+  },
+  {
+   "id": 19384,
+   "name": "Tony Todd",
+   "films": [
+    {
+     "slug": "final-destination-2000",
+     "seen": 2025,
+     "role": "Bludworth"
+    },
+    {
+     "slug": "final-destination-2-2003",
+     "seen": 2025,
+     "role": "Mr. Bludworth"
+    },
+    {
+     "slug": "final-destination-5-2011",
+     "seen": 2025,
+     "role": "Bludworth"
+    },
+    {
+     "slug": "final-destination-bloodlines-2025",
+     "seen": 2025,
+     "role": "William John Bludworth"
+    }
+   ],
+   "profile": "assets/cast/19384.jpg"
+  },
+  {
+   "id": 27428,
+   "name": "Aaron Taylor-Johnson",
+   "films": [
+    {
+     "slug": "bullet-train-2022",
+     "seen": 2025,
+     "role": "Tangerine"
+    },
+    {
+     "slug": "nosferatu-2024",
+     "seen": 2025,
+     "role": "Friedrich Harding"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Jamie"
+    }
+   ],
+   "profile": "assets/cast/27428.jpg"
+  },
+  {
+   "id": 1023139,
+   "name": "Adam Driver",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Kylo Ren"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Kylo Ren"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Kylo Ren / Ben Solo"
+    }
+   ],
+   "profile": "assets/cast/1023139.jpg"
+  },
+  {
+   "id": 33197,
+   "name": "Ahmed Best",
+   "films": [
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Jar Jar Binks"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Jar Jar Binks / Achk Med-Beq (voice)"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Jar Jar Binks"
+    }
+   ],
+   "profile": "assets/cast/33197.jpg"
+  },
+  {
+   "id": 12248,
+   "name": "Alec Guinness",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Obi-Wan \"Ben\" Kenobi"
+    },
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Obi-Wan Kenobi"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Ben 'Obi-Wan' Kenobi"
+    }
+   ],
+   "profile": "assets/cast/12248.jpg"
+  },
+  {
+   "id": 3799,
+   "name": "Billy Dee Williams",
+   "films": [
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Lando Calrissian"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Lando Calrissian"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Lando Calrissian"
+    }
+   ],
+   "profile": "assets/cast/3799.jpg"
+  },
+  {
+   "id": 1315036,
+   "name": "Daisy Ridley",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Rey"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Rey"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Rey"
+    }
+   ],
+   "profile": "assets/cast/1315036.jpg"
+  },
+  {
+   "id": 24342,
+   "name": "David Prowse",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Darth Vader (performer)"
+    },
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Darth Vader"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Darth Vader"
+    }
+   ],
+   "profile": "assets/cast/24342.jpg"
+  },
+  {
+   "id": 93210,
+   "name": "Domhnall Gleeson",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "General Hux"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "General Hux"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "General Hux"
+    }
+   ],
+   "profile": "assets/cast/93210.jpg"
+  },
+  {
+   "id": 3061,
+   "name": "Ewan McGregor",
+   "films": [
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Obi-Wan Kenobi"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Obi-Wan Kenobi"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Obi-Wan Kenobi"
+    }
+   ],
+   "profile": "assets/cast/3061.jpg"
+  },
+  {
+   "id": 85065,
+   "name": "Jack O'Connell",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Sir Jimmy Crystal"
+    },
+    {
+     "slug": "sinners-2025",
+     "seen": 2025,
+     "role": "Remmick"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Sir Jimmy Crystal"
+    }
+   ],
+   "profile": "assets/cast/85065.jpg"
+  },
+  {
+   "id": 236695,
+   "name": "John Boyega",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Finn"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Finn"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Finn"
+    }
+   ],
+   "profile": "assets/cast/236695.jpg"
+  },
+  {
+   "id": 1709041,
+   "name": "Joonas Suotamo",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Chewbacca Double"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Chewbacca"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Chewbacca"
+    }
+   ],
+   "profile": "assets/cast/1709041.jpg"
+  },
+  {
+   "id": 78021,
+   "name": "Lloyd Kaufman",
+   "films": [
+    {
+     "slug": "the-toxic-avenger-2023",
+     "seen": 2026,
+     "role": "Lloyd, the Hospital Grump"
+    },
+    {
+     "slug": "the-toxic-avenger-1984",
+     "seen": 2025,
+     "role": "Director"
+    },
+    {
+     "slug": "class-of-nuke-em-high-1986",
+     "seen": 2025,
+     "role": "Director"
+    }
+   ],
+   "profile": "assets/cast/78021.jpg"
+  },
+  {
+   "id": 1267329,
+   "name": "Lupita Nyong'o",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Maz Kanata"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Maz Kanata"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Maz Kanata"
+    }
+   ],
+   "profile": "assets/cast/1267329.jpg"
+  },
+  {
+   "id": 524,
+   "name": "Natalie Portman",
+   "films": [
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Padmé Amidala"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Padmé Amidala"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Padmé Amidala"
+    }
+   ],
+   "profile": "assets/cast/524.jpg"
+  },
+  {
+   "id": 31923,
+   "name": "Oliver Ford Davies",
+   "films": [
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Governor Sio Bibble"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Governor Sio Bibble"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Sio Bibble"
+    }
+   ],
+   "profile": "assets/cast/31923.jpg"
+  },
+  {
+   "id": 25072,
+   "name": "Oscar Isaac",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Poe Dameron"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Poe Dameron"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Poe Dameron"
+    }
+   ],
+   "profile": "assets/cast/25072.jpg"
+  },
+  {
+   "id": 20806,
+   "name": "Silas Carson",
+   "films": [
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Nute Gunray / Ki-Adi-Mundi / Lott Dodd / Republic Cruiser Pilot"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Viceroy Nute Gunray / Ki-Adi Mundi"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Nute Gunray / Ki-Adi Mundi"
+    }
+   ],
+   "profile": "assets/cast/20806.jpg"
+  },
+  {
+   "id": 5107934,
+   "name": "Alfie Williams",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Spike"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Spike"
+    }
+   ],
+   "profile": "assets/cast/5107934.jpg"
+  },
+  {
+   "id": 17303,
+   "name": "Ali Larter",
+   "films": [
+    {
+     "slug": "final-destination-2000",
+     "seen": 2025,
+     "role": "Clear Rivers"
+    },
+    {
+     "slug": "final-destination-2-2003",
+     "seen": 2025,
+     "role": "Clear Rivers"
+    }
+   ],
+   "profile": "assets/cast/17303.jpg"
+  },
+  {
+   "id": 33198,
+   "name": "Andy Secombe",
+   "films": [
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Watto (voice)"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Watto (voice)"
+    }
+   ],
+   "profile": "assets/cast/33198.jpg"
+  },
+  {
+   "id": 1333,
+   "name": "Andy Serkis",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Supreme Leader Snoke"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Snoke"
+    }
+   ],
+   "profile": "assets/cast/1333.jpg"
+  },
+  {
+   "id": 1441215,
+   "name": "Anna Lore",
+   "films": [
+    {
+     "slug": "final-destination-bloodlines-2025",
+     "seen": 2025,
+     "role": "Julia"
+    },
+    {
+     "slug": "black-phone-2-2025",
+     "seen": 2025,
+     "role": "Hope"
+    }
+   ],
+   "profile": "assets/cast/1441215.jpg"
+  },
+  {
+   "id": 148992,
+   "name": "Austin Abrams",
+   "films": [
+    {
+     "slug": "resident-evil-2026",
+     "seen": 2026,
+     "role": "Bryan"
+    },
+    {
+     "slug": "weapons-2025",
+     "seen": 2025,
+     "role": "James"
+    }
+   ],
+   "profile": "assets/cast/148992.jpg"
+  },
+  {
+   "id": 27995,
+   "name": "Barbara Crampton",
+   "films": [
+    {
+     "slug": "v-h-s-mixtape-2026",
+     "seen": 2026,
+     "role": "Vanessa (segment \"Dance, Dance, Dance, Dance\")"
+    },
+    {
+     "slug": "re-animator-1985",
+     "seen": 2025,
+     "role": "Megan Halsey"
+    }
+   ],
+   "profile": "assets/cast/27995.jpg"
+  },
+  {
+   "id": 1121,
+   "name": "Benicio del Toro",
+   "films": [
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "DJ"
+    },
+    {
+     "slug": "licence-to-kill-1989",
+     "seen": 2025,
+     "role": "Dario"
+    }
+   ],
+   "profile": "assets/cast/1121.jpg"
+  },
+  {
+   "id": 1399531,
+   "name": "Billie Lourd",
+   "films": [
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Lieutenant Connix"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Lieutenant Connix"
+    }
+   ],
+   "profile": "assets/cast/1399531.jpg"
+  },
+  {
+   "id": 27994,
+   "name": "Bruce Abbott",
+   "films": [
+    {
+     "slug": "re-animator-1985",
+     "seen": 2025,
+     "role": "Dan Cain"
+    },
+    {
+     "slug": "bride-of-re-animator-1990",
+     "seen": 2025,
+     "role": "Dr. Dan Cain"
+    }
+   ],
+   "profile": "assets/cast/27994.jpg"
+  },
+  {
+   "id": 3122023,
+   "name": "Celi Crossland",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Pregnant Infected"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Pregnant Infected"
+    }
+   ],
+   "profile": "assets/cast/3122023.jpg"
+  },
+  {
+   "id": 1344320,
+   "name": "Chi Lewis-Parry",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Samson"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Samson"
+    }
+   ],
+   "profile": "assets/cast/1344320.jpg"
+  },
+  {
+   "id": 113,
+   "name": "Christopher Lee",
+   "films": [
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Count Dooku"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Count Dooku"
+    }
+   ],
+   "profile": "assets/cast/113.jpg"
+  },
+  {
+   "id": 568322,
+   "name": "Dan Trachtenberg",
+   "films": [
+    {
+     "slug": "predator-badlands-2025",
+     "seen": 2026,
+     "role": "Director"
+    },
+    {
+     "slug": "predator-killer-of-killers-2025",
+     "seen": 2025,
+     "role": "Director"
+    }
+   ],
+   "profile": "assets/cast/568322.jpg"
+  },
+  {
+   "id": 2034,
+   "name": "Danny Boyle",
+   "films": [
+    {
+     "slug": "28-days-later-2002",
+     "seen": 2025,
+     "role": "Director"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Director"
+    }
+   ],
+   "profile": "assets/cast/2034.jpg"
+  },
+  {
+   "id": 27996,
+   "name": "David Gale",
+   "films": [
+    {
+     "slug": "re-animator-1985",
+     "seen": 2025,
+     "role": "Dr. Carl Hill"
+    },
+    {
+     "slug": "bride-of-re-animator-1990",
+     "seen": 2025,
+     "role": "Doctor Carl Hill"
+    }
+   ],
+   "profile": "assets/cast/27996.jpg"
+  },
+  {
+   "id": 4755,
+   "name": "David R. Ellis",
+   "films": [
+    {
+     "slug": "final-destination-2-2003",
+     "seen": 2025,
+     "role": "Director"
+    },
+    {
+     "slug": "the-final-destination-2009",
+     "seen": 2025,
+     "role": "Director"
+    }
+   ],
+   "profile": "assets/cast/4755.jpg"
+  },
+  {
+   "id": 47698,
+   "name": "Denis Lawson",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Red Two (Wedge Antilles)"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Wedge"
+    }
+   ],
+   "profile": "assets/cast/47698.jpg"
+  },
+  {
+   "id": 50398,
+   "name": "Devon Sawa",
+   "films": [
+    {
+     "slug": "heart-eyes-2025",
+     "seen": 2026,
+     "role": "Detective Zeke Hobbs"
+    },
+    {
+     "slug": "final-destination-2000",
+     "seen": 2025,
+     "role": "Alex Browning"
+    }
+   ],
+   "profile": "assets/cast/50398.jpg"
+  },
+  {
+   "id": 109,
+   "name": "Elijah Wood",
+   "films": [
+    {
+     "slug": "the-toxic-avenger-2023",
+     "seen": 2026,
+     "role": "Fritz Garbinger, his Creepy Brother"
+    },
+    {
+     "slug": "the-monkey-2025",
+     "seen": 2025,
+     "role": "Ted"
+    }
+   ],
+   "profile": "assets/cast/109.jpg"
+  },
+  {
+   "id": 2290611,
+   "name": "Emma Laird",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Jimmima"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Jimmima"
+    }
+   ],
+   "profile": "assets/cast/2290611.jpg"
+  },
+  {
+   "id": 1672504,
+   "name": "Erin Kellyman",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Jimmy Ink"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Jimmy Ink"
+    }
+   ],
+   "profile": "assets/cast/1672504.jpg"
+  },
+  {
+   "id": 1056739,
+   "name": "Flying Lotus",
+   "films": [
+    {
+     "slug": "v-h-s-mixtape-2026",
+     "seen": 2026,
+     "role": "Director"
+    },
+    {
+     "slug": "ash-2025",
+     "seen": 2025,
+     "role": "Davis"
+    }
+   ],
+   "profile": "assets/cast/1056739.jpg"
+  },
+  {
+   "id": 104593,
+   "name": "Gary Schneider",
+   "films": [
+    {
+     "slug": "the-toxic-avenger-1984",
+     "seen": 2025,
+     "role": "Bozo"
+    },
+    {
+     "slug": "class-of-nuke-em-high-1986",
+     "seen": 2025,
+     "role": "Pete"
+    }
+   ],
+   "profile": "assets/cast/104593.jpg"
+  },
+  {
+   "id": 3916722,
+   "name": "Ghazi Al Ruffai",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Jimmy Snake"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Jimmy Snake"
+    }
+   ],
+   "profile": "assets/cast/3916722.jpg"
+  },
+  {
+   "id": 1011904,
+   "name": "Gwendoline Christie",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Captain Phasma"
+    },
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Captain Phasma"
+    }
+   ],
+   "profile": "assets/cast/1011904.jpg"
+  },
+  {
+   "id": 17244,
+   "name": "Hayden Christensen",
+   "films": [
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Anakin Skywalker"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Anakin Skywalker / Darth Vader"
+    }
+   ],
+   "profile": "assets/cast/17244.jpg"
+  },
+  {
+   "id": 15344,
+   "name": "J.J. Abrams",
+   "films": [
+    {
+     "slug": "star-wars-the-force-awakens-2015",
+     "seen": 2025,
+     "role": "Director"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Director"
+    }
+   ],
+   "profile": "assets/cast/15344.jpg"
+  },
+  {
+   "id": 132538,
+   "name": "Jack Purvis",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Chief Jawa"
+    },
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Chief Ugnaught"
+    }
+   ],
+   "profile": "assets/cast/132538.jpg"
+  },
+  {
+   "id": 15152,
+   "name": "James Earl Jones",
+   "films": [
+    {
+     "slug": "star-wars-1977",
+     "seen": 2025,
+     "role": "Darth Vader (voice) (uncredited)"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Darth Vader (voice)"
+    }
+   ],
+   "profile": "assets/cast/15152.jpg"
+  },
+  {
+   "id": 57134,
+   "name": "James Wong",
+   "films": [
+    {
+     "slug": "final-destination-2000",
+     "seen": 2025,
+     "role": "Director"
+    },
+    {
+     "slug": "final-destination-3-2006",
+     "seen": 2025,
+     "role": "Director"
+    }
+   ],
+   "profile": "assets/cast/57134.jpg"
+  },
+  {
+   "id": 33182,
+   "name": "Jay Laga'aia",
+   "films": [
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Captain Typho"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Captain Typho"
+    }
+   ],
+   "profile": "assets/cast/33182.jpg"
+  },
+  {
+   "id": 27993,
+   "name": "Jeffrey Combs",
+   "films": [
+    {
+     "slug": "re-animator-1985",
+     "seen": 2025,
+     "role": "Herbert West"
+    },
+    {
+     "slug": "bride-of-re-animator-1990",
+     "seen": 2025,
+     "role": "Dr. Herbert West"
+    }
+   ],
+   "profile": "assets/cast/27993.jpg"
+  },
+  {
+   "id": 555066,
+   "name": "Jennifer Prichard",
+   "films": [
+    {
+     "slug": "the-toxic-avenger-1984",
+     "seen": 2025,
+     "role": "Wanda"
+    },
+    {
+     "slug": "class-of-nuke-em-high-1986",
+     "seen": 2025,
+     "role": "Miss Stein (as Diana DeVries)"
+    }
+   ],
+   "profile": "assets/cast/555066.jpg"
+  },
+  {
+   "id": 33185,
+   "name": "Jeremy Bulloch",
+   "films": [
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Boba Fett"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Captain Colton"
+    }
+   ],
+   "profile": "assets/cast/33185.jpg"
+  },
+  {
+   "id": 33181,
+   "name": "Jimmy Smits",
+   "films": [
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Senator Bail Organa"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Senator Bail Organa"
+    }
+   ],
+   "profile": "assets/cast/33181.jpg"
+  },
+  {
+   "id": 1391986,
+   "name": "John Adams",
+   "films": [
+    {
+     "slug": "hellbender-2021",
+     "seen": 2026,
+     "role": "Uncle"
+    },
+    {
+     "slug": "the-mortuary-assistant-2026",
+     "seen": 2026,
+     "role": "Ben"
+    }
+   ],
+   "profile": "assets/cast/1391986.jpg"
+  },
+  {
+   "id": 1663195,
+   "name": "Kelly Marie Tran",
+   "films": [
+    {
+     "slug": "star-wars-the-last-jedi-2017",
+     "seen": 2025,
+     "role": "Rose Tico"
+    },
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Rose Tico"
+    }
+   ],
+   "profile": "assets/cast/1663195.jpg"
+  },
+  {
+   "id": 10734,
+   "name": "Kenneth Colley",
+   "films": [
+    {
+     "slug": "the-empire-strikes-back-1980",
+     "seen": 2025,
+     "role": "Admiral Piett"
+    },
+    {
+     "slug": "return-of-the-jedi-1983",
+     "seen": 2025,
+     "role": "Admiral Piett"
+    }
+   ],
+   "profile": "assets/cast/10734.jpg"
+  },
+  {
+   "id": 205427,
+   "name": "Mark Mitchinson",
+   "films": [
+    {
+     "slug": "lee-cronin-s-the-mummy-2026",
+     "seen": 2026,
+     "role": "Professor Bixler"
+    },
+    {
+     "slug": "m3gan-2-0-2025",
+     "seen": 2025,
+     "role": "Niles Keller"
+    }
+   ],
+   "profile": "assets/cast/205427.jpg"
+  },
+  {
+   "id": 2174509,
+   "name": "Mason Gooding",
+   "films": [
+    {
+     "slug": "heart-eyes-2025",
+     "seen": 2026,
+     "role": "Jay Simmonds"
+    },
+    {
+     "slug": "scream-7-2026",
+     "seen": 2026,
+     "role": "Chad Meeks-Martin"
+    }
+   ],
+   "profile": "assets/cast/2174509.jpg"
+  },
+  {
+   "id": 26457,
+   "name": "Matthew Lillard",
+   "films": [
+    {
+     "slug": "five-nights-at-freddy-s-2-2025",
+     "seen": 2026,
+     "role": "William Afton / Yellow Rabbit"
+    },
+    {
+     "slug": "scream-7-2026",
+     "seen": 2026,
+     "role": "Stu Macher"
+    }
+   ],
+   "profile": "assets/cast/26457.jpg"
+  },
+  {
+   "id": 5514148,
+   "name": "Maura Bird",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Jimmy Jones"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Jimmy Jones"
+    }
+   ],
+   "profile": "assets/cast/5514148.jpg"
+  },
+  {
+   "id": 1172108,
+   "name": "Mckenna Grace",
+   "films": [
+    {
+     "slug": "five-nights-at-freddy-s-2-2025",
+     "seen": 2026,
+     "role": "Lisa"
+    },
+    {
+     "slug": "scream-7-2026",
+     "seen": 2026,
+     "role": "Hannah Thurman"
+    }
+   ],
+   "profile": "assets/cast/1172108.jpg"
+  },
+  {
+   "id": 1452938,
+   "name": "Michael J. Sielaff",
+   "films": [
+    {
+     "slug": "v-h-s-mixtape-2026",
+     "seen": 2026,
+     "role": "Strange Man (segment \"The Music of Mr. Sze\")"
+    },
+    {
+     "slug": "v-h-s-halloween-2025",
+     "seen": 2025,
+     "role": "Fun Size (segment \"Fun Size\")"
+    }
+   ],
+   "profile": "assets/cast/1452938.jpg"
+  },
+  {
+   "id": 1537686,
+   "name": "Naomi Ackie",
+   "films": [
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Jannah"
+    },
+    {
+     "slug": "mickey-17-2025",
+     "seen": 2025,
+     "role": "Nasha"
+    }
+   ],
+   "profile": "assets/cast/1537686.jpg"
+  },
+  {
+   "id": 555069,
+   "name": "Pat Ryan",
+   "films": [
+    {
+     "slug": "the-toxic-avenger-1984",
+     "seen": 2025,
+     "role": "Mayor Belgoody"
+    },
+    {
+     "slug": "class-of-nuke-em-high-1986",
+     "seen": 2025,
+     "role": "Mr. Finley (as R.L. Ryan)"
+    }
+   ],
+   "profile": "assets/cast/555069.jpg"
+  },
+  {
+   "id": 1294982,
+   "name": "Paul Walter Hauser",
+   "films": [
+    {
+     "slug": "jackass-best-and-last-2026",
+     "seen": 2026,
+     "role": "Self"
+    },
+    {
+     "slug": "resident-evil-2026",
+     "seen": 2026,
+     "role": "Paul"
+    }
+   ],
+   "profile": "assets/cast/1294982.jpg"
+  },
+  {
+   "id": 33190,
+   "name": "Pernilla August",
+   "films": [
+    {
+     "slug": "star-wars-episode-i-the-phantom-menace-1999",
+     "seen": 2025,
+     "role": "Shmi Skywalker"
+    },
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Shmi Skywalker"
+    }
+   ],
+   "profile": "assets/cast/33190.jpg"
+  },
+  {
+   "id": 5469,
+   "name": "Ralph Fiennes",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Dr. Kelson"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Dr. Kelson"
+    }
+   ],
+   "profile": "assets/cast/5469.jpg"
+  },
+  {
+   "id": 20766,
+   "name": "Richard E. Grant",
+   "films": [
+    {
+     "slug": "star-wars-the-rise-of-skywalker-2019",
+     "seen": 2025,
+     "role": "Allegiant General Pryde"
+    },
+    {
+     "slug": "death-of-a-unicorn-2025",
+     "seen": 2025,
+     "role": "Odell"
+    }
+   ],
+   "profile": "assets/cast/20766.jpg"
+  },
+  {
+   "id": 555068,
+   "name": "Robert Prichard",
+   "films": [
+    {
+     "slug": "the-toxic-avenger-1984",
+     "seen": 2025,
+     "role": "Slug"
+    },
+    {
+     "slug": "class-of-nuke-em-high-1986",
+     "seen": 2025,
+     "role": "Spike"
+    }
+   ],
+   "profile": "assets/cast/555068.jpg"
+  },
+  {
+   "id": 4502181,
+   "name": "Robert Rhodes",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Jimmy Jimmy"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Jimmy Jimmy"
+    }
+   ],
+   "profile": "assets/cast/4502181.jpg"
+  },
+  {
+   "id": 9827,
+   "name": "Rose Byrne",
+   "films": [
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Dormé"
+    },
+    {
+     "slug": "28-weeks-later-2007",
+     "seen": 2025,
+     "role": "Scarlet"
+    }
+   ],
+   "profile": "assets/cast/9827.jpg"
+  },
+  {
+   "id": 5512256,
+   "name": "Sam Locke",
+   "films": [
+    {
+     "slug": "28-years-later-the-bone-temple-2026",
+     "seen": 2026,
+     "role": "Jimmy Fox"
+    },
+    {
+     "slug": "28-years-later-2025",
+     "seen": 2025,
+     "role": "Jimmy Fox"
+    }
+   ],
+   "profile": "assets/cast/5512256.jpg"
+  },
+  {
+   "id": 1411644,
+   "name": "Sam Malone",
+   "films": [
+    {
+     "slug": "faces-of-death-2026",
+     "seen": 2026,
+     "role": "Ed"
+    },
+    {
+     "slug": "sinners-2025",
+     "seen": 2025,
+     "role": "Terry"
+    }
+   ],
+   "profile": "assets/cast/1411644.jpg"
+  },
+  {
+   "id": 7623,
+   "name": "Sam Raimi",
+   "films": [
+    {
+     "slug": "send-help-2026",
+     "seen": 2026,
+     "role": "Director"
+    },
+    {
+     "slug": "evil-dead-ii-1987",
+     "seen": 2026,
+     "role": "Fake Shemp / Medieval Soldier / Possessed Rocking Chair"
+    }
+   ],
+   "profile": "assets/cast/7623.jpg"
+  },
+  {
+   "id": 2231,
+   "name": "Samuel L. Jackson",
+   "films": [
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Mace Windu"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Mace Windu"
+    }
+   ],
+   "profile": "assets/cast/2231.jpg"
+  },
+  {
+   "id": 738,
+   "name": "Sean Connery",
+   "films": [
+    {
+     "slug": "goldfinger-1964",
+     "seen": 2026,
+     "role": "James Bond"
+    },
+    {
+     "slug": "dr-no-1962",
+     "seen": 2025,
+     "role": "James Bond"
+    }
+   ],
+   "profile": "assets/cast/738.jpg"
+  },
+  {
+   "id": 1981044,
+   "name": "Sophie Thatcher",
+   "films": [
+    {
+     "slug": "companion-2025",
+     "seen": 2026,
+     "role": "Iris"
+    },
+    {
+     "slug": "heretic-2024",
+     "seen": 2025,
+     "role": "Sister Barnes"
+    }
+   ],
+   "profile": "assets/cast/1981044.jpg"
+  },
+  {
+   "id": 4025,
+   "name": "Steve Park",
+   "films": [
+    {
+     "slug": "mickey-17-2025",
+     "seen": 2025,
+     "role": "Zeke"
+    },
+    {
+     "slug": "death-of-a-unicorn-2025",
+     "seen": 2025,
+     "role": "Dr. Song"
+    }
+   ],
+   "profile": "assets/cast/4025.jpg"
+  },
+  {
+   "id": 7242,
+   "name": "Temuera Morrison",
+   "films": [
+    {
+     "slug": "star-wars-episode-ii-attack-of-the-clones-2002",
+     "seen": 2025,
+     "role": "Jango Fett / Clone Troopers"
+    },
+    {
+     "slug": "star-wars-episode-iii-revenge-of-the-sith-2005",
+     "seen": 2025,
+     "role": "Commander Cody"
+    }
+   ],
+   "profile": "assets/cast/7242.jpg"
+  },
+  {
+   "id": 1547148,
+   "name": "Teo Briones",
+   "films": [
+    {
+     "slug": "five-nights-at-freddy-s-2-2025",
+     "seen": 2026,
+     "role": "Alex"
+    },
+    {
+     "slug": "final-destination-bloodlines-2025",
+     "seen": 2025,
+     "role": "Charlie Reyes"
+    }
+   ],
+   "profile": "assets/cast/1547148.jpg"
+  },
+  {
+   "id": 5293,
+   "name": "Willem Dafoe",
+   "films": [
+    {
+     "slug": "john-wick-2014",
+     "seen": 2026,
+     "role": "Marcus"
+    },
+    {
+     "slug": "nosferatu-2024",
+     "seen": 2025,
+     "role": "Prof. Albin Eberhart von Franz"
+    }
+   ],
+   "profile": "assets/cast/5293.jpg"
+  },
+  {
+   "id": 84833,
+   "name": "Zach Cregger",
+   "films": [
+    {
+     "slug": "resident-evil-2026",
+     "seen": 2026,
+     "role": "Voice on Intercom (voice)"
+    },
+    {
+     "slug": "weapons-2025",
+     "seen": 2025,
+     "role": "Director"
+    }
+   ],
+   "profile": "assets/cast/84833.jpg"
+  },
+  {
+   "id": 1545693,
+   "name": "Zazie Beetz",
+   "films": [
+    {
+     "slug": "they-will-kill-you-2026",
+     "seen": 2026,
+     "role": "Asia Reaves"
+    },
+    {
+     "slug": "bullet-train-2022",
+     "seen": 2025,
+     "role": "The Hornet"
+    }
+   ],
+   "profile": "assets/cast/1545693.jpg"
+  }
+ ],
+ "builtAt": "2026-12-14"
 };

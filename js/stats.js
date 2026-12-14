@@ -292,8 +292,47 @@ function computeStats(D) {
     };
   }
 
+  // ---- Six degrees: people who link our films, across this year and last ----
+  let degrees = null;
+  const conns = D.connectors || [];
+  if (conns.length) {
+    const lastYear = D.previous ? D.previous.year : null;
+    const all = {};
+    (D.previous ? D.previous.films : []).forEach(f => (all[f.slug] = { ...f, seen: lastYear }));
+    films.forEach(f => (all[f.slug] = { ...f, seen: D.year })); // this year's copy wins
+    const thisYear = new Set(films.map(f => f.slug));
+    const fr = slug => (all[slug] && all[slug].franchise) || slug;
+    const people = conns.map(c => ({ ...c, films: c.films.filter(x => all[x.slug]).map(x => ({ ...x, film: all[x.slug] })) }))
+      .filter(c => c.films.length >= 2);
+    // Familiar faces: links between different films, not a franchise's regular cast, and touching this year.
+    const faces = people.filter(c => new Set(c.films.map(x => fr(x.slug))).size > 1 && c.films.some(x => thisYear.has(x.slug)))
+      .sort((a, b) => b.films.filter(x => thisYear.has(x.slug)).length - a.films.filter(x => thisYear.has(x.slug)).length
+        || (b.profile ? 1 : 0) - (a.profile ? 1 : 0) || b.films.length - a.films.length);
+    // The chain: the longest shortest path between two of this year's films, through shared people.
+    const adj = {};
+    people.forEach(c => c.films.forEach(x => c.films.forEach(y => {
+      if (x.slug === y.slug) return;
+      adj[x.slug] = adj[x.slug] || {};
+      if (!adj[x.slug][y.slug]) adj[x.slug][y.slug] = c;
+    })));
+    let chain = null;
+    Object.keys(adj).filter(sl => thisYear.has(sl)).sort().forEach(start => {
+      const prevOf = { [start]: null }, q = [start];
+      for (let i = 0; i < q.length; i++) Object.keys(adj[q[i]]).forEach(v => { if (!(v in prevOf)) { prevOf[v] = q[i]; q.push(v); } });
+      q.filter(t => t !== start && thisYear.has(t)).forEach(t => {
+        const path = [t];
+        while (prevOf[path[path.length - 1]]) path.push(prevOf[path[path.length - 1]]);
+        // Longest wins; among equals, the one with the best-known films at either end.
+        const fame = pth => (all[pth[0]].lbCount || 0) + (all[pth[pth.length - 1]].lbCount || 0);
+        if (!chain || path.length > chain.length || (path.length === chain.length && fame(path) > fame(chain))) chain = path;
+      });
+    });
+    const steps = chain && chain.length >= 3 ? chain.map((sl, i) => ({ film: all[sl], via: i < chain.length - 1 ? adj[sl][chain[i + 1]] : null })) : null;
+    degrees = { faces: faces.slice(0, 8), steps, lastYear };
+  }
+
   return {
-    group: D.group, year: D.year, sample: !!D.sample, prev, money, lbx,
+    group: D.group, year: D.year, sample: !!D.sample, prev, money, lbx, degrees,
     films, members, byId: mById,
     year_: { minutes, nights: films.length, streak: best, weeks, subgenres, decades, directors, oldest, longest },
     critics: rated.length >= 3 ? { rated, weRight, criticsRight, avgOfficialPct, avgRT, avgIMDbPct, corrRT, corrIMDb } : null,

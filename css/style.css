@@ -426,3 +426,36 @@ ul.plain li { display: flex; gap: .8rem; align-items: center; }
 #trailerbox .tb-head { font-family: var(--mono); font-size: 1.4rem; }
 #trailerbox iframe { width: min(92vw, 160vh); aspect-ratio: 16 / 9; border: 0; }
 .stats:has(.pstat) { align-items: end; }
+
+/* ---- Hover card ---- */
+[data-film] { cursor: help; }
+#hovercard { position: fixed; z-index: 80; pointer-events: none; display: flex; gap: 1rem; width: min(30rem, 90vw);
+  background: rgba(14,10,18,.97); border: 1px solid rgba(255,255,255,.18); border-top: 4px solid var(--red); padding: .9rem; box-shadow: 0 14px 40px rgba(0,0,0,.7); }
+#hovercard[hidden] { display: none; }
+#hovercard img { width: 7.5rem; aspect-ratio: 2 / 3; object-fit: cover; flex: none; align-self: flex-start; }
+#hovercard .hc-title { font-family: var(--head); font-size: 1.5rem; text-transform: uppercase; line-height: 1.05; }
+#hovercard .hc-meta { font-family: var(--mono); color: var(--dim); font-size: 1rem; margin: .25rem 0 .4rem; }
+#hovercard .hc-tag { color: var(--tape); font-style: italic; font-size: .95rem; margin-bottom: .3rem; }
+#hovercard p { margin: 0 0 .5rem; font-size: .95rem; line-height: 1.4; }
+#hovercard .hc-foot { font-family: var(--mono); font-size: 1rem; color: var(--tape); }
+
+/* ---- Six degrees ---- */
+.faces { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem 2rem; margin-top: 1.2rem; }
+.facecard { display: flex; gap: 1rem; align-items: center; }
+.face { width: 4.4rem; height: 4.4rem; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid var(--tape); background: #222; }
+.noface { display: grid; place-items: center; font-family: var(--head); font-size: 1.5rem; color: var(--tape); }
+.fname { font-family: var(--head); font-size: 1.4rem; text-transform: uppercase; }
+.frow { display: flex; gap: .35rem; margin: .25rem 0; }
+.fpost { display: flex; flex-direction: column; align-items: center; font-family: var(--mono); color: var(--dim); }
+.fpost .pxs { width: 2rem; }
+.fpost small { font-size: .8rem; line-height: 1; min-height: .8rem; }
+.fwhere { color: var(--dim); font-size: .95rem; }
+.chain { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: 2.2rem 0 1.4rem; flex-wrap: wrap; }
+.chain .link { display: flex; flex-direction: column; align-items: center; text-align: center; gap: .35rem; max-width: 8.5rem; }
+.chain .link b { font-size: 1rem; line-height: 1.15; }
+.chain .link small { font-family: var(--mono); color: var(--dim); font-size: .95rem; }
+.chain .film .pmd { width: 6.5rem; }
+.chain .person { position: relative; }
+.chain .person .face { width: 4rem; height: 4rem; }
+.chain .person b { color: var(--tape); font-size: .9rem; }
+.chain .arrow { font-family: var(--head); color: var(--red); font-size: 1.6rem; line-height: 1; }

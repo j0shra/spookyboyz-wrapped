@@ -20,9 +20,12 @@
   const fl = f => `<a class="filmlink" href="#film/${f.slug}">${esc(f.title)}</a>`;
   // Image paths are relative to the page, but a url() inside a CSS variable resolves against the stylesheet (css/), so make them absolute.
   const cssUrl = u => `url('${esc(new URL(u, document.baseURI).href)}')`;
+  // Hover cards: anything with data-film shows that film's poster and recap (last year's films too).
+  const lastYearFilms = Object.fromEntries(((D.previous && D.previous.films) || []).map(f => [f.slug, { ...f, seen: D.previous.year }]));
+  const hov = (f, note) => `data-film="${esc(f.slug)}" data-seen="${f.seen || S.year}"${note ? ` data-note="${esc(note)}"` : ''}`;
   // Artwork helpers. pimg: one poster (or a coloured stand-in). wall: a dim mosaic of posters.
-  const pimg = (f, cls = 'pth') => f && f.poster ? `<img class="${cls}" src="${esc(f.poster)}" alt="" loading="lazy">` : `<span class="${cls} ph" style="--h:${hue(f ? f.title : 'x')}"></span>`;
-  const svgPoster = (f, x, y, w = 30) => f && f.poster ? `<image href="${esc(f.poster)}" x="${x - w / 2}" y="${y - w * 0.75}" width="${w}" height="${w * 1.5}" preserveAspectRatio="xMidYMid slice"/><rect x="${x - w / 2}" y="${y - w * 0.75}" width="${w}" height="${w * 1.5}" fill="none" stroke="#fff" stroke-width="1.5"/>` : '';
+  const pimg = (f, cls = 'pth') => f && f.poster ? `<img class="${cls}" src="${esc(f.poster)}" alt="" loading="lazy" ${hov(f)}>` : `<span class="${cls} ph" style="--h:${hue(f ? f.title : 'x')}" ${f ? hov(f) : ''}></span>`;
+  const svgPoster = (f, x, y, w = 30) => f && f.poster ? `<image ${hov(f)} href="${esc(f.poster)}" x="${x - w / 2}" y="${y - w * 0.75}" width="${w}" height="${w * 1.5}" preserveAspectRatio="xMidYMid slice"/><rect x="${x - w / 2}" y="${y - w * 0.75}" width="${w}" height="${w * 1.5}" fill="none" stroke="#fff" stroke-width="1.5"/>` : '';
   const prow = (list, cls = '') => `<div class="prow ${cls}">${list.map(f => pimg(f, 'pmd')).join('')}</div>`;
   const chip = (f, text) => `<span class="chip">${pimg(f, 'pth')}<span>${text}</span></span>`;
   const ytSrc = (key, sound) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0&playsinline=1&modestbranding=1${sound ? '' : `&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(key)}&start=8`}`;
@@ -83,7 +86,7 @@
     <div class="cal" data-step="1">${Array.from({ length: 52 }, (_, w) => {
       const d = new Date(S.year, 0, 1 + w * 7);
       const wf = S.films.find(f => f.week === w);
-      return `<div class="wk ${hit.has(w) ? 'hit' : ''} ${d.getMonth() === 9 ? 'oct' : ''}" ${wf && wf.poster ? `style="--p:${cssUrl(wf.poster)}" title="${esc(wf.title)}"` : ''}></div>`;
+      return `<div class="wk ${hit.has(w) ? 'hit' : ''} ${d.getMonth() === 9 ? 'oct' : ''}" ${wf && wf.poster ? `style="--p:${cssUrl(wf.poster)}" ${hov(wf, `Week ${w + 1}`)}` : ''}></div>`;
     }).join('')}</div>
     <div class="months" data-step="1">${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map(m => `<span>${m}</span>`).join('')}</div>
     <p class="lede" data-step="2">${52 - Y.weeks.length} weeks off. October? <b style="color:#ff8a1f">${octWeeks} for ${octWeeks}.</b> We are professionals.</p>`);
@@ -166,7 +169,7 @@
             <div class="sg-name">${esc(g.name)}</div>
             <div class="sg-run">${g.entries.map(f => `
               <div class="sg-film ${f.seen === S.year ? 'now' : ''}" title="${esc(f.title)} (${f.year})">
-                ${f.poster ? `<img src="${esc(f.poster)}" alt="" loading="lazy">` : `<div class="ph" style="--h:${hue(f.title)}"></div>`}
+                ${f.poster ? `<img src="${esc(f.poster)}" alt="" loading="lazy" ${hov(f)}>` : `<div class="ph" style="--h:${hue(f.title)}"></div>`}
                 <span>${f.official.toFixed(1)}★</span><small>${f.seen}</small></div>`).join('')}</div>
             <div class="sg-verdict ${g.delta > 0 ? 'up' : g.delta < 0 ? 'down' : 'dim'}">${g.delta > 0 ? '▲' : g.delta < 0 ? '▼' : '='} ${Math.abs(g.delta).toFixed(1)}</div>
           </div>`).join('')}</div>
@@ -186,6 +189,35 @@
         <div class="card" data-step="4"><div class="kicker">${S.year}’s floor (${N.bottom}★)</div>${prow(PV.floorNow.slice(0, 6), 'sm')}<p>${names(PV.floorNow)}</p></div>
       </div>
       ${N.bottom < T.bottom ? `<p class="lede" data-step="5">New low. ${names(PV.floorNow)} went where no ${ly} film dared.</p>` : ''}`);
+  }
+
+  // ---- Six degrees of Spookyboyz: people who link our films ----
+  const DG = S.degrees;
+  if (DG && DG.faces.length >= 3) {
+    const face = (c, cls = 'face') => c.profile ? `<img class="${cls}" src="${esc(c.profile)}" alt="">` : `<span class="${cls} noface">${esc(c.name.split(' ').map(w => w[0]).join('').slice(0, 2))}</span>`;
+    add('SIX DEGREES', `
+      <div class="kicker">Six degrees of ${esc(S.group)}</div>
+      <h2>Familiar faces</h2>
+      <p class="lede">The people who kept turning up on our TV${DG.lastYear ? `, this year and ${DG.lastYear}` : ''}.</p>
+      <div class="faces">${DG.faces.map((c, i) => `
+        <div class="facecard" data-step="${i + 1}">
+          ${face(c)}
+          <div><div class="fname">${esc(c.name)}</div>
+          <div class="frow">${c.films.map(x => `<span class="fpost">${pimg(x.film, 'pxs')}<small>${x.film.seen === S.year ? '' : x.film.seen}</small></span>`).join('')}</div>
+          <div class="fwhere">${c.films.map(x => esc(x.role === 'Director' ? `directed ${x.film.title}` : x.film.title)).join(' · ')}</div></div>
+        </div>`).join('')}</div>`);
+
+    if (DG.steps) {
+      const st = DG.steps, a = st[0].film, z = st[st.length - 1].film;
+      let k = 0;
+      add('SIX DEGREES', `
+        <div class="kicker">Six degrees of ${esc(S.group)}</div>
+        <h2>${esc(a.title)} to ${esc(z.title)} in ${st.length - 1} moves</h2>
+        <div class="chain">${st.map(x => `
+          <div class="link film" data-step="${++k}">${pimg(x.film, 'pmd')}<b>${esc(x.film.title)}</b><small>${x.film.seen === S.year ? 'this year' : x.film.seen}</small></div>
+          ${x.via ? `<div class="link person" data-step="${++k}"><span class="arrow">→</span>${face(x.via)}<b>${esc(x.via.name)}</b></div>` : ''}`).join('')}</div>
+        <p class="lede" data-step="${k + 1}">Every one of those people was on our couch, in a way. Kevin Bacon not required.</p>`);
+    }
   }
 
   // ---- Reel 2: critics
@@ -220,7 +252,7 @@
       <text x="16" y="${H / 2}" text-anchor="middle" transform="rotate(-90 16 ${H / 2})">ROTTEN TOMATOES %</text>
       <text x="${sx(14)}" y="${sy(92)}" fill="#5bc0ff">critics liked it more ↖</text>
       <text x="${sx(98)}" y="${sy(8)}" text-anchor="end" fill="#ff4d5a">↘ we liked it more</text>
-      <g data-step="1">${C.rated.map(f => `<circle class="dot" cx="${pos[f.id].x}" cy="${pos[f.id].y}" r="7" fill="${f.gapRT >= 0 ? '#ff4d5a' : '#5bc0ff'}" fill-opacity=".85"><title>${esc(f.title)}: us ${f.critic}, RT ${f.rt}</title></circle>`).join('')}</g>
+      <g data-step="1">${C.rated.map(f => `<circle class="dot" ${hov(f, `Us ${f.critic} · Rotten Tomatoes ${f.rt}%`)} cx="${pos[f.id].x}" cy="${pos[f.id].y}" r="7" fill="${f.gapRT >= 0 ? '#ff4d5a' : '#5bc0ff'}" fill-opacity=".85"></circle>`).join('')}</g>
       <g data-step="2">${labels.map(l => `<line x1="${l.px}" y1="${l.py}" x2="${l.x}" y2="${l.y - 6}" stroke="rgba(255,255,255,.3)"/><text class="lbl" x="${l.x + (l.left ? -4 : 4)}" y="${l.y}" text-anchor="${l.left ? 'end' : 'start'}">${esc(l.f.title)}</text>${svgPoster(l.f, l.px, l.py)}`).join('')}</g>
     </svg>
     <p class="lede" data-step="3">On average we score films <b>${C.avgOfficialPct.toFixed(0)}</b>. RT says <b>${C.avgRT.toFixed(0)}</b>, IMDb <b>${C.avgIMDbPct.toFixed(0)}</b>.
@@ -309,7 +341,7 @@
         ${[1, 2, 3, 4, 5].map(v => `<text x="${P3 - 12}" y="${by(v) + 6}" text-anchor="end">${v}★</text>`).join('')}
         ${ticks.map(v => `<text x="${bx(v)}" y="${H3 - P3 + 26}" text-anchor="middle">${usd(v)}</text>`).join('')}
         <text x="${W3 / 2}" y="${H3 - 6}" text-anchor="middle">BUDGET (each step is 10× more)</text>
-        <g data-step="1">${MO.funded.map(f => `<circle class="dot" cx="${bx(f.budget)}" cy="${by(f.official)}" r="7" fill="#7cff6b" fill-opacity=".8"><title>${esc(f.title)}: ${usd(f.budget)}, ${f.official}★</title></circle>`).join('')}</g>
+        <g data-step="1">${MO.funded.map(f => `<circle class="dot" ${hov(f, `Budget ${usd(f.budget)}`)} cx="${bx(f.budget)}" cy="${by(f.official)}" r="7" fill="#7cff6b" fill-opacity=".8"></circle>`).join('')}</g>
         <g data-step="2">${lab.map(f => { const right = bx(f.budget) > W3 * 0.7; return `${svgPoster(f, bx(f.budget), by(f.official))}<text class="lbl" x="${bx(f.budget) + (right ? -24 : 24)}" y="${by(f.official) + 6}" text-anchor="${right ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
       </svg>
       <p class="lede" data-step="3"><b>${mverdict}</b> <span class="dim">(r = ${MO.corr.toFixed(2)})</span></p>`);
@@ -374,7 +406,7 @@
         ${(() => { const st = [5, 10, 20, 25, 50, 100].find(x => kmax / x <= 6) || 200; return Array.from({ length: Math.floor(kmax / st) + 1 }, (_, i) => i * st); })().map(v => `<text x="${kx(v)}" y="${H2 - P2 + 26}" text-anchor="middle">${v}</text>`).join('')}
         <text x="${W2 / 2}" y="${H2 - 6}" text-anchor="middle">KILLS</text>
         <text x="16" y="${H2 / 2}" text-anchor="middle" transform="rotate(-90 16 ${H2 / 2})">RECOUNT SCORE</text>
-        <g data-step="1">${S.films.filter(f => typeof f.kills === 'number').map(f => `<circle class="dot" cx="${kx(f.kills)}" cy="${ky(f.recount)}" r="7" fill="#ff2e3a" fill-opacity=".8"><title>${esc(f.title)}: ${f.kills} kills, ${f.recount.toFixed(2)}★</title></circle>`).join('')}</g>
+        <g data-step="1">${S.films.filter(f => typeof f.kills === 'number').map(f => `<circle class="dot" ${hov(f, `${f.kills} kills`)} cx="${kx(f.kills)}" cy="${ky(f.recount)}" r="7" fill="#ff2e3a" fill-opacity=".8"></circle>`).join('')}</g>
         <g data-step="2">${lab.map((f, i) => { const left = f.kills > kmax * 0.7; return `${svgPoster(f, kx(f.kills), ky(f.recount))}<text class="lbl" x="${kx(f.kills) + (left ? -24 : 24)}" y="${ky(f.recount) + 6 + (i === 2 ? 18 : 0)}" text-anchor="${left ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
       </svg>
       <p class="lede" data-step="3"><b>${verdict}</b> <span class="dim">(r = ${BC.corrKills.toFixed(2)})</span></p>`);
@@ -654,11 +686,26 @@
     stage.innerHTML = `${bgHtml(s.bg)}<div class="slide ${s.cls}">${s.html}</div>`;
     step = atEnd ? maxStep() : 0;
     applySteps(false);
+    fit();
     $('#chapter').textContent = s.chapter ? `${s.chapter} · ` : '';
     $('#chapter').textContent += `CH ${String(cur + 1).padStart(2, '0')}/${slides.length}`;
     $('#progress div').style.width = `${(cur / (slides.length - 1)) * 100}%`;
     history.replaceState(null, '', `#${cur + 1}`);
   }
+  // Shrink a slide that is taller than the screen, so nothing is revealed below the bottom edge.
+  function fit() {
+    const sl = stage.querySelector('.slide');
+    if (!sl) return;
+    sl.style.zoom = '';
+    const avail = stage.clientHeight - 24, h = sl.scrollHeight;
+    if (h > avail) sl.style.zoom = String(Math.max(0.55, avail / h));
+  }
+  window.addEventListener('resize', fit);
+  // Clicking a YouTube player moves keyboard focus into it, and then the arrow keys would drive YouTube
+  // instead of the show. Take focus straight back (the click on the player still goes through).
+  window.addEventListener('blur', () => setTimeout(() => {
+    if (document.activeElement && document.activeElement.tagName === 'IFRAME') { document.activeElement.blur(); window.focus(); }
+  }, 0));
   function applySteps(withSound) {
     let newest = null;
     stage.querySelectorAll('[data-step]').forEach(e => {
@@ -928,9 +975,45 @@
   stage.addEventListener('click', e => {
     const act = e.target.closest('[data-act]');
     if (act) { act.dataset.act === 'court' ? toggleCourt(true) : render(0); return; }
-    if (e.target.closest('a, button, svg .dot')) return;
+    if (e.target.closest('a, button')) return;
     (e.clientX < window.innerWidth * 0.3 ? prev : next)();
   });
+
+  // ---------- Hover card: poster + recap for any [data-film] (look, don't click) ----------
+  const card = document.createElement('div');
+  card.id = 'hovercard'; card.hidden = true;
+  document.body.appendChild(card);
+  const filmFor = el => (+el.dataset.seen === S.year ? bySlug[el.dataset.film] : lastYearFilms[el.dataset.film]) || bySlug[el.dataset.film] || lastYearFilms[el.dataset.film];
+  function showCard(el, x, y) {
+    const f = filmFor(el);
+    if (!f) return;
+    const watched = f.date instanceof Date ? day(f.date) : f.date ? day(new Date(f.date + 'T12:00:00')) : '';
+    const score = typeof f.official === 'number' ? `${f.official.toFixed(1)}★ on the night` : '';
+    card.innerHTML = `${f.poster ? `<img src="${esc(f.poster)}" alt="">` : ''}
+      <div class="hc-body">
+        <div class="hc-title">${esc(f.title)} <span class="dim">${f.year}</span></div>
+        <div class="hc-meta">${[f.director && f.director !== 'Unknown' ? esc(f.director) : '', f.runtime ? `${f.runtime} min` : '', esc(f.subgenre || '')].filter(Boolean).join(' · ')}</div>
+        ${f.tagline ? `<div class="hc-tag">“${esc(f.tagline)}”</div>` : ''}
+        <p>${esc(f.recap || 'No recap on file. You had to be there.')}</p>
+        <div class="hc-foot">${[watched && `Watched ${watched}${f.seen && f.seen !== S.year ? `, ${f.seen}` : ''}`, score, el.dataset.note && esc(el.dataset.note)].filter(Boolean).join(' · ')}</div>
+      </div>`;
+    card.hidden = false;
+    moveCard(x, y);
+  }
+  function moveCard(x, y) {
+    const w = card.offsetWidth, h = card.offsetHeight, pad = 18;
+    card.style.left = `${x + pad + w > innerWidth ? Math.max(8, x - pad - w) : x + pad}px`;
+    card.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, y - h / 3))}px`;
+  }
+  let hovered = null;
+  document.addEventListener('mouseover', e => {
+    const el = e.target.closest && e.target.closest('[data-film]');
+    if (el === hovered) return;
+    hovered = el;
+    if (el) showCard(el, e.clientX, e.clientY); else card.hidden = true;
+  });
+  document.addEventListener('mousemove', e => { if (hovered && !card.hidden) moveCard(e.clientX, e.clientY); });
+  document.addEventListener('keydown', () => { card.hidden = true; hovered = null; }, true);
 
   // ---------- Boot ----------
   if (S.sample) $('#sampleTag').hidden = false;

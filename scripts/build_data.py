@@ -314,7 +314,48 @@ def franchise_of(details, slug, cfg):
     return re.sub(r"\s*\((reboot|remake)\)\s*", " ", name, flags=re.I).strip() or None
 
 
-def build_previous(tmdb, cfg, src, year, no_images, notes):
+PEOPLE_CAST = 20  # how deep into each cast list to look for familiar faces
+
+
+def people_of(d):
+    """Everyone worth connecting on: the top of the cast list plus the directors, as (id, name, role, profile_path)."""
+    credits = d.get("credits") or {}
+    cast = sorted(credits.get("cast") or [], key=lambda c: c.get("order", 99))[:PEOPLE_CAST]
+    out = [(c["id"], c["name"], c.get("character") or "", c.get("profile_path")) for c in cast if c.get("id")]
+    out += [(c["id"], c["name"], "Director", c.get("profile_path")) for c in credits.get("crew") or []
+            if c.get("job") == "Director" and c.get("id")]
+    return out
+
+
+def recap(d):
+    """A short plot recap: TMDB's overview, trimmed to two sentences so it fits a hover card."""
+    text = (d.get("overview") or "").strip()
+    parts = re.split(r"(?<=[.!?])\s+", text)
+    short = " ".join(parts[:2])
+    return short if len(short) <= 320 else short[:317].rsplit(" ", 1)[0] + "…"
+
+
+def connectors(films_people, no_images):
+    """People who turn up in two or more of the films, across both years, with where they turned up."""
+    seen = {}
+    for slug, year, people in films_people:
+        for pid, name, role, profile in people:
+            e = seen.setdefault(pid, {"id": pid, "name": name, "profile_path": profile, "films": []})
+            if not any(x["slug"] == slug for x in e["films"]):
+                e["films"].append({"slug": slug, "seen": year, "role": role})
+            e["profile_path"] = e["profile_path"] or profile
+    out = []
+    for e in seen.values():
+        if len(e["films"]) < 2:
+            continue
+        if e["profile_path"] and not no_images:
+            e["profile"] = download(f"{TMDB_IMG}w185{e['profile_path']}", f"assets/cast/{e['id']}.jpg")
+        e.pop("profile_path")
+        out.append(e)
+    return sorted(out, key=lambda e: (-len(e["films"]), e["name"]))
+
+
+def build_previous(tmdb, cfg, src, year, no_images, notes, people=None):
     """Last year's films, kept light: enough for the "Previously on" reel (scores, runtime, subgenre, franchise, poster)."""
     films, _ = read_letterboxd(src, year)
     overrides = cfg.get("tmdbOverrides") or {}
@@ -327,7 +368,11 @@ def build_previous(tmdb, cfg, src, year, no_images, notes):
                          f"({(d.get('release_date') or '')[:4]}); fix with tmdbOverrides if wrong")
         film = {"slug": f["slug"], "title": f["title"], "year": f["year"], "date": f["date"], "official": f["official"],
                 "runtime": d.get("runtime") or 90, "subgenre": subgenre_for(d) if d else "Horror",
-                "franchise": franchise_of(d, f["slug"], cfg), "releaseDate": d.get("release_date") or None, "tmdbId": tmdb_id}
+                "franchise": franchise_of(d, f["slug"], cfg), "releaseDate": d.get("release_date") or None, "tmdbId": tmdb_id,
+                "director": " & ".join(c["name"] for c in (d.get("credits") or {}).get("crew") or [] if c.get("job") == "Director") or None,
+                "recap": recap(d) or None}
+        if people is not None and d:
+            people.append((f["slug"], year, people_of(d)))
         if d.get("poster_path") and not no_images:
             film["poster"] = download(f"{TMDB_IMG}w342{d['poster_path']}", f"assets/posters/{f['slug']}.jpg")
         out.append({k: v for k, v in film.items() if v is not None})
@@ -399,6 +444,7 @@ def main():
     old = {f.get("slug"): f for f in (existing or {}).get("films", [])} if keep_votes else {}
 
     lb_links = {} if args.no_letterboxd else letterboxd_links(args.letterboxd)
+    film_people = []  # (slug, year seen, people) for the six degrees slide
     print(f"{len(films)} films watched in {cfg['year']}. Looking them up…")
     check, no_rt, out_films = [], [], []
     for i, f in enumerate(films, start=1):
@@ -466,6 +512,7 @@ def main():
             "lbAvg": lb.get("lbAvg"), "lbCount": lb.get("lbCount"),
             "trailer": pick_trailer((d.get("videos") or {}).get("results") or []),
             "cast": cast, "budget": d.get("budget") or None, "revenue": d.get("revenue") or None,
+            "recap": recap(d) or None, "tagline": (d.get("tagline") or "").strip() or None,
             "franchise": franchise_of(d, f["slug"], cfg),
             **{k: v for k, v in art.items() if v},
             # Ballot data is filled in by import_ballots.py; kept across rebuilds.
@@ -482,10 +529,12 @@ def main():
             film["dog"] = to_bool(row.get("dog"))
         film.update({k: v for k, v in extras.get(f["slug"], {}).items() if not k.startswith("_")})
         out_films.append({k: v for k, v in film.items() if v is not None or k in ("pickedBy",)})
+        if d:
+            film_people.append((f["slug"], cfg["year"], people_of(d)))
 
     old_awards = {a["category"]: a.get("ballots", {}) for a in (existing or {}).get("awards", [])} if keep_votes else {}
     prev_year = cfg.get("previousYear", cfg["year"] - 1)
-    previous = build_previous(tmdb, cfg, args.letterboxd, prev_year, args.no_images, notes) if prev_year else []
+    previous = build_previous(tmdb, cfg, args.letterboxd, prev_year, args.no_images, notes, film_people) if prev_year else []
     if previous:
         print(f"Plus {len(previous)} films from {prev_year} for the \"Previously on\" reel.")
     data = {
@@ -493,6 +542,7 @@ def main():
         "films": out_films,
         "awards": [{**a, "ballots": old_awards.get(a["category"], {})} for a in cfg.get("awards", [])],
         "previous": {"year": prev_year, "films": previous} if previous else None,
+        "connectors": connectors(film_people, args.no_images),
         "builtAt": time.strftime("%Y-%m-%d"),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
