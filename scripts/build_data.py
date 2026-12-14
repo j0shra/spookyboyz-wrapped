@@ -203,6 +203,9 @@ def subgenre_for(details):
         if any(t == k or t in k.split() or (" " in t and t in k) for t in terms for k in kws):
             return name
     genres = {g.get("name") for g in details.get("genres") or []}
+    # The group's non-horror detours (Bond, John Wick, Jackass) get called out instead of mislabelled.
+    if "Horror" not in genres and genres & {"Action", "Adventure", "Documentary"}:
+        return "Not Even Horror"
     if "Comedy" in genres:
         return "Horror Comedy"
     if "Science Fiction" in genres:
@@ -294,6 +297,7 @@ def main():
     by_name = {norm(m["name"]): m["id"] for m in cfg["members"]}
     prefix = cfg.get("pickTagPrefix", "picked-by-").lower()
     overrides = cfg.get("tmdbOverrides") or {}
+    extras = cfg.get("filmExtras") or {}  # hand-entered fields for films TMDB doesn't have
 
     films, notes = read_letterboxd(args.letterboxd, cfg["year"])
     if not films:
@@ -307,7 +311,9 @@ def main():
     check, no_rt, out_films = [], [], []
     for i, f in enumerate(films, start=1):
         tmdb_id, sure = tmdb.match(f["title"], f["year"], overrides.get(f["slug"]))
-        if not tmdb_id:
+        if not tmdb_id and f["slug"] in extras:
+            d = {}
+        elif not tmdb_id:
             notes.append(f"{f['title']} ({f['year']}): not found on TMDB. Add its id under tmdbOverrides in the config.")
             d = {}
         else:
@@ -379,6 +385,7 @@ def main():
                 film[key] = to_int(row.get(col))
         if to_bool(row.get("dog")) is not None:
             film["dog"] = to_bool(row.get("dog"))
+        film.update({k: v for k, v in extras.get(f["slug"], {}).items() if not k.startswith("_")})
         out_films.append({k: v for k, v in film.items() if v is not None or k in ("pickedBy",)})
 
     old_awards = {a["category"]: a.get("ballots", {}) for a in (existing or {}).get("awards", [])} if keep_votes else {}
