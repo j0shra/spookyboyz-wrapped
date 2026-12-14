@@ -213,6 +213,41 @@
   add('THE CRITICS', `<div class="kicker">Humbled</div><h2>The critics were right</h2><p class="lede">Films the critics loved and we… did not.</p><div class="cmp">${cmpRows(C.criticsRight)}</div>`);
   }
 
+  // ---- Us vs. Letterboxd (part of the critics reel; gets its own title card if there were no critic scores) ----
+  const LB = S.lbx;
+  if (LB) {
+    if (!C) reel(n++, 'Us vs. the Internet', 'Our scores against everyone else on Letterboxd.');
+    const g = LB.avgGap;
+    const big = v => v >= 1e6 ? `${(v / 1e6).toFixed(1)} million` : v.toLocaleString();
+    add('THE CRITICS', `
+      <div class="kicker">Us vs. Letterboxd</div>
+      <h2>Same app. Different planet?</h2>
+      <div class="stats">
+        <div class="stat" data-step="1"><div class="num ${g > 0 ? 'up' : 'down'}">${g > 0 ? '+' : '−'}${Math.abs(g).toFixed(2)}★</div><div class="lbl">${g > 0 ? 'more generous' : 'harsher'} than the average Letterboxd user</div></div>
+        <div class="stat" data-step="2"><div class="num">${LB.agree.length}<span class="dim" style="font-size:.5em">/${LB.films.length}</span></div><div class="lbl">films we scored within a quarter star of the crowd</div></div>
+      </div>
+      <p class="lede" data-step="3">Most-rated film we watched: <b>${fl(LB.popular[0])}</b>, ${big(LB.popular[0].lbCount)} ratings.
+        Least: <b>${fl(LB.popular[LB.popular.length - 1])}</b>. We are among just ${LB.popular[LB.popular.length - 1].lbCount.toLocaleString()} people who rated it.</p>`);
+
+    const gmax = Math.max(...LB.films.map(f => Math.abs(f.lbGap)), 0.5);
+    const gapRows = (list, cls) => list.map((f, i) => `
+      <div class="lbrow ${cls}" data-step="${i + 1}" style="--w:${(Math.abs(f.lbGap) / gmax) * 100}%">
+        <span class="t">${fl(f)}</span><span class="us">${f.official}★</span><div class="track"><i></i></div><span class="lb">${f.lbAvg.toFixed(2)}★</span>
+        <b>${f.lbGap > 0 ? '+' : '−'}${Math.abs(f.lbGap).toFixed(1)}</b></div>`).join('');
+    if (LB.hills.length) add('THE CRITICS', `
+      <div class="kicker">Hills we will die on</div>
+      <h2>We loved them. Letterboxd didn’t.</h2>
+      <div class="lbhead"><span></span><span>US</span><span></span><span>LETTERBOXD</span><span></span></div>
+      <div class="lbrows">${gapRows(LB.hills, 'up')}</div>
+      <p class="lede" data-step="${LB.hills.length + 1}">Even allowing for our usual +${Math.max(g, 0).toFixed(1)}, these are the movies we’ll be defending in the replies.</p>`);
+    if (LB.colder.length) add('THE CRITICS', `
+      <div class="kicker">Cold-blooded</div>
+      <h2>The internet liked them more.</h2>
+      <div class="lbhead"><span></span><span>US</span><span></span><span>LETTERBOXD</span><span></span></div>
+      <div class="lbrows">${gapRows(LB.colder, 'down')}</div>
+      <p class="lede" data-step="${LB.colder.length + 1}">${LB.colder.some(f => f.year < 2000) ? 'Even the classics aren’t safe on this couch.' : 'The internet can keep these.'}</p>`);
+  }
+
   // ---- Follow the money: TMDB budgets and worldwide box office ----
   const MO = S.money;
   if (MO) {
@@ -746,6 +781,7 @@
         <aside class="film-side">
           <section class="card"><div class="kicker">Us vs. the world</div>
             ${scoreBar('Us', f.recount, 5, f.recount.toFixed(2) + '★', 'var(--tape)')}
+            ${scoreBar('Letterboxd', f.lbAvg, 5, f.lbAvg != null ? f.lbAvg.toFixed(2) + '★' : '', '#ff8000')}
             ${scoreBar('RT', f.rt, 100, f.rt + '%', '#ff4d5a')}
             ${scoreBar('IMDb', f.imdb, 10, f.imdb, '#5bc0ff')}
             ${scoreBar('Metacritic', f.metacritic, 100, f.metacritic, '#7cff6b')}

@@ -358,3 +358,17 @@ a.filmlink:hover { background-size: 100% 3px; }
 .cards2 .card p { font-size: 1.3rem; margin: .4rem 0 0; }
 
 ul.plain { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .55rem; font-size: 1.2rem; }
+
+/* ---- Us vs. Letterboxd ---- */
+.lbhead, .lbrow { display: grid; grid-template-columns: minmax(0, 1fr) 4rem 14rem 5.5rem 4rem; gap: 1rem; align-items: center; }
+.lbhead { font-family: var(--mono); color: var(--dim); letter-spacing: .1em; margin-top: 1.4rem; font-size: 1.1rem; }
+.lbrows { display: grid; gap: .7rem; margin-top: .4rem; }
+.lbrow { font-size: clamp(1rem, 1.6vw, 1.5rem); }
+.lbrow .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lbrow .us { font-family: var(--mono); color: var(--tape); text-align: right; }
+.lbrow .lb { font-family: var(--mono); color: #ff8000; }
+.lbrow .track { height: .7rem; background: rgba(255,255,255,.08); }
+.lbrow .track i { display: block; height: 100%; width: var(--w); transition: width .6s; }
+.lbrow.up .track i { background: var(--up); } .lbrow.down .track i { background: var(--down); margin-left: auto; }
+.lbrow b { font-family: var(--head); font-size: 1.4em; text-align: right; }
+.lbrow.up b { color: var(--up); } .lbrow.down b { color: var(--down); }

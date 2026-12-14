@@ -275,8 +275,25 @@ function computeStats(D) {
     };
   }
 
+  // ---- Us vs. Letterboxd: the night's score against the community average (same 5-star scale) ----
+  let lbx = null;
+  const lbFilms = films.filter(f => typeof f.lbAvg === 'number').map(f => ({ ...f, lbGap: f.official - f.lbAvg }));
+  if (lbFilms.length >= 5) {
+    const byGap = [...lbFilms].sort((a, b) => b.lbGap - a.lbGap);
+    const avgGap = mean(lbFilms.map(f => f.lbGap));
+    // "Hills": films we rated well above Letterboxd even after allowing for our usual generosity.
+    lbx = {
+      films: lbFilms, avgGap, byGap,
+      hills: byGap.filter(f => f.lbGap - avgGap >= 0.5).slice(0, 5),
+      colder: [...byGap].reverse().filter(f => f.lbGap - avgGap <= -0.5 && f.lbGap <= -0.25).slice(0, 5),
+      agree: lbFilms.filter(f => Math.abs(f.lbGap) <= 0.25),
+      corr: corr(lbFilms.map(f => f.official), lbFilms.map(f => f.lbAvg)),
+      popular: [...lbFilms].filter(f => f.lbCount).sort((a, b) => b.lbCount - a.lbCount),
+    };
+  }
+
   return {
-    group: D.group, year: D.year, sample: !!D.sample, prev, money,
+    group: D.group, year: D.year, sample: !!D.sample, prev, money, lbx,
     films, members, byId: mById,
     year_: { minutes, nights: films.length, streak: best, weeks, subgenres, decades, directors, oldest, longest },
     critics: rated.length >= 3 ? { rated, weRight, criticsRight, avgOfficialPct, avgRT, avgIMDbPct, corrRT, corrIMDb } : null,

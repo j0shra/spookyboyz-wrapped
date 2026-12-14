@@ -100,6 +100,54 @@ def download(url, dest):
     return dest.relative_to(ROOT).as_posix()
 
 
+def http_text(url, min_gap=1.5):
+    """GET a page as text, cached like http_json. Uncached requests are spaced out to be polite."""
+    key = hashlib.sha1(("text:" + url).encode()).hexdigest()
+    path = CACHE / f"{key}.json"
+    if path.exists() and not REFRESH:
+        return json.loads(path.read_text())
+    time.sleep(min_gap)
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            page = {"url": r.geturl(), "html": r.read().decode("utf-8", "replace")}
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise RuntimeError(f"HTTP {e.code} from {urllib.parse.urlsplit(url).netloc}") from None
+        page = None
+    CACHE.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(page))
+    return page
+
+
+def letterboxd_links(src):
+    """(normalised title, year) -> the film's Letterboxd short link, from the export's watched.csv."""
+    src = Path(src).expanduser()
+    path = (src if src.is_dir() else src.parent) / "watched.csv"
+    if not path.exists():
+        return {}
+    with path.open(newline="", encoding="utf-8-sig") as fh:
+        return {(norm(r.get("Name")), to_int(r.get("Year"))): (r.get("Letterboxd URI") or "").strip()
+                for r in csv.DictReader(fh) if r.get("Letterboxd URI")}
+
+
+def letterboxd_rating(link):
+    """The Letterboxd community average (out of 5), number of ratings, and the film page URL."""
+    page = http_text(link) if link else None
+    if not page:
+        return {}
+    html = page["html"]
+    # Only keep the HTML we need cached; film pages are large.
+    avg = re.search(r'"ratingValue"\s*:\s*([0-9.]+)', html)
+    count = re.search(r'"ratingCount"\s*:\s*([0-9]+)', html)
+    out = {"lbUrl": page["url"]}
+    if avg:
+        out["lbAvg"] = round(float(avg.group(1)), 2)
+    if count:
+        out["lbCount"] = int(count.group(1))
+    return out
+
+
 def slugify(title, year):
     return re.sub(r"[^a-z0-9]+", "-", title.lower().replace("&", "and")).strip("-") + f"-{year}"
 
@@ -324,6 +372,7 @@ def main():
     ap.add_argument("--out", type=Path, default=ROOT / "js" / "data.js")
     ap.add_argument("--no-images", action="store_true", help="skip downloading artwork")
     ap.add_argument("--refresh", action="store_true", help="ignore cached API answers and re-download artwork")
+    ap.add_argument("--no-letterboxd", action="store_true", help="skip reading Letterboxd community averages")
     args = ap.parse_args()
     REFRESH = args.refresh
 
@@ -349,6 +398,7 @@ def main():
     keep_votes = existing is not None and not existing.get("sample")
     old = {f.get("slug"): f for f in (existing or {}).get("films", [])} if keep_votes else {}
 
+    lb_links = {} if args.no_letterboxd else letterboxd_links(args.letterboxd)
     print(f"{len(films)} films watched in {cfg['year']}. Looking them up…")
     check, no_rt, out_films = [], [], []
     for i, f in enumerate(films, start=1):
@@ -403,6 +453,7 @@ def main():
                 person["profile"] = download(f"{TMDB_IMG}w185{c['profile_path']}", f"assets/cast/{c.get('id')}.jpg")
             cast.append(person)
 
+        lb = letterboxd_rating(lb_links.get((norm(f["title"]), f["year"])))
         kills = to_int(row.get("kills"))
         film = {
             "id": f"f{i:02d}", "slug": f["slug"], "title": f["title"], "year": f["year"],
@@ -411,7 +462,8 @@ def main():
             "subgenre": (row.get("subgenre") or "").strip() or (subgenre_for(d) if d else "Horror"),
             "date": f["date"], "pickedBy": picked, "official": f["official"],
             "rt": scores.get("rt"), "imdb": scores.get("imdb"), "metacritic": scores.get("metacritic"),
-            "tmdbId": tmdb_id, "imdbId": imdb_id, "letterboxd": f["letterboxd"],
+            "tmdbId": tmdb_id, "imdbId": imdb_id, "letterboxd": lb.get("lbUrl") or f["letterboxd"],
+            "lbAvg": lb.get("lbAvg"), "lbCount": lb.get("lbCount"),
             "trailer": pick_trailer((d.get("videos") or {}).get("results") or []),
             "cast": cast, "budget": d.get("budget") or None, "revenue": d.get("revenue") or None,
             "franchise": franchise_of(d, f["slug"], cfg),
@@ -476,6 +528,9 @@ def main():
         print(f"\nNO ROTTEN TOMATOES SCORE ({len(no_rt)}): " + ", ".join(no_rt))
     if not fanart_key:
         print("\nNo FANART_API_KEY: title logos come from TMDB only (fewer of them).")
+    no_lb = [f["title"] for f in out_films if "lbAvg" not in f]
+    if no_lb and not args.no_letterboxd:
+        print(f"\nNO LETTERBOXD AVERAGE ({len(no_lb)}): " + ", ".join(no_lb))
     no_trailer = [f["title"] for f in out_films if not f.get("trailer")]
     if no_trailer:
         print(f"\nNO TRAILER FOUND: " + ", ".join(no_trailer))
