@@ -145,11 +145,13 @@ class TMDB:
         def rank(m):
             same_title = norm(title) in (norm(m.get("title")), norm(m.get("original_title")))
             y = to_int((m.get("release_date") or "")[:4])
-            return (same_title, y == year, y is not None and abs(y - year) <= 1, m.get("popularity") or 0)
+            near = y is not None and abs(y - year) <= 1  # festival vs release years often differ by one
+            # A real release (some votes) beats a same-named short film, even if the short's year matches exactly.
+            return (same_title, near, (m.get("vote_count") or 0) >= 25, y == year, m.get("popularity") or 0)
 
         best = max(results, key=rank)
         r = rank(best)
-        return best["id"], bool(r[0] and r[1])
+        return best["id"], bool(r[0] and r[3])
 
     def details(self, tmdb_id):
         return self.get(f"/movie/{tmdb_id}", append_to_response="credits,videos,keywords,images,external_ids",

@@ -189,7 +189,7 @@ window.SURVEY = {
    "year": 2025,
    "date": "2026-07-10",
    "official": 5.0,
-   "poster": null,
+   "poster": "assets/posters/obsession-2025.jpg",
    "killCount": true
   },
   {

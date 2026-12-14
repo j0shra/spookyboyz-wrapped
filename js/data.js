@@ -1173,43 +1173,60 @@ window.WRAPPED = {
    "slug": "obsession-2025",
    "title": "Obsession",
    "year": 2025,
-   "director": "Audrey Collins",
-   "runtime": 18,
-   "subgenre": "Psychological",
+   "director": "Curry Barker",
+   "runtime": 109,
+   "subgenre": "Possession",
    "date": "2026-07-10",
    "pickedBy": null,
    "official": 5.0,
-   "tmdbId": 1436161,
+   "rt": 93,
+   "imdb": 7.8,
+   "metacritic": 77,
+   "tmdbId": 1339713,
+   "imdbId": "tt37287335",
    "letterboxd": "https://boxd.it/fb36hd",
+   "trailer": {
+    "site": "YouTube",
+    "key": "gMC8kkwbIQQ",
+    "name": "Official Trailer"
+   },
    "cast": [
     {
-     "name": "Piper Colyar",
-     "character": "Daisy"
+     "name": "Michael Johnston",
+     "character": "Bear",
+     "profile": "assets/cast/1561370.jpg"
     },
     {
-     "name": "Angus Chlebecek",
-     "character": "Narrator"
+     "name": "Inde Navarrette",
+     "character": "Nikki",
+     "profile": "assets/cast/2638587.jpg"
     },
     {
-     "name": "Shoshana Gunasekera",
-     "character": "Ramona"
+     "name": "Cooper Tomlinson",
+     "character": "Ian",
+     "profile": "assets/cast/2823609.jpg"
     },
     {
-     "name": "Izzy Tiska",
-     "character": "Stacy",
-     "profile": "assets/cast/4397151.jpg"
+     "name": "Megan Lawless",
+     "character": "Sarah",
+     "profile": "assets/cast/1519711.jpg"
     },
     {
-     "name": "Audrey Collins",
-     "character": "Michelle",
-     "profile": "assets/cast/4397150.jpg"
+     "name": "Andy Richter",
+     "character": "Carter",
+     "profile": "assets/cast/28637.jpg"
     },
     {
-     "name": "Ryan Pelillo",
-     "character": "Devon"
+     "name": "Haley Fitzgerald",
+     "character": "Viola",
+     "profile": "assets/cast/3095494.jpg"
     }
    ],
-   "budget": 1000,
+   "budget": 750000,
+   "revenue": 524630039,
+   "poster": "assets/posters/obsession-2025.jpg",
+   "backdrop": "assets/backdrops/obsession-2025.jpg",
+   "logo": "assets/logos/obsession-2025.png",
    "votes": {},
    "quotes": {},
    "killGuesses": {},
@@ -1609,24 +1626,60 @@ window.WRAPPED = {
    "slug": "undertone-2025",
    "title": "undertone",
    "year": 2025,
-   "director": "Shaun Munro",
-   "runtime": 12,
-   "subgenre": "Sci-Fi Horror",
+   "director": "Ian Tuason",
+   "runtime": 94,
+   "subgenre": "Found Footage",
    "date": "2026-09-12",
    "pickedBy": null,
    "official": 3.5,
    "rt": 74,
-   "tmdbId": 1471951,
-   "imdbId": "tt33498897",
+   "imdb": 5.9,
+   "metacritic": 64,
+   "tmdbId": 1480387,
+   "imdbId": "tt35892608",
    "letterboxd": "https://boxd.it/gj0W61",
+   "trailer": {
+    "site": "YouTube",
+    "key": "j6uDeBYDHu4",
+    "name": "Official Trailer"
+   },
    "cast": [
     {
-     "name": "Shaun Munro",
-     "character": ""
+     "name": "Nina Kiri",
+     "character": "Evy",
+     "profile": "assets/cast/1603514.jpg"
+    },
+    {
+     "name": "Adam DiMarco",
+     "character": "Justin (voice)",
+     "profile": "assets/cast/936932.jpg"
+    },
+    {
+     "name": "Michèle Duquet",
+     "character": "Mama",
+     "profile": "assets/cast/1239352.jpg"
+    },
+    {
+     "name": "Keana Bastidas",
+     "character": "Jessa (voice)",
+     "profile": "assets/cast/2137834.jpg"
+    },
+    {
+     "name": "Jeff Yung",
+     "character": "Mike (voice)",
+     "profile": "assets/cast/1793739.jpg"
+    },
+    {
+     "name": "Ryan Turner",
+     "character": "Darren (voice)",
+     "profile": "assets/cast/1807962.jpg"
     }
    ],
-   "budget": 1000,
+   "budget": 500000,
+   "revenue": 21555603,
    "poster": "assets/posters/undertone-2025.jpg",
+   "backdrop": "assets/backdrops/undertone-2025.jpg",
+   "logo": "assets/logos/undertone-2025.png",
    "votes": {},
    "quotes": {},
    "killGuesses": {},
