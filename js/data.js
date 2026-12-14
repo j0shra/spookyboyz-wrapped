@@ -2317,6 +2317,7 @@ window.WRAPPED = {
     "official": 4.0,
     "runtime": 126,
     "subgenre": "Not Even Horror",
+    "releaseDate": "2022-08-03",
     "tmdbId": 718930,
     "poster": "assets/posters/bullet-train-2022.jpg"
    },
@@ -2328,6 +2329,7 @@ window.WRAPPED = {
     "official": 3.5,
     "runtime": 111,
     "subgenre": "Psychological",
+    "releaseDate": "2024-10-31",
     "tmdbId": 1138194,
     "poster": "assets/posters/heretic-2024.jpg"
    },
@@ -2339,6 +2341,7 @@ window.WRAPPED = {
     "official": 4.0,
     "runtime": 142,
     "subgenre": "Body Horror",
+    "releaseDate": "2024-09-18",
     "tmdbId": 933260,
     "poster": "assets/posters/the-substance-2024.jpg"
    },
@@ -2351,6 +2354,7 @@ window.WRAPPED = {
     "runtime": 86,
     "subgenre": "Creature",
     "franchise": "Re-Animator",
+    "releaseDate": "1985-10-18",
     "tmdbId": 1694,
     "poster": "assets/posters/re-animator-1985.jpg"
    },
@@ -2362,6 +2366,7 @@ window.WRAPPED = {
     "official": 2.5,
     "runtime": 133,
     "subgenre": "Vampire",
+    "releaseDate": "2024-12-25",
     "tmdbId": 426063,
     "poster": "assets/posters/nosferatu-2024.jpg"
    },
@@ -2374,6 +2379,7 @@ window.WRAPPED = {
     "runtime": 96,
     "subgenre": "Horror Comedy",
     "franchise": "Re-Animator",
+    "releaseDate": "1990-09-01",
     "tmdbId": 18111,
     "poster": "assets/posters/bride-of-re-animator-1990.jpg"
    },
@@ -2385,6 +2391,7 @@ window.WRAPPED = {
     "official": 3.5,
     "runtime": 103,
     "subgenre": "Psychological",
+    "releaseDate": "2024-02-16",
     "tmdbId": 869291,
     "poster": "assets/posters/cuckoo-2024.jpg"
    },
@@ -2397,6 +2404,7 @@ window.WRAPPED = {
     "runtime": 121,
     "subgenre": "Not Even Horror",
     "franchise": "Star Wars",
+    "releaseDate": "1977-05-25",
     "tmdbId": 11,
     "poster": "assets/posters/star-wars-1977.jpg"
    },
@@ -2409,6 +2417,7 @@ window.WRAPPED = {
     "runtime": 124,
     "subgenre": "Not Even Horror",
     "franchise": "Star Wars",
+    "releaseDate": "1980-05-20",
     "tmdbId": 1891,
     "poster": "assets/posters/the-empire-strikes-back-1980.jpg"
    },
@@ -2421,6 +2430,7 @@ window.WRAPPED = {
     "runtime": 132,
     "subgenre": "Not Even Horror",
     "franchise": "Star Wars",
+    "releaseDate": "1983-05-25",
     "tmdbId": 1892,
     "poster": "assets/posters/return-of-the-jedi-1983.jpg"
    },
@@ -2433,6 +2443,7 @@ window.WRAPPED = {
     "runtime": 136,
     "subgenre": "Not Even Horror",
     "franchise": "Star Wars",
+    "releaseDate": "1999-05-19",
     "tmdbId": 1893,
     "poster": "assets/posters/star-wars-episode-i-the-phantom-menace-1999.jpg"
    },
@@ -2445,6 +2456,7 @@ window.WRAPPED = {
     "runtime": 142,
     "subgenre": "Creature",
     "franchise": "Star Wars",
+    "releaseDate": "2002-05-15",
     "tmdbId": 1894,
     "poster": "assets/posters/star-wars-episode-ii-attack-of-the-clones-2002.jpg"
    },
@@ -2457,6 +2469,7 @@ window.WRAPPED = {
     "runtime": 140,
     "subgenre": "Not Even Horror",
     "franchise": "Star Wars",
+    "releaseDate": "2005-05-17",
     "tmdbId": 1895,
     "poster": "assets/posters/star-wars-episode-iii-revenge-of-the-sith-2005.jpg"
    },
@@ -2469,6 +2482,7 @@ window.WRAPPED = {
     "runtime": 136,
     "subgenre": "Not Even Horror",
     "franchise": "Star Wars",
+    "releaseDate": "2015-12-15",
     "tmdbId": 140607,
     "poster": "assets/posters/star-wars-the-force-awakens-2015.jpg"
    },
@@ -2481,6 +2495,7 @@ window.WRAPPED = {
     "runtime": 152,
     "subgenre": "Not Even Horror",
     "franchise": "Star Wars",
+    "releaseDate": "2017-12-13",
     "tmdbId": 181808,
     "poster": "assets/posters/star-wars-the-last-jedi-2017.jpg"
    },
@@ -2493,6 +2508,7 @@ window.WRAPPED = {
     "runtime": 142,
     "subgenre": "Not Even Horror",
     "franchise": "Star Wars",
+    "releaseDate": "2019-12-18",
     "tmdbId": 181812,
     "poster": "assets/posters/star-wars-the-rise-of-skywalker-2019.jpg"
    },
@@ -2504,6 +2520,7 @@ window.WRAPPED = {
     "official": 2.0,
     "runtime": 137,
     "subgenre": "Creature",
+    "releaseDate": "2025-02-28",
     "tmdbId": 696506,
     "poster": "assets/posters/mickey-17-2025.jpg"
    },
@@ -2515,6 +2532,7 @@ window.WRAPPED = {
     "official": 2.5,
     "runtime": 95,
     "subgenre": "Body Horror",
+    "releaseDate": "2025-03-20",
     "tmdbId": 931349,
     "poster": "assets/posters/ash-2025.jpg"
    },
@@ -2526,6 +2544,7 @@ window.WRAPPED = {
     "official": 2.5,
     "runtime": 97,
     "subgenre": "Body Horror",
+    "releaseDate": "2025-02-10",
     "tmdbId": 1124620,
     "poster": "assets/posters/the-monkey-2025.jpg"
    },
@@ -2538,6 +2557,7 @@ window.WRAPPED = {
     "runtime": 98,
     "subgenre": "Supernatural",
     "franchise": "Final Destination",
+    "releaseDate": "2000-03-17",
     "tmdbId": 9532,
     "poster": "assets/posters/final-destination-2000.jpg"
    },
@@ -2550,6 +2570,7 @@ window.WRAPPED = {
     "runtime": 90,
     "subgenre": "Supernatural",
     "franchise": "Final Destination",
+    "releaseDate": "2003-01-31",
     "tmdbId": 9358,
     "poster": "assets/posters/final-destination-2-2003.jpg"
    },
@@ -2562,6 +2583,7 @@ window.WRAPPED = {
     "runtime": 92,
     "subgenre": "Slasher",
     "franchise": "Final Destination",
+    "releaseDate": "2006-02-09",
     "tmdbId": 9286,
     "poster": "assets/posters/final-destination-3-2006.jpg"
    },
@@ -2574,6 +2596,7 @@ window.WRAPPED = {
     "runtime": 82,
     "subgenre": "Supernatural",
     "franchise": "Final Destination",
+    "releaseDate": "2009-08-26",
     "tmdbId": 19912,
     "poster": "assets/posters/the-final-destination-2009.jpg"
    },
@@ -2586,6 +2609,7 @@ window.WRAPPED = {
     "runtime": 91,
     "subgenre": "Supernatural",
     "franchise": "Final Destination",
+    "releaseDate": "2011-08-12",
     "tmdbId": 55779,
     "poster": "assets/posters/final-destination-5-2011.jpg"
    },
@@ -2598,6 +2622,7 @@ window.WRAPPED = {
     "runtime": 110,
     "subgenre": "Supernatural",
     "franchise": "Final Destination",
+    "releaseDate": "2025-05-14",
     "tmdbId": 574475,
     "poster": "assets/posters/final-destination-bloodlines-2025.jpg"
    },
@@ -2609,6 +2634,7 @@ window.WRAPPED = {
     "official": 3.5,
     "runtime": 96,
     "subgenre": "Slasher",
+    "releaseDate": "2025-05-02",
     "tmdbId": 713364,
     "poster": "assets/posters/clown-in-a-cornfield-2025.jpg"
    },
@@ -2620,6 +2646,7 @@ window.WRAPPED = {
     "official": 4.0,
     "runtime": 138,
     "subgenre": "Vampire",
+    "releaseDate": "2025-04-16",
     "tmdbId": 1233413,
     "poster": "assets/posters/sinners-2025.jpg"
    },
@@ -2631,6 +2658,7 @@ window.WRAPPED = {
     "official": 2.5,
     "runtime": 95,
     "subgenre": "Found Footage",
+    "releaseDate": "2020-04-16",
     "tmdbId": 680593,
     "poster": "assets/posters/the-dark-and-the-wicked-2020.jpg"
    },
@@ -2643,6 +2671,7 @@ window.WRAPPED = {
     "runtime": 85,
     "subgenre": "Creature",
     "franchise": "Predator",
+    "releaseDate": "2025-06-05",
     "tmdbId": 1376434,
     "poster": "assets/posters/predator-killer-of-killers-2025.jpg"
    },
@@ -2655,6 +2684,7 @@ window.WRAPPED = {
     "runtime": 128,
     "subgenre": "Folk Horror",
     "franchise": "Weapons",
+    "releaseDate": "2025-08-04",
     "tmdbId": 1078605,
     "poster": "assets/posters/weapons-2025.jpg"
    },
@@ -2667,6 +2697,7 @@ window.WRAPPED = {
     "runtime": 113,
     "subgenre": "Creature",
     "franchise": "28 Days/Weeks/Years Later",
+    "releaseDate": "2002-10-31",
     "tmdbId": 170,
     "poster": "assets/posters/28-days-later-2002.jpg"
    },
@@ -2679,6 +2710,7 @@ window.WRAPPED = {
     "runtime": 99,
     "subgenre": "Creature",
     "franchise": "28 Days/Weeks/Years Later",
+    "releaseDate": "2007-04-26",
     "tmdbId": 1562,
     "poster": "assets/posters/28-weeks-later-2007.jpg"
    },
@@ -2690,6 +2722,7 @@ window.WRAPPED = {
     "official": 3.5,
     "runtime": 107,
     "subgenre": "Folk Horror",
+    "releaseDate": "2025-03-17",
     "tmdbId": 1153714,
     "poster": "assets/posters/death-of-a-unicorn-2025.jpg"
    },
@@ -2702,6 +2735,7 @@ window.WRAPPED = {
     "runtime": 115,
     "subgenre": "Creature",
     "franchise": "28 Days/Weeks/Years Later",
+    "releaseDate": "2025-06-18",
     "tmdbId": 1100988,
     "poster": "assets/posters/28-years-later-2025.jpg"
    },
@@ -2713,6 +2747,7 @@ window.WRAPPED = {
     "official": 3.0,
     "runtime": 88,
     "subgenre": "Slasher",
+    "releaseDate": "2025-04-03",
     "tmdbId": 999243,
     "poster": "assets/posters/hell-of-a-summer-2023.jpg"
    },
@@ -2725,6 +2760,7 @@ window.WRAPPED = {
     "runtime": 115,
     "subgenre": "Found Footage",
     "franchise": "V/H/S",
+    "releaseDate": "2025-09-19",
     "tmdbId": 1373445,
     "poster": "assets/posters/v-h-s-halloween-2025.jpg"
    },
@@ -2737,6 +2773,7 @@ window.WRAPPED = {
     "runtime": 110,
     "subgenre": "Horror Comedy",
     "franchise": "The Toxic Avenger",
+    "releaseDate": "1984-05-15",
     "tmdbId": 15239,
     "poster": "assets/posters/the-toxic-avenger-1984.jpg"
    },
@@ -2749,6 +2786,7 @@ window.WRAPPED = {
     "runtime": 85,
     "subgenre": "Creature",
     "franchise": "Class of Nuke 'Em High",
+    "releaseDate": "1986-12-12",
     "tmdbId": 26554,
     "poster": "assets/posters/class-of-nuke-em-high-1986.jpg"
    },
@@ -2761,6 +2799,7 @@ window.WRAPPED = {
     "runtime": 130,
     "subgenre": "Not Even Horror",
     "franchise": "James Bond",
+    "releaseDate": "1995-11-16",
     "tmdbId": 710,
     "poster": "assets/posters/goldeneye-1995.jpg"
    },
@@ -2773,6 +2812,7 @@ window.WRAPPED = {
     "runtime": 110,
     "subgenre": "Not Even Horror",
     "franchise": "James Bond",
+    "releaseDate": "1962-10-07",
     "tmdbId": 646,
     "poster": "assets/posters/dr-no-1962.jpg"
    },
@@ -2785,6 +2825,7 @@ window.WRAPPED = {
     "runtime": 126,
     "subgenre": "Not Even Horror",
     "franchise": "James Bond",
+    "releaseDate": "1979-06-26",
     "tmdbId": 698,
     "poster": "assets/posters/moonraker-1979.jpg"
    },
@@ -2797,6 +2838,7 @@ window.WRAPPED = {
     "runtime": 142,
     "subgenre": "Slasher",
     "franchise": "James Bond",
+    "releaseDate": "1969-12-18",
     "tmdbId": 668,
     "poster": "assets/posters/on-her-majesty-s-secret-service-1969.jpg"
    },
@@ -2809,6 +2851,7 @@ window.WRAPPED = {
     "runtime": 133,
     "subgenre": "Not Even Horror",
     "franchise": "James Bond",
+    "releaseDate": "1989-06-16",
     "tmdbId": 709,
     "poster": "assets/posters/licence-to-kill-1989.jpg"
    },
@@ -2820,6 +2863,7 @@ window.WRAPPED = {
     "official": 3.5,
     "runtime": 119,
     "subgenre": "Creature",
+    "releaseDate": "2025-10-23",
     "tmdbId": 701387,
     "poster": "assets/posters/bugonia-2025.jpg"
    },
@@ -2832,6 +2876,7 @@ window.WRAPPED = {
     "runtime": 120,
     "subgenre": "Slasher",
     "franchise": "M3GAN",
+    "releaseDate": "2025-06-25",
     "tmdbId": 1071585,
     "poster": "assets/posters/m3gan-2-0-2025.jpg"
    },
@@ -2844,6 +2889,7 @@ window.WRAPPED = {
     "runtime": 114,
     "subgenre": "Slasher",
     "franchise": "The Black Phone",
+    "releaseDate": "2025-10-15",
     "tmdbId": 1197137,
     "poster": "assets/posters/black-phone-2-2025.jpg"
    },
@@ -2855,9 +2901,11 @@ window.WRAPPED = {
     "official": 4.0,
     "runtime": 104,
     "subgenre": "Folk Horror",
+    "releaseDate": "2025-05-19",
     "tmdbId": 1151031,
     "poster": "assets/posters/bring-her-back-2025.jpg"
    }
   ]
- }
+ },
+ "builtAt": "2026-12-13"
 };

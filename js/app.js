@@ -213,6 +213,61 @@
   add('THE CRITICS', `<div class="kicker">Humbled</div><h2>The critics were right</h2><p class="lede">Films the critics loved and we… did not.</p><div class="cmp">${cmpRows(C.criticsRight)}</div>`);
   }
 
+  // ---- Follow the money: TMDB budgets and worldwide box office ----
+  const MO = S.money;
+  if (MO) {
+    const usd = v => v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(v < 1e7 && v % 1e6 ? 1 : 0)}M` : `$${Math.round(v / 1e3)}K`;
+    const mult = m => (m >= 10 ? Math.round(m) : m.toFixed(m < 1 ? 2 : 1)) + '×';
+    reel(n++, 'Follow the Money', `Hollywood spent ${usd(MO.totalBudget)} making our Friday nights. Was it worth it?`);
+
+    const B = MO.bestReturn;
+    add('THE MONEY', `
+      <div class="kicker">The receipts</div>
+      <h2>Our year, in dollars</h2>
+      <div class="stats">
+        <div class="stat" data-step="1"><div class="num">${usd(MO.totalBudget)}</div><div class="lbl">to make ${MO.funded.length} of our films</div></div>
+        <div class="stat" data-step="2"><div class="num">${usd(MO.totalRevenue)}</div><div class="lbl">they made back worldwide</div></div>
+        <div class="stat" data-step="3"><div class="num">${usd(MO.priciest.budget)}</div><div class="lbl">priciest: ${esc(MO.priciest.title)}</div></div>
+        <div class="stat" data-step="4"><div class="num">${usd(MO.cheapest.budget)}</div><div class="lbl">cheapest: ${esc(MO.cheapest.title)}</div></div>
+      </div>
+      ${B ? `<p class="lede" data-step="5">Best investment: <b>${fl(B)}</b> turned ${usd(B.budget)} into ${usd(B.revenue)}. That’s <b class="up">${mult(B.multiple)}</b> its budget.</p>` : ''}`);
+
+    // Budget (log scale) vs the night's score
+    const W3 = 900, H3 = 470, P3 = 64;
+    const lo = Math.log10(MO.cheapest.budget), hi = Math.log10(MO.priciest.budget);
+    const bx = v => P3 + ((Math.log10(v) - lo) / (hi - lo || 1)) * (W3 - 2 * P3), by = v => H3 - P3 - ((v - 0.5) / 4.5) * (H3 - 2 * P3);
+    const ticks = [1e5, 1e6, 1e7, 1e8, 1e9].filter(v => Math.log10(v) >= lo - 0.01 && Math.log10(v) <= hi + 0.01);
+    const lab = [...new Set([MO.priciest, MO.cheapest, B, ...MO.bombsLoved.slice(0, 1)].filter(Boolean))];
+    const mverdict = MO.corr > 0.25 ? 'Bigger budget, better night. We are easily bought.' : MO.corr < -0.25 ? 'The cheaper the movie, the more we loved it. Indie kings.' : 'Money can’t buy our stars. Budget had nothing to do with it.';
+    add('THE MONEY', `
+      <div class="kicker">Money can’t buy stars?</div>
+      <h2>Budget vs. our score</h2>
+      <svg class="scatter" viewBox="0 0 ${W3} ${H3}" role="img" aria-label="Budget vs official score">
+        <line x1="${P3}" y1="${H3 - P3}" x2="${W3 - P3}" y2="${H3 - P3}" stroke="rgba(255,255,255,.3)"/>
+        <line x1="${P3}" y1="${H3 - P3}" x2="${P3}" y2="${P3}" stroke="rgba(255,255,255,.3)"/>
+        ${[1, 2, 3, 4, 5].map(v => `<text x="${P3 - 12}" y="${by(v) + 6}" text-anchor="end">${v}★</text>`).join('')}
+        ${ticks.map(v => `<text x="${bx(v)}" y="${H3 - P3 + 26}" text-anchor="middle">${usd(v)}</text>`).join('')}
+        <text x="${W3 / 2}" y="${H3 - 6}" text-anchor="middle">BUDGET (each step is 10× more)</text>
+        <g data-step="1">${MO.funded.map(f => `<circle class="dot" cx="${bx(f.budget)}" cy="${by(f.official)}" r="7" fill="#7cff6b" fill-opacity=".8"><title>${esc(f.title)}: ${usd(f.budget)}, ${f.official}★</title></circle>`).join('')}</g>
+        <g data-step="2">${lab.map(f => { const right = bx(f.budget) > W3 * 0.7; return `<text class="lbl" x="${bx(f.budget) + (right ? -14 : 14)}" y="${by(f.official) + 6}" text-anchor="${right ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
+      </svg>
+      <p class="lede" data-step="3"><b>${mverdict}</b> <span class="dim">(r = ${MO.corr.toFixed(2)})</span></p>`);
+
+    const pricey = MO.perStar[0];
+    const row = f => `<li><b>${fl(f)}</b> <span class="dim">${usd(f.budget)} → ${usd(f.revenue)} (${mult(f.multiple)})</span> · ${f.official}★</li>`;
+    add('THE MONEY', `
+      <div class="kicker">Out of step with America</div>
+      <h2>Bombs we loved, hits we hated</h2>
+      <div class="cards2">
+        <div class="card" data-step="1"><div class="kicker">💣 Flopped, but we loved it</div>
+          ${MO.bombsLoved.length ? `<ul class="plain">${MO.bombsLoved.map(row).join('')}</ul>` : '<p class="dim">Nothing. Every film we liked made its money back.</p>'}</div>
+        <div class="card" data-step="2"><div class="kicker">💰 Smash hit, we shrugged</div>
+          ${MO.hitsHated.length ? `<ul class="plain">${MO.hitsHated.map(row).join('')}</ul>` : '<p class="dim">Nothing. America and us agree on the hits.</p>'}</div>
+      </div>
+      <p class="lede" data-step="3">Most expensive star: <b>${fl(pricey)}</b> cost ${usd(pricey.perStar)} per star we gave it.
+        ${MO.fresh.length ? `<span class="dim">(${MO.fresh.map(f => esc(f.title)).join(', ')} ${MO.fresh.length > 1 ? 'are' : 'is'} still in theaters, so ${MO.fresh.length > 1 ? 'they’re' : 'it’s'} not judged yet.)</span>` : ''}</p>`);
+  }
+
   // ---- Reel: the body count (outside data) ----
   const BC = S.body;
   if (BC) {

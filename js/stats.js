@@ -6,6 +6,7 @@ function computeStats(D) {
   const byId = Object.fromEntries(D.members.map(m => [m.id, m]));
   const yearStart = new Date(`${D.year}-01-01T00:00:00`);
   const DAY = 864e5;
+  const rank = xs => { const o = xs.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = []; for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2; i = j + 1; } return r; };
 
   const films = D.films.map(f => {
     const voters = Object.keys(f.votes);
@@ -169,7 +170,6 @@ function computeStats(D) {
   const dud = [...films].sort((a, b) => a.max - b.max || a.recount - b.recount)[0];
 
   // ---- Body count (outside data: kill counts, jump scares, dog deaths) ----
-  const rank = xs => { const o = xs.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = []; for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2; i = j + 1; } return r; };
   const withKills = films.filter(f => typeof f.kills === 'number');
   let body = null;
   if (withKills.length) {
@@ -248,8 +248,35 @@ function computeStats(D) {
     };
   }
 
+  // ---- The money (TMDB budgets and worldwide box office) ----
+  let money = null;
+  const built = D.builtAt ? new Date(D.builtAt + 'T12:00:00') : new Date();
+  const funded = films.filter(f => f.budget >= 100000);
+  if (funded.length >= 6) {
+    const earned = funded.filter(f => f.revenue > 0).map(f => {
+      // Anything released in the last 60 days is still earning, so it can't be called a flop yet.
+      const fresh = f.releaseDate && (built - new Date(f.releaseDate + 'T12:00:00')) / DAY < 60;
+      return { ...f, multiple: f.revenue / f.budget, fresh };
+    });
+    const settled = earned.filter(f => !f.fresh);
+    const byMult = [...settled].sort((a, b) => b.multiple - a.multiple);
+    const bombs = byMult.filter(f => f.multiple < 1);
+    money = {
+      funded, earned, fresh: earned.filter(f => f.fresh),
+      totalBudget: funded.reduce((t, f) => t + f.budget, 0),
+      totalRevenue: earned.reduce((t, f) => t + f.revenue, 0),
+      priciest: [...funded].sort((a, b) => b.budget - a.budget)[0],
+      cheapest: [...funded].sort((a, b) => a.budget - b.budget)[0],
+      bestReturn: byMult[0], byMult,
+      perStar: [...funded].map(f => ({ ...f, perStar: f.budget / f.official })).sort((a, b) => b.perStar - a.perStar),
+      bombsLoved: bombs.filter(f => f.official >= 3.5),
+      hitsHated: byMult.filter(f => f.multiple >= 3 && f.official <= 3),
+      corr: funded.length > 2 ? corr(rank(funded.map(f => Math.log(f.budget))), rank(funded.map(f => f.official))) : 0,
+    };
+  }
+
   return {
-    group: D.group, year: D.year, sample: !!D.sample, prev,
+    group: D.group, year: D.year, sample: !!D.sample, prev, money,
     films, members, byId: mById,
     year_: { minutes, nights: films.length, streak: best, weeks, subgenres, decades, directors, oldest, longest },
     critics: rated.length >= 3 ? { rated, weRight, criticsRight, avgOfficialPct, avgRT, avgIMDbPct, corrRT, corrIMDb } : null,

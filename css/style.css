@@ -356,3 +356,5 @@ a.filmlink:hover { background-size: 100% 3px; }
 .sg-verdict { font-family: var(--head); font-size: 1.8rem; text-align: right; }
 .cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 2rem; margin-top: 1.6rem; }
 .cards2 .card p { font-size: 1.3rem; margin: .4rem 0 0; }
+
+ul.plain { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .55rem; font-size: 1.2rem; }

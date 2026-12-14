@@ -279,7 +279,7 @@ def build_previous(tmdb, cfg, src, year, no_images, notes):
                          f"({(d.get('release_date') or '')[:4]}); fix with tmdbOverrides if wrong")
         film = {"slug": f["slug"], "title": f["title"], "year": f["year"], "date": f["date"], "official": f["official"],
                 "runtime": d.get("runtime") or 90, "subgenre": subgenre_for(d) if d else "Horror",
-                "franchise": franchise_of(d, f["slug"], cfg), "tmdbId": tmdb_id}
+                "franchise": franchise_of(d, f["slug"], cfg), "releaseDate": d.get("release_date") or None, "tmdbId": tmdb_id}
         if d.get("poster_path") and not no_images:
             film["poster"] = download(f"{TMDB_IMG}w342{d['poster_path']}", f"assets/posters/{f['slug']}.jpg")
         out.append({k: v for k, v in film.items() if v is not None})
@@ -441,6 +441,7 @@ def main():
         "films": out_films,
         "awards": [{**a, "ballots": old_awards.get(a["category"], {})} for a in cfg.get("awards", [])],
         "previous": {"year": prev_year, "films": previous} if previous else None,
+        "builtAt": time.strftime("%Y-%m-%d"),
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("// Built by scripts/build_data.py from the Letterboxd export, TMDB, OMDb and fanart.tv.\n"
