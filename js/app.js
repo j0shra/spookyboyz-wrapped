@@ -540,7 +540,7 @@
   function posterHtml(f) {
     if (f.poster) return `<img class="poster" src="${attr(f.poster)}" alt="${esc(f.title)} poster">`;
     // Placeholder: a home-made VHS sleeve until TMDB art is in.
-    return `<div class="poster ph" style="--h:${hue(f.title)}"><span class="ph-label">${S.sample ? 'SAMPLE' : 'NO POSTER YET'}</span>
+    return `<div class="poster ph" style="--h:${hue(f.title)}"><span class="ph-label">${S.sample ? 'SAMPLE' : 'NO POSTER'}</span>
       <span class="ph-title">${esc(f.title)}</span><span class="ph-year">${f.year}</span><span class="ph-stripe"></span></div>`;
   }
   function trailerHtml(f) {
@@ -548,7 +548,7 @@
     if (t && t.site === 'YouTube' && t.key) {
       return `<div class="trailer"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(t.key)}?rel=0" title="${esc(t.name || f.title + ' trailer')}" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>`;
     }
-    return `<div class="trailer nosignal"><div><div class="ns-big">NO SIGNAL</div><div class="ns-small">The trailer will load from TMDB once the real data is in.</div></div></div>`;
+    return `<div class="trailer nosignal"><div><div class="ns-big">NO SIGNAL</div><div class="ns-small">${S.sample ? 'The trailer will load from TMDB once the real data is in.' : 'No trailer for this one. You had to be there.'}</div></div></div>`;
   }
   const scoreBar = (label, val, max, shown, c) => val == null ? '' :
     `<div class="sbar" style="--c:${c};--w:${(val / max) * 100}%"><span>${label}</span><div class="track"><i></i></div><b>${shown}</b></div>`;
