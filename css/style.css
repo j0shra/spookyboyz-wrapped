@@ -510,3 +510,15 @@ ul.plain li { display: flex; gap: .8rem; align-items: center; }
 #cardbox[hidden] { display: none; }
 #cardbox .cb-inner { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
 #cardbox img { height: min(80vh, 1350px); aspect-ratio: 4 / 5; box-shadow: 0 20px 60px rgba(0,0,0,.8); }
+
+/* ---- Six degrees hover ---- */
+[data-person], .how { cursor: help; }
+.how { font-family: var(--mono); color: var(--tape); font-size: 1.35rem; border-bottom: 1px dashed var(--tape); white-space: nowrap; }
+.facecard, .chain .person { transition: transform .15s; }
+.facecard:hover, .chain .person:hover { transform: translateY(-2px); }
+#hovercard .hc-face { width: 6.5rem; height: 6.5rem; aspect-ratio: 1; border-radius: 50%; object-fit: cover; border: 3px solid var(--tape); }
+#hovercard .hc-roles { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .35rem; font-size: .95rem; }
+#hovercard .hc-roles li { display: flex; gap: .5rem; align-items: center; line-height: 1.25; }
+#hovercard .hc-roles li img { width: 1.6rem; aspect-ratio: 2 / 3; object-fit: cover; flex: none; }
+#hovercard .hc-roles li.hl { color: var(--tape); }
+#hovercard .hc-roles i { font-style: normal; font-weight: 700; }

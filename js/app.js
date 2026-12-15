@@ -279,9 +279,9 @@
     add('SIX DEGREES', `
       <div class="kicker">Six degrees of ${esc(S.group)}</div>
       <h2>Familiar faces</h2>
-      <p class="lede">The people who kept turning up on our TV${DG.lastYear ? `, this year and ${DG.lastYear}` : ''}.</p>
+      <p class="lede">The people who kept turning up on our TV${DG.lastYear ? `, this year and ${DG.lastYear}` : ''}. <span class="how" data-how="faces">ⓘ How this works</span></p>
       <div class="faces">${DG.faces.map((c, i) => `
-        <div class="facecard" data-step="${i + 1}">
+        <div class="facecard" data-step="${i + 1}" data-person="${c.id}">
           ${face(c)}
           <div><div class="fname">${esc(c.name)}</div>
           <div class="frow">${c.films.map(x => `<span class="fpost">${pimg(x.film, 'pxs')}<small>${x.film.seen === S.year ? '' : x.film.seen}</small></span>`).join('')}</div>
@@ -296,8 +296,9 @@
         <h2>${esc(a.title)} to ${esc(z.title)} in ${st.length - 1} moves</h2>
         <div class="chain">${st.map(x => `
           <div class="link film" data-step="${++k}">${pimg(x.film, 'pmd')}<b>${esc(x.film.title)}</b><small>${x.film.seen === S.year ? 'this year' : x.film.seen}</small></div>
-          ${x.via ? `<div class="link person" data-step="${++k}"><span class="arrow">→</span>${face(x.via)}<b>${esc(x.via.name)}</b></div>` : ''}`).join('')}</div>
-        <p class="lede" data-step="${k + 1}">Every one of those people was on our couch, in a way. Kevin Bacon not required.</p>`);
+          ${x.via ? `<div class="link person" data-step="${++k}" data-person="${x.via.id}" data-from="${esc(x.film.slug)}" data-to="${esc(st[st.indexOf(x) + 1].film.slug)}"><span class="arrow">→</span>${face(x.via)}<b>${esc(x.via.name)}</b></div>` : ''}`).join('')}</div>
+        <p class="lede" data-step="${k + 1}">Every one of those people was on our couch, in a way. Kevin Bacon not required.</p>
+        <p class="dim"><span class="how" data-how="chain">ⓘ How this works</span> · hover anyone in the chain to see who they played.</p>`);
     }
   }
 
@@ -1122,7 +1123,43 @@
   card.id = 'hovercard'; card.hidden = true;
   document.body.appendChild(card);
   const filmFor = el => (+el.dataset.seen === S.year ? bySlug[el.dataset.film] : lastYearFilms[el.dataset.film]) || bySlug[el.dataset.film] || lastYearFilms[el.dataset.film];
+  const anyFilm = slug => bySlug[slug] || lastYearFilms[slug];
+  const personFor = id => S.degrees && S.degrees.people.find(c => String(c.id) === String(id));
+  function personCard(el) {
+    const c = personFor(el.dataset.person);
+    if (!c) return false;
+    const from = el.dataset.from, to = el.dataset.to;
+    // In the chain, show the two films this person links first.
+    const films = [...c.films].sort((a, b) => (b.slug === from || b.slug === to) - (a.slug === from || a.slug === to));
+    const line = x => {
+      const f = anyFilm(x.slug) || x.film;
+      const role = x.role === 'Director' ? 'Directed' : x.role ? `Played <b>${esc(x.role.replace(/\s*\(voice\)/i, ' (voice)'))}</b> in` : 'In';
+      const hl = x.slug === from || x.slug === to;
+      return `<li class="${hl ? 'hl' : ''}">${f && f.poster ? `<img src="${esc(f.poster)}" alt="">` : ''}<span>${role} <i>${esc(f ? f.title : x.slug)}</i> <span class="dim">${x.seen === S.year ? 'this year' : x.seen}</span></span></li>`;
+    };
+    card.innerHTML = `${c.profile ? `<img class="hc-face" src="${esc(c.profile)}" alt="">` : ''}
+      <div class="hc-body">
+        <div class="hc-title">${esc(c.name)}</div>
+        <div class="hc-meta">In ${c.films.length} of our films${from ? ` · links ${esc(anyFilm(from).title)} → ${esc(anyFilm(to).title)}` : ''}</div>
+        <ul class="hc-roles">${films.slice(0, 7).map(line).join('')}</ul>
+        ${films.length > 7 ? `<div class="dim">…and ${films.length - 7} more</div>` : ''}
+      </div>`;
+    return true;
+  }
+  function howCard(el) {
+    const G = S.degrees, y = S.year, ly = G.lastYear;
+    const base = `We pulled the top 20 billed actors and the directors of all <b>${G.scanned}</b> films we watched${ly ? ` in ${ly} and ${y}` : ''} from TMDB. Anyone credited in two or more of them is a <b>link</b>: <b>${G.people.length}</b> people tie together <b>${G.linkedFilms}</b> of our films.`;
+    const text = el.dataset.how === 'faces'
+      ? `${base}<br><br>Familiar faces skips franchise regulars (the ${G.regulars} people who only link a series to itself, like the Star Wars cast) and keeps the ${G.crossLinks} who connect different films, at least one of them from ${y}.`
+      : `${base}<br><br>The chain is like Six Degrees of Kevin Bacon: start at one of ${y}’s films, hop to a shared actor or director, then to another film they’re in, and so on. We tried every pair of ${y} films and kept the one whose shortest route is the longest, so this is as far apart as two of our films get. Each arrow is one hop.`;
+    card.innerHTML = `<div class="hc-body"><div class="hc-title">How six degrees works</div><p>${text}</p></div>`;
+    return true;
+  }
   function showCard(el, x, y) {
+    if (el.dataset.person || el.dataset.how) {
+      if (el.dataset.person ? personCard(el) : howCard(el)) { card.hidden = false; moveCard(x, y); }
+      return;
+    }
     const f = filmFor(el);
     if (!f) return;
     const watched = f.date instanceof Date ? day(f.date) : f.date ? day(new Date(f.date + 'T12:00:00')) : '';
@@ -1145,7 +1182,7 @@
   }
   let hovered = null;
   document.addEventListener('mouseover', e => {
-    const el = e.target.closest && e.target.closest('[data-film]');
+    const el = e.target.closest && e.target.closest('[data-film], [data-person], [data-how]');
     if (el === hovered) return;
     hovered = el;
     if (el) showCard(el, e.clientX, e.clientY); else card.hidden = true;

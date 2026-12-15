@@ -328,7 +328,14 @@ function computeStats(D) {
       });
     });
     const steps = chain && chain.length >= 3 ? chain.map((sl, i) => ({ film: all[sl], via: i < chain.length - 1 ? adj[sl][chain[i + 1]] : null })) : null;
-    degrees = { faces: faces.slice(0, 8), steps, lastYear };
+    degrees = {
+      faces: faces.slice(0, 8), steps, lastYear, people,
+      // for the "How this works" note
+      scanned: Object.keys(all).length,
+      linkedFilms: new Set(people.flatMap(c => c.films.map(x => x.slug))).size,
+      crossLinks: faces.length,
+      regulars: people.filter(c => new Set(c.films.map(x => fr(x.slug))).size === 1).length,
+    };
   }
 
   return {
