@@ -19,6 +19,8 @@
     ballot.updatedAt = new Date().toISOString();
     try { localStorage.setItem(storeKey(me.id), JSON.stringify(ballot)); } catch { /* private mode: still works, just no autosave */ }
     progress();
+    const saved = app.querySelector('.sv-saved');
+    if (saved) { saved.textContent = 'saved'; saved.classList.remove('flash'); void saved.offsetWidth; saved.classList.add('flash'); }
   }
   const entry = slug => (ballot.films[slug] = ballot.films[slug] || { seen: true, score: null, quote: '', killGuess: null });
   const isDone = slug => { const e = ballot.films[slug]; return !!e && (e.seen === false || typeof e.score === 'number'); };
@@ -121,11 +123,10 @@
     if (!bar) return;
     bar.querySelector('b').textContent = `${n} / ${films.length}`;
     bar.querySelector('i').style.width = `${(n / films.length) * 100}%`;
-    const saved = app.querySelector('.sv-saved');
-    if (saved) { saved.textContent = 'saved'; saved.classList.remove('flash'); void saved.offsetWidth; saved.classList.add('flash'); }
   }
   function renderBallot() {
     const done = !!ballot.submittedAt;
+    scrollTo(0, 0);
     app.innerHTML = `
       <header class="sv-bar">
         <span class="who" style="--c:${me.color}">${esc(me.name)}</span>
@@ -161,6 +162,14 @@
     app.addEventListener('click', onClick);
     app.addEventListener('input', onInput);
     app.addEventListener('change', onInput);
+    app.addEventListener('toggle', onToggle, true);
+  }
+  // Folding "Jog my memory" away stops its trailer, so it can't keep playing out of sight.
+  function onToggle(e) {
+    const d = e.target;
+    if (!d.classList || !d.classList.contains('sv-jog') || d.open) return;
+    const box = d.querySelector('.sv-trailer'), play = d.querySelector('.sv-play');
+    if (box && !box.hidden) { box.hidden = true; box.innerHTML = ''; play.dataset.on = ''; play.textContent = '▶ Play the trailer'; }
   }
   function onClick(e) {
     if (e.target.closest('.sv-switch')) { teardown(); return renderWho(); }
@@ -199,7 +208,7 @@
     const sel = e.target.closest('select[data-award]');
     if (sel) { if (sel.value) ballot.awards[sel.dataset.award] = sel.value; else delete ballot.awards[sel.dataset.award]; save(); missing(); }
   }
-  function teardown() { app.removeEventListener('click', onClick); app.removeEventListener('input', onInput); app.removeEventListener('change', onInput); }
+  function teardown() { app.removeEventListener('click', onClick); app.removeEventListener('input', onInput); app.removeEventListener('change', onInput); app.removeEventListener('toggle', onToggle, true); }
   function missing() {
     const box = app.querySelector('.sv-missing');
     if (!box) return;
@@ -231,13 +240,22 @@
   }
   async function seal() {
     const left = films.filter(f => !isDone(f.slug)).length;
-    if (left && !confirm(`You haven’t scored ${left} film${left > 1 ? 's' : ''}. Seal anyway? (You can seal again later.)`)) return;
+    const awardsLeft = (S.awards || []).filter(a => !ballot.awards[a.category]).length;
+    const gaps = [left && `scored ${left} film${left > 1 ? 's' : ''}`, awardsLeft && `picked ${awardsLeft} award${awardsLeft > 1 ? 's' : ''}`].filter(Boolean).join(' or ');
+    if (gaps && !confirm(`You haven’t ${gaps}. Seal anyway? (You can seal again later.)`)) return;
     const btn = app.querySelector('.sv-seal'), msg = app.querySelector('.sv-submit .sv-msg');
     const payload = { ...ballot, member: me.id, name: me.name, submittedAt: new Date().toISOString(), key: CFG.key || '' };
     btn.disabled = true; btn.textContent = 'Sealing…'; msg.textContent = '';
     if (!CFG.endpoint) {
       delete payload.key;
-      return sealed(payload.submittedAt, { code: await ballotCode(payload), payload });
+      try {
+        return sealed(payload.submittedAt, { code: await ballotCode(payload), payload });
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'Seal my ballot';
+        msg.innerHTML = `Couldn’t make your code (${esc(err.message)}). Your answers are still saved here. <button type="button" class="chip dl">Download your ballot</button> and send the file instead.`;
+        msg.querySelector('.dl').onclick = () => download(payload);
+        return;
+      }
     }
     try {
       // text/plain keeps this a "simple" request, so Google Apps Script accepts it without a CORS preflight.
@@ -253,13 +271,17 @@
   }
   function sealed(at, send) {
     ballot.submittedAt = at; save(); teardown();
+    scrollTo(0, 0);
     const to = esc(CFG.collector || 'whoever runs the show');
+    const mine = CFG.collector && norm(CFG.collector) === norm(me.name);
     app.innerHTML = `
       <section class="sv-who">
         <div class="stamp on">BALLOT SEALED</div>
         ${send ? `
+        ${mine ? `<h1 class="chroma" style="margin-top:2rem">Keep this code</h1>
+        <p class="lede">This code <b>is</b> your ballot. You’re collecting them, so save it with the others (a note to yourself works) and import it with theirs.</p>` : `
         <h1 class="chroma" style="margin-top:2rem">Now send it to ${to}</h1>
-        <p class="lede">This code <b>is</b> your ballot. Copy it and text it to ${to}. Nobody else can read it, and nothing counts until ${to} gets it.</p>
+        <p class="lede">This code <b>is</b> your ballot. Copy it and text it to ${to}. Nobody else can read it, and nothing counts until ${to} gets it.</p>`}
         <textarea class="sv-code" readonly rows="5" aria-label="Your ballot code">${esc(send.code)}</textarea>
         <div class="btnrow">
           ${navigator.share ? '<button class="btn big" type="button" id="share">Send it ►</button>' : ''}
@@ -270,7 +292,7 @@
         ` : `
         <h1 class="chroma" style="margin-top:2rem">See you on show night</h1>
         <p class="lede">Your votes are in. Nobody sees them until the recount.</p>`}
-        <p class="dim">Changed your mind? Come back and seal again: the latest ballot counts${send ? ', so send the new code' : ''}.</p>
+        <p class="dim">Changed your mind? Come back and seal again: the latest ballot counts${send ? (mine ? ', so keep the new code' : ', so send the new code') : ''}.</p>
         <div class="btnrow"><button class="btn" type="button" id="again">Back to my ballot</button></div>
       </section>`;
     app.querySelector('#again').onclick = renderBallot;
@@ -279,7 +301,7 @@
     box.onfocus = () => box.select();
     app.querySelector('#copy').onclick = async () => {
       try { await navigator.clipboard.writeText(send.code); } catch { box.focus(); box.select(); document.execCommand('copy'); }
-      note.textContent = `Copied. Now paste it in a text to ${CFG.collector || 'whoever runs the show'}.`;
+      note.textContent = mine ? 'Copied. Paste it somewhere safe until you import.' : `Copied. Now paste it in a text to ${CFG.collector || 'whoever runs the show'}.`;
     };
     const sh = app.querySelector('#share');
     if (sh) sh.onclick = () => navigator.share({ text: `My Spookyboyz ballot (${me.name}):\n${send.code}` }).catch(() => {});

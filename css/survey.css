@@ -1,6 +1,8 @@
 /* The Recount ballot (survey.html). Builds on style.css. */
-html.survey-html { overflow: auto; height: auto; }
-html:has(body.survey-page), body.survey-page { overflow: auto; height: auto; min-height: 100%; }
+/* style.css locks the page for the slideshow; the ballot scrolls normally. The body must stay overflow: visible,
+   or it becomes its own scroll box and the sticky progress bar stops sticking. */
+html.survey-html, html:has(body.survey-page) { overflow: auto; height: auto; }
+body.survey-page { overflow: visible; height: auto; min-height: 100%; }
 #survey { max-width: 920px; margin: 0 auto; padding: 2rem 1.2rem 5rem; }
 .sv-who { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; }
 .sv-who h1, .sv-intro h1 { font-size: clamp(3rem, 10vw, 7rem); }
@@ -74,8 +76,13 @@ html:has(body.survey-page), body.survey-page { overflow: auto; height: auto; min
 .sv-who .stamp { align-self: flex-start; }
 
 @media (max-width: 640px) {
-  .sv-film { grid-template-columns: 72px minmax(0, 1fr); gap: .9rem; padding: .9rem; }
-  .sv-poster { width: 72px; }
+  /* Poster beside the title only; stars, memory jog and fields use the card's full width. */
+  .sv-film { grid-template-columns: 72px minmax(0, 1fr); column-gap: .9rem; row-gap: 0; padding: .9rem; align-items: start; }
+  .sv-fbody { display: contents; }
+  .sv-poster { width: 72px; grid-row: 1 / span 3; }
+  .sv-num, .sv-film h3, .sv-meta { grid-column: 2; }
+  .sv-jog, .sv-rate-row, .sv-extra { grid-column: 1 / -1; }
+  .sv-jog { margin-top: .9rem; }
   .sv-extra { grid-template-columns: 1fr; }
   .sv-award { grid-template-columns: 1fr; gap: .4rem; }
   .star { width: 2.3rem; height: 2.3rem; }
