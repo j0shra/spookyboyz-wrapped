@@ -11,7 +11,10 @@
   const starsHtml = r => `<span class="stars">${stars(r)}</span>`;
   const day = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const chg = (x, d = 1) => x >= 0.05 ? `<span class="up">▲${x.toFixed(d)}</span>` : x <= -0.05 ? `<span class="down">▼${Math.abs(x).toFixed(d)}</span>` : `<span class="dim">＝</span>`;
-  const filmMeta = f => `${f.year} · ${esc(f.director)} · watched ${day(f.date)} · picked by ${who(f.pickedBy)}`;
+  const pickedBy = f => (M(f.pickedBy) ? ` · picked by ${who(f.pickedBy)}` : '');
+  // Someone with no ballot at all didn't miss the film; they just never voted.
+  const missLabel = id => (S.byId[id] && S.byId[id].attended ? 'absent' : 'no ballot');
+  const filmMeta = f => `${f.year} · ${esc(f.director)} · watched ${day(f.date)}${pickedBy(f)}`;
   const slugify = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   S.films.forEach(f => (f.slug = f.slug || `${slugify(f.title)}-${f.year}`));
   const bySlug = Object.fromEntries(S.films.map(f => [f.slug, f]));
@@ -107,7 +110,11 @@
       ${chip(Y.longest, `Longest sit: <b>${fl(Y.longest)}</b>, ${Y.longest.runtime} minutes. Bladders were tested.`)}</p>`, '', { film: Y.oldest });
 
   const hit = new Set(Y.weeks);
-  const octWeeks = S.films.filter(f => f.date.getMonth() === 9).length;
+  const octFridays = Array.from({ length: 31 }, (_, d) => new Date(S.year, 9, d + 1)).filter(d => d.getDay() === 5).length;
+  const octNights = new Set(S.films.filter(f => f.date.getMonth() === 9).map(f => f.week)).size;
+  const octLine = octNights >= octFridays ? `October? <b style="color:#ff8a1f">${octNights} for ${octFridays}.</b> We are professionals.`
+    : octNights ? `October? <b style="color:#ff8a1f">${octNights} of ${octFridays} Fridays.</b> ${octFridays - octNights === 1 ? 'One night off. We’re only human.' : 'Spooky season deserved better.'}`
+    : 'October? <b class="down">Zero.</b> We need to talk.';
   add('THE YEAR', `
     <div class="kicker">The calendar</div>
     <h2>Every Friday, lit up</h2>
@@ -117,7 +124,7 @@
       return `<div class="wk ${hit.has(w) ? 'hit' : ''} ${d.getMonth() === 9 ? 'oct' : ''}" ${wf && wf.poster ? `style="--p:${cssUrl(wf.poster)}" ${hov(wf, `Week ${w + 1}`)}` : ''}></div>`;
     }).join('')}</div>
     <div class="months" data-step="1">${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map(m => `<span>${m}</span>`).join('')}</div>
-    <p class="lede" data-step="2">${52 - Y.weeks.length} weeks off. October? <b style="color:#ff8a1f">${octWeeks} for ${octWeeks}.</b> We are professionals.</p>`);
+    <p class="lede" data-step="2">${52 - Y.weeks.length} weeks off. ${octLine}</p>`);
 
   // Mood by month: the average score of each month's films.
   {
@@ -506,7 +513,7 @@
 
     if (BC.guessers.length) {
       const gl = BC.guessers;
-      const gmax = gl[gl.length - 1].avgErr;
+      const gmax = gl[gl.length - 1].avgErr || 1;
       const wild = gl.map(g => ({ ...g.worst, member: g.member })).sort((a, b) => Math.abs(b.err) - Math.abs(a.err))[0];
       add('BODY COUNT', `
         <div class="kicker">The over/under</div>
@@ -550,7 +557,7 @@
     let step = 0;
     const cards = D.members.map(m => {
       if (!(m.id in f.votes)) {
-        return `<div class="vote absent" style="--c:${m.color}"><div class="name">${esc(m.name)}</div><div class="flip"><div class="inner"><div class="face"><div class="score dim">—</div><div class="chg dim">ABSENT</div></div></div></div><q></q></div>`;
+        return `<div class="vote absent" style="--c:${m.color}"><div class="name">${esc(m.name)}</div><div class="flip"><div class="inner"><div class="face"><div class="score dim">—</div><div class="chg dim">${missLabel(m.id).toUpperCase()}</div></div></div></div><q></q></div>`;
       }
       const v = f.votes[m.id];
       step++;
@@ -574,14 +581,14 @@
       </div>`, '', { film: f });
   });
 
-  add('THE RECOUNT', `
+  if (R.remorse.delta < 0 || R.grower.delta > 0) add('THE RECOUNT', `
     <div class="kicker">Hindsight is 20/20</div>
     <h2>Biggest swings of the year</h2>
     <div class="cols">
-      <div class="card withp" data-step="1">${pimg(R.remorse, 'pcard')}<div class="kicker">Buyer’s remorse</div><h3>${fl(R.remorse)}</h3>
-        <div class="big down">▼${Math.abs(R.remorse.delta).toFixed(1)}</div><div class="meta">${R.remorse.official.toFixed(1)} on the night → ${R.remorse.recount.toFixed(2)} now</div></div>
-      <div class="card withp" data-step="2">${pimg(R.grower, 'pcard')}<div class="kicker">The grower</div><h3>${fl(R.grower)}</h3>
-        <div class="big up">▲${R.grower.delta.toFixed(1)}</div><div class="meta">${R.grower.official.toFixed(1)} on the night → ${R.grower.recount.toFixed(2)} now</div></div>
+      ${R.remorse.delta < 0 ? `<div class="card withp" data-step="1">${pimg(R.remorse, 'pcard')}<div class="kicker">Buyer’s remorse</div><h3>${fl(R.remorse)}</h3>
+        <div class="big down">▼${Math.abs(R.remorse.delta).toFixed(1)}</div><div class="meta">${R.remorse.official.toFixed(1)} on the night → ${R.remorse.recount.toFixed(2)} now</div></div>` : ''}
+      ${R.grower.delta > 0 ? `<div class="card withp" data-step="2">${pimg(R.grower, 'pcard')}<div class="kicker">The grower</div><h3>${fl(R.grower)}</h3>
+        <div class="big up">▲${R.grower.delta.toFixed(1)}</div><div class="meta">${R.grower.official.toFixed(1)} on the night → ${R.grower.recount.toFixed(2)} now</div></div>` : ''}
     </div>`);
 
   // ---- Reel 4: the boyz
@@ -613,14 +620,16 @@
       </table>
       <div>
         <p class="dim">Average gap between two people’s scores on films they both saw. Lower = same brain.</p>
-        <p class="pairline" data-step="2">💀 Soulmates: ${who(soul.a.id)} & ${who(soul.b.id)}, only <b>${soul.gap.toFixed(2)}★</b> apart</p>
-        <p class="pairline" data-step="3">🔪 Nemeses: ${who(nem.a.id)} & ${who(nem.b.id)}, <b>${nem.gap.toFixed(2)}★</b> apart</p>
+        ${B.pairs.length > 1 ? `<p class="pairline" data-step="2">💀 Soulmates: ${who(soul.a.id)} & ${who(soul.b.id)}, only <b>${soul.gap.toFixed(2)}★</b> apart</p>
+        <p class="pairline" data-step="3">🔪 Nemeses: ${who(nem.a.id)} & ${who(nem.b.id)}, <b>${nem.gap.toFixed(2)}★</b> apart</p>`
+        : `<p class="pairline" data-step="2">${soul.gap <= 0.6 ? '💀' : '🔪'} ${who(soul.a.id)} & ${who(soul.b.id)}: <b>${soul.gap.toFixed(2)}★</b> apart. ${soul.gap <= 0.6 ? 'Same brain.' : 'Different movies, apparently.'}</p>`}
       </div>
     </div>`);
 
   const dd = [...S.members].sort((a, b) => b.draggedDown.length - a.draggedDown.length);
   const ddMax = Math.max(1, dd[0].draggedDown.length);
-  add('THE BOYZ', `
+  // Needs three voters on a film to single someone out; with fewer ballots everyone has a clean record, so skip it.
+  if (dd[0].draggedDown.length) add('THE BOYZ', `
     <div class="kicker">Named and shamed</div>
     <h2>Who dragged it down</h2>
     <p class="lede">Times you were the lone lowest vote, a full star below everyone else.</p>
@@ -632,7 +641,7 @@
       </div>`).join('')}</div>`);
 
   const dr = [...S.members].sort((a, b) => a.drift - b.drift);
-  const drMax = dr[dr.length - 1].drift;
+  const drMax = dr[dr.length - 1].drift || 1;
   add('THE BOYZ', `
     <div class="kicker">Flip-floppers</div>
     <h2>Stubbornest → flakiest</h2>
@@ -645,7 +654,7 @@
       </div>`).join('')}</div>`);
 
   const pk = [...S.members].filter(m => m.picks.length).sort((a, b) => a.pickAvg - b.pickAvg);
-  add('THE BOYZ', `
+  if (pk.length >= 2) add('THE BOYZ', `
     <div class="kicker">Programming director</div>
     <h2>Whose picks hit</h2>
     <p class="lede">Average recount score of the films each person chose.</p>
@@ -903,7 +912,7 @@
       ${rows.map(f => `<tr class="film ${f === selected ? 'sel' : ''}" data-id="${f.id}">
         <td><b>${esc(f.title)}</b> <span class="dim">${f.year}</span></td><td class="dim">${day(f.date)}</td>
         <td class="num">${f.official.toFixed(1)}</td><td class="num">${f.recount.toFixed(2)}</td><td class="num">${chg(f.delta)}</td>
-        <td><div class="dots">${D.members.map(m => `<span title="${esc(m.name)}: ${m.id in f.votes ? f.votes[m.id] : 'absent'}" style="--c:${m.color};--o:${m.id in f.votes ? 0.25 + 0.75 * f.votes[m.id] / 5 : 0.08}"></span>`).join('')}</div></td></tr>`).join('')}
+        <td><div class="dots">${D.members.map(m => `<span title="${esc(m.name)}: ${m.id in f.votes ? f.votes[m.id] : missLabel(m.id)}" style="--c:${m.color};--o:${m.id in f.votes ? 0.25 + 0.75 * f.votes[m.id] / 5 : 0.08}"></span>`).join('')}</div></td></tr>`).join('')}
     </table>`;
     const f = selected;
     court.querySelector('.court-detail').innerHTML = `
@@ -924,7 +933,7 @@
       <div class="kicker">The votes <span class="dim">(white line = official)</span></div>
       ${D.members.map(m => m.id in f.votes
         ? `<div class="vrow" style="--c:${m.color}"><span class="who">${esc(m.name)}</span><div class="track" style="--x:${f.official * 20}%"><i style="width:${f.votes[m.id] * 20}%"></i><b></b></div><span class="num">${f.votes[m.id].toFixed(1)}</span></div>`
-        : `<div class="vrow" style="--c:${m.color}"><span class="who">${esc(m.name)}</span><span class="dim">absent</span><span></span></div>`).join('')}
+        : `<div class="vrow" style="--c:${m.color}"><span class="who">${esc(m.name)}</span><span class="dim">${missLabel(m.id)}</span><span></span></div>`).join('')}
       <div class="quotes">${Object.entries(f.quotes).map(([id, q]) => `<div>${who(id)}: <q>${esc(q)}</q></div>`).join('') || '<div class="dim">No statements entered into the record.</div>'}</div>`;
   }
   function toggleCourt(show = court.hidden) {
@@ -979,7 +988,7 @@
       f.tmdbId && `<a href="https://www.themoviedb.org/movie/${attr(f.tmdbId)}" target="_blank" rel="noopener">TMDB</a>`,
     ].filter(Boolean).join('');
     const votes = D.members.map(m => {
-      if (!(m.id in f.votes)) return `<div class="vrow absent" style="--c:${m.color}"><span class="who">${esc(m.name)}</span><span class="dim">absent</span><span></span></div>`;
+      if (!(m.id in f.votes)) return `<div class="vrow absent" style="--c:${m.color}"><span class="who">${esc(m.name)}</span><span class="dim">${missLabel(m.id)}</span><span></span></div>`;
       const v = f.votes[m.id];
       return `<div class="vrow" style="--c:${m.color}"><span class="who">${esc(m.name)}</span>
         <div class="track" style="--x:${f.official * 20}%"><i style="width:${v * 20}%"></i><b></b></div>
@@ -1001,7 +1010,7 @@
         <div class="film-head">
           ${posterHtml(f)}
           <div class="film-titles">
-            <div class="kicker">${esc(f.subgenre)} · watched ${day(f.date)} · picked by ${who(f.pickedBy)}</div>
+            <div class="kicker">${esc(f.subgenre)} · watched ${day(f.date)}${pickedBy(f)}</div>
             ${f.logo ? `<img class="film-logo" src="${attr(f.logo)}" alt="${esc(f.title)}">` : `<h1 class="chroma">${esc(f.title)}</h1>`}
             <div class="film-meta">${f.year} · ${esc(f.director)} · ${f.runtime} min</div>
             <div class="film-verdict">

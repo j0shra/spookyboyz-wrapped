@@ -124,11 +124,11 @@ function computeStats(D) {
       stat: m => `${Math.abs(m.generosity).toFixed(2)} stars above everyone else, on average` },
     { title: 'The Killer', blurb: 'Harshest rater. No film leaves alive.', score: m => -m.generosity,
       stat: m => `${Math.abs(m.generosity).toFixed(2)} stars below everyone else, on average` },
-    { title: 'The Ghost', blurb: 'Missed the most movie nights. Here in spirit.', score: m => m.missed,
+    { title: 'The Ghost', blurb: 'Missed the most movie nights. Here in spirit.', score: m => m.missed, ok: m => m.missed >= 2,
       stat: m => `Missed ${m.missed} of ${films.length} nights` },
     { title: 'The Jump Scare', blurb: 'Most unpredictable scores. Nobody saw that coming.', score: m => m.volatility,
       stat: m => `Swing of ±${m.volatility.toFixed(2)} stars from the group` },
-    { title: 'The Cult Leader', blurb: 'Their picks scored the highest. The flock follows.', score: m => m.pickAvg,
+    { title: 'The Cult Leader', blurb: 'Their picks scored the highest. The flock follows.', score: m => m.pickAvg, ok: m => m.picks.length >= 3,
       stat: m => `Picks averaged ${m.pickAvg.toFixed(2)}★` },
     { title: 'The Survivor', blurb: 'Closest to the group on everything. Suspiciously normal.', score: m => -Math.abs(m.generosity),
       stat: m => `Only ${Math.abs(m.generosity).toFixed(2)} stars from consensus` },
@@ -136,7 +136,8 @@ function computeStats(D) {
   const unassigned = new Set(members.map(m => m.id));
   for (const a of ARCH) {
     if (!unassigned.size) break;
-    const pick = [...unassigned].map(id => mById[id]).sort((x, y) => a.score(y) - a.score(x))[0];
+    const pick = [...unassigned].map(id => mById[id]).filter(m => !a.ok || a.ok(m)).sort((x, y) => a.score(y) - a.score(x))[0];
+    if (!pick) continue;
     pick.archetype = { title: a.title, blurb: a.blurb, stat: a.stat(pick) };
     unassigned.delete(pick.id);
   }
