@@ -131,6 +131,29 @@ def letterboxd_links(src):
                 for r in csv.DictReader(fh) if r.get("Letterboxd URI")}
 
 
+def wikipedia_url(d, title, year):
+    """The film's English Wikipedia page: via its Wikidata item when TMDB has one, else Wikipedia's own search."""
+    qid = (d.get("external_ids") or {}).get("wikidata_id") if d else None
+    if qid:
+        try:
+            ent = (http_json(f"https://www.wikidata.org/wiki/Special:EntityData/{qid}.json") or {}).get("entities", {})
+            page = next(iter(ent.values()), {}).get("sitelinks", {}).get("enwiki", {}).get("title")
+            if page:
+                return "https://en.wikipedia.org/wiki/" + urllib.parse.quote(page.replace(" ", "_"))
+        except RuntimeError:
+            pass
+    try:
+        q = urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": f"{title} {year} film",
+                                    "srlimit": 1, "format": "json"})
+        hits = ((http_json(f"https://en.wikipedia.org/w/api.php?{q}") or {}).get("query") or {}).get("search") or []
+    except RuntimeError:
+        hits = []
+    # Only trust a search hit whose title starts with the film's title, so we never link the wrong page.
+    if hits and norm(hits[0]["title"]).startswith(norm(title)[:12]):
+        return "https://en.wikipedia.org/wiki/" + urllib.parse.quote(hits[0]["title"].replace(" ", "_"))
+    return None
+
+
 def letterboxd_rating(link):
     """The Letterboxd community average (out of 5), number of ratings, and the film page URL."""
     page = http_text(link) if link else None
@@ -513,6 +536,7 @@ def main():
             "trailer": pick_trailer((d.get("videos") or {}).get("results") or []),
             "cast": cast, "budget": d.get("budget") or None, "revenue": d.get("revenue") or None,
             "recap": recap(d) or None, "tagline": (d.get("tagline") or "").strip() or None,
+            "wikipedia": wikipedia_url(d, f["title"], f["year"]),
             "franchise": franchise_of(d, f["slug"], cfg),
             **{k: v for k, v in art.items() if v},
             # Ballot data is filled in by import_ballots.py; kept across rebuilds.
@@ -528,6 +552,12 @@ def main():
         if to_bool(row.get("dog")) is not None:
             film["dog"] = to_bool(row.get("dog"))
         film.update({k: v for k, v in extras.get(f["slug"], {}).items() if not k.startswith("_")})
+        if not film.get("recap") and film.get("wikipedia"):  # e.g. films TMDB doesn't list: borrow Wikipedia's summary
+            try:
+                summ = http_json("https://en.wikipedia.org/api/rest_v1/page/summary/" + film["wikipedia"].rsplit("/", 1)[1]) or {}
+                film["recap"] = recap({"overview": summ.get("extract") or ""}) or None
+            except RuntimeError:
+                pass
         out_films.append({k: v for k, v in film.items() if v is not None or k in ("pickedBy",)})
         if d:
             film_people.append((f["slug"], cfg["year"], people_of(d)))
@@ -551,7 +581,10 @@ def main():
     survey = {
         "group": cfg["group"], "year": cfg["year"], "sample": False, "members": cfg["members"],
         # killCount false = no kill count yet, so the ballot skips the kill guess for it (the count itself stays secret).
-        "films": [{**{k: f.get(k) for k in ("slug", "title", "year", "date", "official", "poster")}, "killCount": "kills" in f}
+        # recap / trailer / wikipedia feed the ballot's "Jog my memory" panel.
+        "films": [{**{k: f.get(k) for k in ("slug", "title", "year", "date", "official", "poster", "recap", "wikipedia", "director", "runtime")},
+                   "trailer": (f.get("trailer") or {}).get("key") if (f.get("trailer") or {}).get("site") == "YouTube" else None,
+                   "killCount": "kills" in f}
                   for f in out_films],
         "awards": cfg.get("awards", []),
     }

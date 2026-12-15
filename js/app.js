@@ -974,6 +974,7 @@
     const links = [
       f.letterboxd && `<a href="${attr(f.letterboxd)}" target="_blank" rel="noopener">Letterboxd</a>`,
       f.imdbId && `<a href="https://www.imdb.com/title/${attr(f.imdbId)}/" target="_blank" rel="noopener">IMDb</a>`,
+      f.wikipedia && `<a href="${attr(f.wikipedia)}" target="_blank" rel="noopener">Wikipedia</a>`,
       f.tmdbId && `<a href="https://www.themoviedb.org/movie/${attr(f.tmdbId)}" target="_blank" rel="noopener">TMDB</a>`,
     ].filter(Boolean).join('');
     const votes = D.members.map(m => {

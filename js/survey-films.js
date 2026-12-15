@@ -28,6 +28,11 @@ window.SURVEY = {
    "date": "2026-01-02",
    "official": 4.0,
    "poster": "assets/posters/companion-2025.jpg",
+   "recap": "During a weekend getaway at a secluded lakeside estate, a group of friends finds themselves entangled in a web of secrets, deception, and advanced technology. As tensions rise and loyalties are tested, they uncover unsettling truths about themselves and the world around them.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Companion_%28film%29",
+   "director": "Drew Hancock",
+   "runtime": 97,
+   "trailer": "PhcLjiVtgco",
    "killCount": true
   },
   {
@@ -37,6 +42,11 @@ window.SURVEY = {
    "date": "2026-01-09",
    "official": 4.0,
    "poster": "assets/posters/goldfinger-1964.jpg",
+   "recap": "Special agent 007 comes face to face with one of the most notorious villains of all time, and now he must outwit and outgun the powerful tycoon to prevent him from cashing in on a devious scheme to raid Fort Knox—and obliterate the world's economy.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Goldfinger_%28film%29",
+   "director": "Guy Hamilton",
+   "runtime": 110,
+   "trailer": "MA65V-oLKa8",
    "killCount": true
   },
   {
@@ -46,6 +56,11 @@ window.SURVEY = {
    "date": "2026-01-30",
    "official": 3.5,
    "poster": "assets/posters/ick-2024.jpg",
+   "recap": "Science teacher Hank’s life changes when he reconnects with his first love and suspects that a new student may be his daughter—all while facing an alien threat in their town.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Ick_%28film%29",
+   "director": "Joseph Kahn",
+   "runtime": 93,
+   "trailer": "rKcveV-MMFY",
    "killCount": false
   },
   {
@@ -55,6 +70,11 @@ window.SURVEY = {
    "date": "2026-02-06",
    "official": 2.5,
    "poster": "assets/posters/ice-cream-man-1995.jpg",
+   "recap": "Young Gregory Tudor sees his local ice cream man murdered and later grows up to inherit his business, opting to inject gruesome ingredients—including human body parts—into his frozen confections. When one of the neighborhood boys goes missing, the local kids suspect Gregory and band together to get to the bottom of…",
+   "wikipedia": "https://en.wikipedia.org/wiki/Ice_Cream_Man_%281995_film%29",
+   "director": "Paul Norman",
+   "runtime": 87,
+   "trailer": "8-mZnaD4zKA",
    "killCount": true
   },
   {
@@ -64,6 +84,11 @@ window.SURVEY = {
    "date": "2026-02-13",
    "official": 3.5,
    "poster": "assets/posters/heart-eyes-2025.jpg",
+   "recap": "When the \"Heart Eyes Killer\" strikes Seattle, a pair of co-workers pulling overtime on Valentine's Day are mistaken for a couple by the elusive couple-hunting killer. Now, they must spend the most romantic night of the year running for their lives.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Heart_Eyes",
+   "director": "Josh Ruben",
+   "runtime": 97,
+   "trailer": "1cRzZcMlJh8",
    "killCount": true
   },
   {
@@ -73,6 +98,11 @@ window.SURVEY = {
    "date": "2026-02-27",
    "official": 4.5,
    "poster": "assets/posters/john-wick-2014.jpg",
+   "recap": "Ex-hitman John Wick comes out of retirement to track down the gangsters that took everything from him.",
+   "wikipedia": "https://en.wikipedia.org/wiki/John_Wick_%28film%29",
+   "director": "Chad Stahelski",
+   "runtime": 101,
+   "trailer": "2AUmvWm5ZDQ",
    "killCount": true
   },
   {
@@ -82,6 +112,11 @@ window.SURVEY = {
    "date": "2026-03-07",
    "official": 3.5,
    "poster": "assets/posters/five-nights-at-freddy-s-2-2025.jpg",
+   "recap": "One year since the supernatural nightmare at Freddy Fazbear's Pizza, the stories about what transpired there have been twisted into a campy local legend, inspiring the town's first ever Fazfest. With the truth kept from her, Abby sneaks out to reconnect with Freddy, Bonnie, Chica, and Foxy, setting into motion a…",
+   "wikipedia": "https://en.wikipedia.org/wiki/Five_Nights_at_Freddy%27s_2_%28film%29",
+   "director": "Emma Tammi",
+   "runtime": 104,
+   "trailer": "dSDpoobO6yM",
    "killCount": true
   },
   {
@@ -91,6 +126,11 @@ window.SURVEY = {
    "date": "2026-03-14",
    "official": 3.0,
    "poster": "assets/posters/they-call-me-macho-woman-1989.jpg",
+   "recap": "A young widow on a trip to the backwoods stumbles upon the operation of a gang of drug smugglers. They attempt to kill her in order to keep their operation a secret, but she turns out to be more resourceful than they thought, and starts to turn the tables on them.",
+   "wikipedia": "https://en.wikipedia.org/wiki/They_Call_Me_Macho_Woman%21",
+   "director": "Patrick G. Donahue",
+   "runtime": 81,
+   "trailer": "2ICwsE7PXI4",
    "killCount": false
   },
   {
@@ -100,6 +140,11 @@ window.SURVEY = {
    "date": "2026-03-20",
    "official": 3.0,
    "poster": "assets/posters/hellbender-2021.jpg",
+   "recap": "A teen and her mother live simply in a home in the woods, spending their time making rock music. A chance encounter with a fellow teen causes her to uncover a connection between her family and witchcraft, which causes a rift with her mother.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Hellbender_%28film%29",
+   "director": "Zelda Adams & Toby Poser & John Adams",
+   "runtime": 83,
+   "trailer": "PtxPffFiLo8",
    "killCount": false
   },
   {
@@ -109,6 +154,11 @@ window.SURVEY = {
    "date": "2026-03-27",
    "official": 4.0,
    "poster": "assets/posters/until-dawn-2025.jpg",
+   "recap": "One year after her sister Melanie mysteriously disappeared, Clover and her friends head into the remote valley where she vanished in search of answers. Exploring an abandoned visitor center, they find themselves stalked by a masked killer and horrifically murdered one by one...only to wake up and find themselves…",
+   "wikipedia": "https://en.wikipedia.org/wiki/Until_Dawn_%28film%29",
+   "director": "David F. Sandberg",
+   "runtime": 103,
+   "trailer": "2b3vBaINZ7w",
    "killCount": false
   },
   {
@@ -118,6 +168,11 @@ window.SURVEY = {
    "date": "2026-04-10",
    "official": 2.0,
    "poster": "assets/posters/return-to-silent-hill-2026.jpg",
+   "recap": "When James receives a mysterious letter from his lost love Mary, he is drawn to Silent Hill—a once-familiar town now consumed by darkness. As he searches for her, James faces monstrous creatures and unravels a terrifying truth that will push him to the edge of his sanity.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Return_to_Silent_Hill",
+   "director": "Christophe Gans",
+   "runtime": 106,
+   "trailer": "WHz68ffYJ0s",
    "killCount": true
   },
   {
@@ -127,6 +182,11 @@ window.SURVEY = {
    "date": "2026-04-17",
    "official": 4.0,
    "poster": "assets/posters/pretty-lethal-2026.jpg",
+   "recap": "A troupe of ballerinas find themselves fighting for survival as they attempt to escape from a remote inn after their bus breaks down on the way to a dance competition.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Pretty_Lethal",
+   "director": "Vicky Jewson",
+   "runtime": 89,
+   "trailer": "MpNobYCw0mg",
    "killCount": true
   },
   {
@@ -136,6 +196,11 @@ window.SURVEY = {
    "date": "2026-04-24",
    "official": 4.0,
    "poster": "assets/posters/predator-badlands-2025.jpg",
+   "recap": "Cast out from his clan, a young Predator finds an unlikely ally in a damaged android and embarks on a treacherous journey in search of the ultimate adversary.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Predator%3A_Badlands",
+   "director": "Dan Trachtenberg",
+   "runtime": 107,
+   "trailer": "43R9l7EkJwE",
    "killCount": false
   },
   {
@@ -145,6 +210,11 @@ window.SURVEY = {
    "date": "2026-05-09",
    "official": 3.5,
    "poster": "assets/posters/28-years-later-the-bone-temple-2026.jpg",
+   "recap": "Dr. Kelson finds himself in a shocking new relationship - with consequences that could change the world as they know it - and Spike's encounter with Jimmy Crystal becomes a nightmare he can't escape.",
+   "wikipedia": "https://en.wikipedia.org/wiki/28_Years_Later%3A_The_Bone_Temple",
+   "director": "Nia DaCosta",
+   "runtime": 109,
+   "trailer": "EOwTdTZA8D8",
    "killCount": true
   },
   {
@@ -154,6 +224,11 @@ window.SURVEY = {
    "date": "2026-05-15",
    "official": 4.0,
    "poster": "assets/posters/oddity-2024.jpg",
+   "recap": "After the brutal murder of her twin sister, Darcy goes after those responsible by using haunted items as her tools for revenge.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Oddity_%28film%29",
+   "director": "Damian McCarthy",
+   "runtime": 98,
+   "trailer": "tLNDvnv8B3A",
    "killCount": true
   },
   {
@@ -163,6 +238,11 @@ window.SURVEY = {
    "date": "2026-05-29",
    "official": 4.5,
    "poster": "assets/posters/they-will-kill-you-2026.jpg",
+   "recap": "A woman answers a help wanted ad to be a housekeeper in a mysterious New York City high-rise, unaware that she is entering a community that has seen a number of disappearances over the years and may be under the grip of a Satanic cult.",
+   "wikipedia": "https://en.wikipedia.org/wiki/They_Will_Kill_You",
+   "director": "Kirill Sokolov",
+   "runtime": 94,
+   "trailer": "AqNFJUihSHg",
    "killCount": false
   },
   {
@@ -172,6 +252,11 @@ window.SURVEY = {
    "date": "2026-06-06",
    "official": 3.0,
    "poster": "assets/posters/i-know-what-you-did-last-summer-2025.jpg",
+   "recap": "When five friends inadvertently cause a deadly car accident, they cover up their involvement and make a pact to keep it a secret rather than face the consequences. A year later, their past comes back to haunt them and they're forced to confront a horrifying truth: someone knows what they did last summer…and is…",
+   "wikipedia": "https://en.wikipedia.org/wiki/I_Know_What_You_Did_Last_Summer_%282025_film%29",
+   "director": "Jennifer Kaytin Robinson",
+   "runtime": 111,
+   "trailer": "9QABNfDhSxs",
    "killCount": true
   },
   {
@@ -181,6 +266,11 @@ window.SURVEY = {
    "date": "2026-06-12",
    "official": 3.5,
    "poster": "assets/posters/send-help-2026.jpg",
+   "recap": "Two colleagues become stranded on a deserted island, the only survivors of a plane crash. On the island, they must overcome past grievances and work together to survive, but ultimately, it's a battle of wills and wits to make it out alive.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Send_Help",
+   "director": "Sam Raimi",
+   "runtime": 113,
+   "trailer": "R4wiXj9NmEE",
    "killCount": true
   },
   {
@@ -190,6 +280,11 @@ window.SURVEY = {
    "date": "2026-07-10",
    "official": 5.0,
    "poster": "assets/posters/obsession-2025.jpg",
+   "recap": "After breaking the mysterious \"One Wish Willow\" to win his crush's heart, a hopeless romantic finds himself getting exactly what he asked for but soon discovers that some desires come at a dark, sinister price.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Obsession_%282025_film%29",
+   "director": "Curry Barker",
+   "runtime": 109,
+   "trailer": "gMC8kkwbIQQ",
    "killCount": true
   },
   {
@@ -199,6 +294,11 @@ window.SURVEY = {
    "date": "2026-07-17",
    "official": 4.0,
    "poster": "assets/posters/lee-cronin-s-the-mummy-2026.jpg",
+   "recap": "The young daughter of a journalist disappears into the desert without a trace—eight years later, the broken family is shocked when she is returned to them, as what should be a joyful reunion turns into a living nightmare.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Lee_Cronin%27s_The_Mummy",
+   "director": "Lee Cronin",
+   "runtime": 133,
+   "trailer": "XJ0uv-phsDk",
    "killCount": true
   },
   {
@@ -208,6 +308,11 @@ window.SURVEY = {
    "date": "2026-07-24",
    "official": 3.0,
    "poster": "assets/posters/scream-7-2026.jpg",
+   "recap": "When a new Ghostface killer emerges in the quiet town where Sidney Prescott has built a new life, her darkest fears are realized as her daughter becomes the next target. Determined to protect her family, Sidney must face the horrors of her past to put an end to the bloodshed once and for all.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Scream_7",
+   "director": "Kevin Williamson",
+   "runtime": 114,
+   "trailer": "UJrghaPJ0RY",
    "killCount": true
   },
   {
@@ -217,6 +322,11 @@ window.SURVEY = {
    "date": "2026-08-07",
    "official": 1.0,
    "poster": "assets/posters/the-yeti-2026.jpg",
+   "recap": "When an oil tycoon and a famous adventurer vanish into the harsh winter of remote northern Alaska, a hand-picked rescue team endeavors to bring them home. What they don’t know is that they are trespassing on The Yeti’s territory, and the elements are the least of their worries.",
+   "wikipedia": "https://en.wikipedia.org/wiki/The_Yeti_%28film%29",
+   "director": "Gene Gallerano & William Pisciotta",
+   "runtime": 93,
+   "trailer": "7rXJdyv5cRQ",
    "killCount": false
   },
   {
@@ -226,6 +336,11 @@ window.SURVEY = {
    "date": "2026-08-22",
    "official": 3.5,
    "poster": "assets/posters/faces-of-death-2026.jpg",
+   "recap": "A moderator on an internet video-sharing platform stumbles across a potential snuff film ring hidden in the depths of the site's content.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Faces_of_Death_%282026_film%29",
+   "director": "Daniel Goldhaber",
+   "runtime": 97,
+   "trailer": "Nl1UfQ_kkmM",
    "killCount": true
   },
   {
@@ -235,6 +350,11 @@ window.SURVEY = {
    "date": "2026-08-28",
    "official": 3.0,
    "poster": "assets/posters/dangerous-animals-2025.jpg",
+   "recap": "A savvy and free-spirited surfer is abducted by a shark-obsessed serial killer. Held captive on his boat, she must figure out how to escape before he carries out a ritualistic feeding to the sharks below.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Dangerous_Animals",
+   "director": "Sean Byrne",
+   "runtime": 98,
+   "trailer": "WR2btzjmmuc",
    "killCount": true
   },
   {
@@ -244,6 +364,11 @@ window.SURVEY = {
    "date": "2026-09-04",
    "official": 3.0,
    "poster": "assets/posters/backrooms-2026.jpg",
+   "recap": "A strange doorway appears in the basement of a furniture showroom.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Backrooms_%28film%29",
+   "director": "Kane Parsons",
+   "runtime": 111,
+   "trailer": "0HjdiohVOik",
    "killCount": true
   },
   {
@@ -253,6 +378,11 @@ window.SURVEY = {
    "date": "2026-09-12",
    "official": 3.5,
    "poster": "assets/posters/undertone-2025.jpg",
+   "recap": "The host of a popular paranormal podcast becomes haunted by terrifying recordings mysteriously sent her way.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Undertone_%28film%29",
+   "director": "Ian Tuason",
+   "runtime": 94,
+   "trailer": "j6uDeBYDHu4",
    "killCount": true
   },
   {
@@ -262,6 +392,11 @@ window.SURVEY = {
    "date": "2026-09-18",
    "official": 3.5,
    "poster": "assets/posters/the-toxic-avenger-2023.jpg",
+   "recap": "When a downtrodden janitor, Winston Gooze, is exposed to a catastrophic toxic accident, he’s transformed into a new kind of hero: The Toxic Avenger. Now, Toxie must rise from outcast to savior, taking on ruthless corporate overlords and corrupt forces who threaten his son, his friends, and his community.",
+   "wikipedia": "https://en.wikipedia.org/wiki/The_Toxic_Avenger_%282023_film%29",
+   "director": "Macon Blair",
+   "runtime": 102,
+   "trailer": "HKe0pep35gQ",
    "killCount": false
   },
   {
@@ -271,6 +406,11 @@ window.SURVEY = {
    "date": "2026-10-02",
    "official": 3.5,
    "poster": "assets/posters/spree-2020.jpg",
+   "recap": "Desperate for an online following, a rideshare driver has figured out a deadly plan to go viral and he will stop at nothing to get his five minutes of fame.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Spree_%28film%29",
+   "director": "Eugene Kotlyarenko",
+   "runtime": 93,
+   "trailer": "erM9PAi_QYQ",
    "killCount": true
   },
   {
@@ -280,6 +420,11 @@ window.SURVEY = {
    "date": "2026-10-09",
    "official": 3.5,
    "poster": "assets/posters/evil-dead-burn-2026.jpg",
+   "recap": "After her husband's abrupt death, Alice seeks solace with his remaining family — descendants of a leading researcher on demonic possession. As her in-laws transform one by one into creatures that feed on fear, she comes to discover that the vows she took in life survive even in death.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Evil_Dead_Burn",
+   "director": "Sébastien Vaniček",
+   "runtime": 110,
+   "trailer": "nMzhf6qYJ4I",
    "killCount": true
   },
   {
@@ -289,6 +434,11 @@ window.SURVEY = {
    "date": "2026-10-23",
    "official": 3.0,
    "poster": "assets/posters/evil-dead-ii-1987.jpg",
+   "recap": "Ash Williams and his girlfriend Linda find a log cabin in the woods with a voice recording from an archeologist who had recorded himself reciting ancient chants from \"The Book of the Dead.\" As they play the recording an evil power is unleashed taking over Linda's body.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Evil_Dead_II",
+   "director": "Sam Raimi",
+   "runtime": 84,
+   "trailer": "s7WNgzilRBw",
    "killCount": true
   },
   {
@@ -298,6 +448,11 @@ window.SURVEY = {
    "date": "2026-10-30",
    "official": 4.0,
    "poster": "assets/posters/passenger-2026.jpg",
+   "recap": "After a young couple witnesses a gruesome highway accident, they soon realize they did not leave the crash scene alone, as a demonic presence called the Passenger that won't stop until it claims them both turns their van life adventure into a nightmare.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Passenger_%282026_film%29",
+   "director": "André Øvredal",
+   "runtime": 94,
+   "trailer": "eNIn8kW1kyE",
    "killCount": true
   },
   {
@@ -307,6 +462,11 @@ window.SURVEY = {
    "date": "2026-11-06",
    "official": 4.0,
    "poster": "assets/posters/v-h-s-mixtape-2026.jpg",
+   "recap": "V/H/S/MIXTAPE cranks the volume on horror with a blood-soaked collection of cursed music videos, terrifying performances, and found footage. Press play.",
+   "wikipedia": "https://en.wikipedia.org/wiki/V/H/S/Mixtape",
+   "director": "David Moreau & Renee Zhan & RZA & Ernest R. Dickerson & Flying Lotus & Tobias Forge",
+   "runtime": 98,
+   "trailer": "GrIouRKyPDw",
    "killCount": false
   },
   {
@@ -316,6 +476,11 @@ window.SURVEY = {
    "date": "2026-11-13",
    "official": 3.5,
    "poster": "assets/posters/jackass-best-and-last-2026.jpg",
+   "recap": "The fifth and final installment to Jackass franchise where the crew go on one last insane crusade.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Jackass%3A_Best_and_Last",
+   "director": "Jeff Tremaine",
+   "runtime": 95,
+   "trailer": "sNwzFhGwA94",
    "killCount": true
   },
   {
@@ -325,6 +490,11 @@ window.SURVEY = {
    "date": "2026-11-27",
    "official": 5.0,
    "poster": "assets/posters/resident-evil-2026.jpg",
+   "recap": "Medical courier Bryan unwittingly finds himself fighting for survival as one fateful, horrifying night collapses around him in chaos.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Resident_Evil_%282026_film%29",
+   "director": "Zach Cregger",
+   "runtime": 94,
+   "trailer": "SJPu1spHqfk",
    "killCount": false
   },
   {
@@ -334,6 +504,11 @@ window.SURVEY = {
    "date": "2026-12-04",
    "official": 3.5,
    "poster": null,
+   "recap": "Milk & Serial is a 2024 American found footage slasher film written and directed by Curry Barker, in his directorial debut. It stars Barker and Cooper Tomlinson, the comedy duo from YouTube sketch comedy channel \"that's a bad idea\".",
+   "wikipedia": "https://en.wikipedia.org/wiki/Milk_%26_Serial",
+   "director": "Curry Barker",
+   "runtime": 90,
+   "trailer": null,
    "killCount": true
   },
   {
@@ -343,6 +518,11 @@ window.SURVEY = {
    "date": "2026-12-11",
    "official": 3.0,
    "poster": "assets/posters/the-mortuary-assistant-2026.jpg",
+   "recap": "Rebecca Owens, a recent mortuary science graduate takes a night shift job at River Fields Mortuary. Initially, the job seems straightforward — embalming bodies, completing paperwork, and keeping things tidy.",
+   "wikipedia": "https://en.wikipedia.org/wiki/The_Mortuary_Assistant_%28film%29",
+   "director": "Jeremiah Kipp",
+   "runtime": 91,
+   "trailer": "YtY6JoPX5MU",
    "killCount": true
   }
  ],

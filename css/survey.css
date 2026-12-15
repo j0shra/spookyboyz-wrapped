@@ -82,3 +82,18 @@ body.survey-page { overflow: auto; height: auto; min-height: 100%; }
 }
 .sv-code { width: 100%; font: 1rem/1.3 'VT323', monospace; background: #000; color: #7cff6b; border: 1px solid rgba(255,255,255,.25); padding: .7rem; word-break: break-all; resize: none; margin: .4rem 0 1rem; }
 .sv-msg.ok { color: #7cff6b; }
+
+/* ---- Jog my memory ---- */
+.sv-jog { margin: -.3rem 0 .8rem; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.03); }
+.sv-jog summary { cursor: pointer; padding: .45rem .7rem; font-size: .95rem; color: var(--tape, #ffd23f); list-style: none; user-select: none; }
+.sv-jog summary::-webkit-details-marker { display: none; }
+.sv-jog summary::after { content: ' ▸'; } .sv-jog[open] summary::after { content: ' ▾'; }
+.sv-jog-body { padding: 0 .8rem .8rem; }
+.sv-tldr { margin: .2rem 0 .5rem; line-height: 1.45; }
+.sv-tldr b { font-family: var(--mono, monospace); color: var(--red, #ff2e3a); margin-right: .3rem; }
+.sv-jog-body .dim { margin: 0 0 .6rem; font-size: .9rem; }
+.sv-jog-links { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; align-items: center; font-size: .95rem; }
+.sv-jog-links a { color: var(--ink, #f3ecdf); }
+.sv-btn { font: inherit; cursor: pointer; padding: .4rem .8rem; background: var(--red, #ff2e3a); color: #fff; border: 0; }
+.sv-trailer { margin-top: .8rem; aspect-ratio: 16 / 9; background: #000; }
+.sv-trailer iframe { width: 100%; height: 100%; border: 0; display: block; }

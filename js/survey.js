@@ -67,6 +67,22 @@
         <button type="button" class="half r" data-v="${i}" aria-label="${i} stars"></button></span>`).join('')}
       <span class="rate-val"></span></div>`;
   }
+  // "Jog my memory": a short recap, a Wikipedia link and the trailer, for films nobody remembers.
+  function jog(f) {
+    if (!f.recap && !f.wikipedia && !f.trailer) return '';
+    const facts = [f.director && f.director !== 'Unknown' ? `Directed by ${esc(f.director)}` : '', f.runtime ? `${f.runtime} min` : ''].filter(Boolean).join(' · ');
+    return `<details class="sv-jog"><summary>🧠 Jog my memory</summary>
+      <div class="sv-jog-body">
+        ${f.recap ? `<p class="sv-tldr"><b>TL;DR</b> ${esc(f.recap)}</p>` : ''}
+        ${facts ? `<p class="dim">${facts}</p>` : ''}
+        <div class="sv-jog-links">
+          ${f.trailer ? `<button type="button" class="sv-btn sv-play" data-yt="${esc(f.trailer)}">▶ Play the trailer</button>
+            <a href="https://www.youtube.com/watch?v=${encodeURIComponent(f.trailer)}" target="_blank" rel="noopener">Open on YouTube ↗</a>` : ''}
+          ${f.wikipedia ? `<a href="${esc(f.wikipedia)}" target="_blank" rel="noopener">Wikipedia ↗ <span class="dim">(spoilers)</span></a>` : ''}
+        </div>
+        <div class="sv-trailer" hidden></div>
+      </div></details>`;
+  }
   function filmCard(f, i) {
     return `<article class="sv-film" id="film-${f.slug}" data-slug="${f.slug}">
       ${posterMini(f)}
@@ -74,6 +90,7 @@
         <div class="sv-num">TAPE ${String(i + 1).padStart(2, '0')}</div>
         <h3>${esc(f.title)} <span class="dim">${f.year}</span></h3>
         <div class="sv-meta">Watched ${day(f.date)} · the night’s verdict <span class="stars">${stars(f.official)}</span> ${f.official.toFixed(1)}</div>
+        ${jog(f)}
         <div class="sv-rate-row">${rater(f)}
           <label class="sv-skip"><input type="checkbox" class="seen-off"> Didn’t see it</label></div>
         <div class="sv-extra">
@@ -148,6 +165,17 @@
   function onClick(e) {
     if (e.target.closest('.sv-switch')) { teardown(); return renderWho(); }
     if (e.target.closest('.sv-seal')) return seal();
+    const play = e.target.closest('.sv-play');
+    if (play) {
+      // Only one trailer plays at a time.
+      document.querySelectorAll('.sv-trailer:not([hidden])').forEach(t => { t.hidden = true; t.innerHTML = ''; t.closest('.sv-jog').querySelector('.sv-play').textContent = '▶ Play the trailer'; });
+      const box = play.closest('.sv-jog').querySelector('.sv-trailer');
+      if (play.dataset.on === '1') { play.dataset.on = ''; return; }
+      document.querySelectorAll('.sv-play').forEach(b => (b.dataset.on = ''));
+      box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(play.dataset.yt)}?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Trailer"></iframe>`;
+      box.hidden = false; play.dataset.on = '1'; play.textContent = '■ Stop the trailer';
+      return;
+    }
     const jump = e.target.closest('[data-jump]');
     if (jump) { document.getElementById(`film-${jump.dataset.jump}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const half = e.target.closest('.half');
