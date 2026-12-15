@@ -145,9 +145,9 @@
       ${S.awards && S.awards.length ? `<section class="sv-awards">
         <div class="kicker">And now</div><h2>The Spookies</h2>
         <p class="lede">One pick per award. Ballots are revealed one by one on the night.</p>
-        ${S.awards.map((a, i) => `<label class="sv-award"><span><b>${esc(a.category)}</b><span class="dim">${esc(a.blurb)}</span></span>
+        ${S.awards.map((a, i) => `<label class="sv-award"><span><b>${esc(a.category)}</b><span class="dim">${esc(a.blurb)}</span>${a.note ? `<span class="sv-award-note">${esc(a.note)}</span>` : ''}</span>
           <select data-award="${esc(a.category)}"><option value="">Pick a film…</option>
-          ${[...films].sort((x, y) => x.title.localeCompare(y.title)).map(f => `<option value="${f.slug}">${esc(f.title)} (${f.year})</option>`).join('')}</select></label>`).join('')}
+          ${[...films].filter(f => !(a.exclude || []).includes(f.slug)).sort((x, y) => x.title.localeCompare(y.title)).map(f => `<option value="${f.slug}">${esc(f.title)} (${f.year})</option>`).join('')}</select></label>`).join('')}
       </section>` : ''}
       <section class="sv-submit">
         <div class="sv-missing"></div>

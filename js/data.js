@@ -2477,6 +2477,10 @@ window.WRAPPED = {
   {
    "category": "Erase From Memory",
    "blurb": "Two hours we're never getting back.",
+   "exclude": [
+    "the-yeti-2026"
+   ],
+   "note": "Except The Yeti. We've already been trying to delete that movie.",
    "ballots": {}
   },
   {

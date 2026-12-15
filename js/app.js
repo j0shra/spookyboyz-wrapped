@@ -710,7 +710,7 @@
       const w = a.winners;
       const n = a.ranked[0][1].length;
       add('THE SPOOKIES', `
-        <div class="center"><div class="kicker">And the Spookie goes to…</div><h2>${esc(a.category)}</h2><p class="lede">${esc(a.blurb)}</p></div>
+        <div class="center"><div class="kicker">And the Spookie goes to…</div><h2>${esc(a.category)}</h2><p class="lede">${esc(a.blurb)}</p>${a.note ? `<p class="dim">${esc(a.note)}</p>` : ''}</div>
         <div class="ballots">${cards}</div>
         <div class="winner" data-step="${step + 1}">${prow(w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).filter(Boolean), 'center')}<div class="trophy">🏆</div>
           <h2>${w.map(x => esc(x.title)).join(' & ')}</h2>
