@@ -459,3 +459,54 @@ ul.plain li { display: flex; gap: .8rem; align-items: center; }
 .chain .person .face { width: 4rem; height: 4rem; }
 .chain .person b { color: var(--tape); font-size: .9rem; }
 .chain .arrow { font-family: var(--head); color: var(--red); font-size: 1.6rem; line-height: 1; }
+
+/* ---- Leader countdown ---- */
+.leader { display: flex; flex-direction: column; align-items: center; gap: 1.6rem; }
+.lc-screen { position: relative; width: min(60vh, 70vw); aspect-ratio: 4 / 3; background: #111; border: 4px solid var(--ink); overflow: hidden; box-shadow: 12px 12px 0 var(--blood); }
+.lc-poster { position: absolute; inset: 0; background: center / cover no-repeat; filter: grayscale(.4) contrast(1.15) brightness(.8); }
+.leader.rolling .lc-poster { animation: flick .23s steps(2) infinite; }
+@keyframes flick { 50% { filter: grayscale(.2) contrast(1.35) brightness(1); } }
+.lc-sweep { position: absolute; inset: -50%; background: conic-gradient(from 0deg, rgba(255,255,255,.28) 0 25%, transparent 25%); opacity: 0; }
+.leader.rolling .lc-sweep { opacity: 1; animation: sweep 1s linear infinite; }
+@keyframes sweep { to { transform: rotate(360deg); } }
+.lc-ring { position: absolute; inset: 0; display: grid; place-items: center; }
+.lc-ring::before, .lc-ring::after { content: ''; position: absolute; border: 4px solid rgba(255,255,255,.85); border-radius: 50%; }
+.lc-ring::before { width: 64%; aspect-ratio: 1; } .lc-ring::after { width: 52%; aspect-ratio: 1; }
+.lc-num { font-family: var(--head); font-size: clamp(6rem, 22vh, 14rem); color: #fff; text-shadow: 0 0 24px rgba(0,0,0,.9); z-index: 1; }
+.leader:not(.rolling) .lc-num { opacity: .35; }
+.leader.rolling .lc-press { visibility: hidden; }
+.lc-go { display: none; }
+#muteTag { font-family: var(--mono); color: var(--dim); }
+
+/* ---- Mood by month ---- */
+.mood { display: grid; grid-template-columns: repeat(12, 1fr); gap: .6rem; align-items: end; margin-top: 1.4rem; }
+.mcol { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.mbar { width: 100%; height: 34vh; display: flex; align-items: flex-end; position: relative; background: rgba(255,255,255,.04); }
+.mbar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--tape); opacity: .75; transition: height .9s cubic-bezier(.2,.8,.2,1); }
+.mcol.on .mbar::before { height: var(--h); }
+.mcol.best .mbar::before { background: var(--up); opacity: 1; } .mcol.worst .mbar::before { background: var(--red); opacity: 1; }
+.mbar b { position: relative; width: 100%; text-align: center; font-family: var(--mono); font-size: 1.4rem; padding-bottom: .3rem; }
+.mname { font-family: var(--mono); color: var(--dim); font-size: 1.2rem; }
+.mposts { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 2.6rem; }
+.mposts .pxs { width: 1.3rem; box-shadow: none; }
+
+/* ---- Fresh vs. vintage ---- */
+.ages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; margin-top: 1.4rem; }
+.agecard .num { font-family: var(--head); font-size: clamp(3rem, 7vw, 5.5rem); line-height: 1; margin-top: .4rem; }
+.agecard.win { border-color: var(--tape); box-shadow: 0 0 0 2px var(--tape); }
+.agecard.win .num { color: var(--tape); }
+
+/* ---- Hot takes ---- */
+.takes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 2rem; margin-top: 1.2rem; }
+.take { display: flex; gap: 1rem; align-items: flex-start; border-left: 5px solid var(--c); padding-left: 1rem; }
+.take q { font-size: clamp(1.1rem, 1.8vw, 1.6rem); font-weight: 600; line-height: 1.25; display: block; }
+.take .meta { color: var(--dim); margin-top: .4rem; font-size: 1rem; }
+.film-side .takecard q { display: block; font-size: 1.15rem; margin: .2rem 0 .1rem; }
+
+/* ---- Share cards ---- */
+.btnrow.share { margin-top: 1rem; align-items: center; flex-wrap: wrap; justify-content: center; }
+.btnrow.share .btn[style] { border-color: var(--c); color: var(--c); }
+#cardbox { position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.9); display: grid; place-items: center; }
+#cardbox[hidden] { display: none; }
+#cardbox .cb-inner { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+#cardbox img { height: min(80vh, 1350px); aspect-ratio: 4 / 5; box-shadow: 0 20px 60px rgba(0,0,0,.8); }

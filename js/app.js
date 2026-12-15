@@ -37,7 +37,7 @@
   const slides = [];
   // bg: { film, video } puts the film's backdrop (and optionally its muted trailer) behind the slide;
   // { wall: films } puts a poster mosaic there. The film in bg is also what T plays.
-  const add = (chapter, html, cls = '', bg = null) => slides.push({ chapter, html, cls, bg });
+  const add = (chapter, html, cls = '', bg = null, hooks = {}) => slides.push({ chapter, html, cls, bg, ...hooks });
   const reel = (n, title, lede, bg) => add(`REEL ${n}`, `
     <div class="reel"><div class="kicker">Reel ${n}</div><h2 class="chroma">${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}
     ${bg && bg.film && bg.video ? `<div class="now-showing">NOW SHOWING: ${esc(bg.film.title)}</div>` : ''}</div>`, 'center', bg);
@@ -50,6 +50,34 @@
       ? `<iframe src="${ytSrc(f.trailer.key, false)}" allow="autoplay; encrypted-media" tabindex="-1" title=""></iframe>` : '';
     return `<div class="slide-bg ${vid ? 'video' : ''}" aria-hidden="true" style="--bd:${cssUrl(f.backdrop || f.poster || '')}">${vid}</div>`;
   };
+
+  // Warm the cache so the countdown's posters are on screen, not loading, when they flash by.
+  const leaderPosters = S.films.filter(f => f.poster).map(f => f.poster).sort(() => Math.random() - 0.5);
+  leaderPosters.forEach(src => { const im = new Image(); im.src = src; });
+  // Leader: press once and a film-leader countdown flashes every poster of the year, then rolls into the title.
+  add('', `
+    <div class="leader">
+      <div class="lc-screen"><div class="lc-poster"></div><div class="lc-sweep"></div>
+        <div class="lc-ring"><span class="lc-num">10</span></div></div>
+      <div class="lc-press blink">PRESS ► TO ROLL TAPE</div>
+      <i data-step="1" class="lc-go"></i>
+    </div>`, 'center leader-slide', null, {
+    onStep(st, live) {
+      if (st < 1 || !live) return;
+      const posters = leaderPosters;
+      const box = stage.querySelector('.lc-poster'), num = stage.querySelector('.lc-num');
+      stage.querySelector('.leader').classList.add('rolling');
+      const t0 = performance.now(), total = 10000;
+      let last = -1, pi = 0;
+      const timer = setInterval(() => {
+        const el = performance.now() - t0, left = Math.ceil((total - el) / 1000);
+        box.style.backgroundImage = `url('${posters[pi++ % posters.length]}')`;
+        if (left !== last) { last = left; num.textContent = Math.max(left, 1); sfx.leader(left); }
+        if (el >= total) { clearInterval(timer); slideCleanup = null; render(cur + 1); sfx.sting(); }
+      }, 230);
+      slideCleanup = () => clearInterval(timer);
+    },
+  });
 
   // Title
   add('', `
@@ -91,6 +119,34 @@
     <div class="months" data-step="1">${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map(m => `<span>${m}</span>`).join('')}</div>
     <p class="lede" data-step="2">${52 - Y.weeks.length} weeks off. October? <b style="color:#ff8a1f">${octWeeks} for ${octWeeks}.</b> We are professionals.</p>`);
 
+  // Mood by month: the average score of each month's films.
+  {
+    const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const months = MN.map((name, i) => {
+      const list = S.films.filter(f => f.date.getMonth() === i);
+      return { name, i, list, avg: list.length ? list.reduce((t, f) => t + f.official, 0) / list.length : null };
+    });
+    const rated = months.filter(m => m.list.length);
+    if (rated.length >= 4) {
+      const best = [...rated].sort((a, b) => b.avg - a.avg || b.list.length - a.list.length)[0];
+      const worst = [...rated].sort((a, b) => a.avg - b.avg || b.list.length - a.list.length)[0];
+      const oct = months[9];
+      const yearAvg = S.films.reduce((t, f) => t + f.official, 0) / S.films.length;
+      add('THE YEAR', `
+        <div class="kicker">Mood ring</div>
+        <h2>How each month treated us</h2>
+        <div class="mood">${months.map(m => `
+          <div class="mcol ${m === best ? 'best' : m === worst ? 'worst' : ''}" data-step="1">
+            <div class="mbar" style="--h:${m.avg ? Math.max(4, ((m.avg - 2) / 3) * 100) : 0}%"><b>${m.avg ? m.avg.toFixed(1) : '—'}</b></div>
+            <span class="mname">${m.name}</span>
+            <div class="mposts">${m.list.map(f => pimg(f, 'pxs')).join('')}</div>
+          </div>`).join('')}</div>
+        <p class="dim small" data-step="1">Bars start at 2★ so the gaps show.</p>
+        <p class="lede" data-step="2">Best month: <b class="up">${best.name}</b> (${best.avg.toFixed(2)}★). Worst: <b class="down">${worst.name}</b> (${worst.avg.toFixed(2)}★).
+          ${oct.avg == null ? '' : oct.avg >= yearAvg + 0.1 ? ` October came through at ${oct.avg.toFixed(2)}★.` : oct.avg > yearAvg - 0.1 ? ` October held steady at ${oct.avg.toFixed(2)}★, right on our average.` : ` October? ${oct.avg.toFixed(2)}★, below our ${yearAvg.toFixed(2)} average. Spooky season let us down.`}</p>`);
+    }
+  }
+
   const barList = (rows, max, filmsFor) => rows.map(([k, v], i) =>
     `<div class="bar ${filmsFor ? 'withp' : ''}" data-step="${i + 1}" style="--w:${(v / max) * 100}%"><span>${esc(k)}</span><div class="track"><div class="fill"></div>${filmsFor ? `<div class="pstrip">${filmsFor(k).slice(0, 12).map(f => pimg(f, 'pxs')).join('')}</div>` : ''}</div><span class="val">${v}</span></div>`).join('');
   add('THE YEAR', `
@@ -106,6 +162,31 @@
     <h2>Decades raided</h2>
     <div class="bars">${barList(Y.decades, maxDec, k => S.films.filter(f => `${Math.floor(f.year / 10) * 10}s` === k))}</div>
     <p class="lede" data-step="${Y.decades.length + 1}">Most-booked director${dirTied.length > 1 ? 's' : ''}: <b>${dirTied.map(esc).join(', ')}</b> (${topDir[1]} films${dirTied.length > 1 ? ' each' : ''}).</p>`);
+
+  // Fresh vs. vintage: do new releases beat the classics?
+  {
+    const ages = [
+      { name: 'Fresh', blurb: `released ${S.year - 1}–${S.year}`, test: f => S.year - f.year <= 1 },
+      { name: 'Recent', blurb: `${S.year - 10}–${S.year - 2}`, test: f => S.year - f.year >= 2 && S.year - f.year <= 10 },
+      { name: 'Vintage', blurb: `before ${S.year - 10}`, test: f => S.year - f.year > 10 },
+    ].map(a => { const list = S.films.filter(a.test); return { ...a, list, avg: list.length ? list.reduce((t, f) => t + f.official, 0) / list.length : null }; })
+      .filter(a => a.list.length);
+    if (ages.length >= 2) {
+      const win = [...ages].sort((a, b) => b.avg - a.avg)[0];
+      add('THE YEAR', `
+        <div class="kicker">Fresh vs. vintage</div>
+        <h2>New blood or old classics?</h2>
+        <div class="ages">${ages.map((a, i) => `
+          <div class="card agecard ${a === win ? 'win' : ''}" data-step="${i + 1}">
+            <div class="kicker">${a.name} <span class="dim">· ${a.blurb}</span></div>
+            <div class="num">${a.avg.toFixed(2)}<span class="dim">★</span></div>
+            <div class="dim">${a.list.length} film${a.list.length > 1 ? 's' : ''}</div>
+            <div class="prow sm">${[...a.list].sort((x, y) => y.official - x.official).slice(0, 8).map(f => pimg(f, 'pmd')).join('')}</div>
+          </div>`).join('')}</div>
+        <p class="lede" data-step="${ages.length + 1}">${win.name === 'Fresh' ? 'We like it fresh out of the theater.' : win.name === 'Vintage' ? 'They really don’t make them like they used to.' : 'The sweet spot: old enough to be cult, young enough to be good.'}
+          ${ages[0].name === 'Fresh' ? `<span class="dim">${Math.round((ages[0].list.length / S.films.length) * 100)}% of our year was brand new.</span>` : ''}</p>`);
+    }
+  }
 
   // ---- Previously on: this year vs. last year's Letterboxd ----
   const PV = S.prev;
@@ -584,6 +665,24 @@
       <div class="card withp" data-step="3">${pimg(B.dud, 'pcard')}<div class="kicker">Unanimous dud</div><h3>${fl(B.dud)}</h3><p class="meta">Nobody went above ${B.dud.max.toFixed(1)}. ${votesLine(B.dud)}</p></div>
     </div>`);
 
+  // Hot takes: ballot one-liners, spiciest first (furthest from the night's verdict).
+  const takes = S.films.flatMap(f => Object.entries(f.quotes || {}).filter(([id, q]) => q && id in f.votes)
+    .map(([id, q]) => ({ f, id, q, v: f.votes[id], spice: Math.abs(f.votes[id] - f.official) })))
+    .sort((a, b) => b.spice - a.spice);
+  if (takes.length) {
+    const hot = takes.slice(0, 6);
+    add('THE BOYZ', `
+      <div class="kicker">Defend your score</div>
+      <h2>Hot takes</h2>
+      <div class="takes">${hot.map((t, i) => `
+        <div class="take" data-step="${i + 1}" style="--c:${M(t.id) ? M(t.id).color : '#fff'}">
+          ${pimg(t.f, 'pth')}
+          <div><q>${esc(t.q)}</q>
+          <div class="meta">${who(t.id)} on <b>${fl(t.f)}</b> · gave it ${t.v.toFixed(1)} ${chg(t.v - t.f.official)}</div></div>
+        </div>`).join('')}</div>
+      <p class="lede" data-step="${hot.length + 1}">Spiciest take of the year: ${who(hot[0].id)}, ${hot[0].spice.toFixed(1)} stars away from the room on <b>${esc(hot[0].f.title)}</b>.</p>`);
+  }
+
   } // end READY
 
   // ---- Reel 5: the spookies
@@ -647,19 +746,44 @@
       <p class="lede">See you next Friday. Same couch. New nightmare.</p>
       ${S.films.some(f => f.tmdbId) ? '<p class="dim small">Film data and artwork from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>' : ''}
       <div class="btnrow"><button class="btn" data-act="court">⚖ Open the Courtroom</button><button class="btn" data-act="rewind">⏪ Rewind</button></div>
+      <div class="btnrow share"><span class="dim">Wrapped cards for the group chat:</span>
+        <button class="btn small" data-act="card" data-who="">📸 Group</button>
+        ${S.members.filter(m => m.attended).map(m => `<button class="btn small" data-act="card" data-who="${esc(m.id)}" style="--c:${m.color}">📸 ${esc(m.name)}</button>`).join('')}</div>
     </div>`, 'center', { wall: S.films });
 
   // ---------- Sound (WebAudio, no files) ----------
   let ctx;
+  let muted = localStorage.getItem('spookyboyz-muted') === '1';
   const audio = () => (ctx = ctx || new (window.AudioContext || window.webkitAudioContext)());
-  function tone(freq, dur, type = 'square', vol = 0.06, slideTo) {
-    const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+  function tone(freq, dur, type = 'square', vol = 0.06, slideTo, delay = 0) {
+    if (muted) return;
+    const a = audio(), o = a.createOscillator(), g = a.createGain(), t = a.currentTime + delay;
     o.type = type; o.frequency.setValueAtTime(freq, t);
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.02, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  // A short horror-synth stinger: low drone, a minor arpeggio through a closing filter, and a sub hit.
+  function sting() {
+    if (muted) return;
+    const a = audio(), t = a.currentTime, f = a.createBiquadFilter(), g = a.createGain();
+    f.type = 'lowpass'; f.Q.value = 8; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(300, t + 2.2);
+    g.gain.value = 0.5; f.connect(g).connect(a.destination);
+    const note = (hz, at, dur, type = 'sawtooth', vol = 0.06) => {
+      [0, 7].forEach(cents => {
+        const o = a.createOscillator(), og = a.createGain();
+        o.type = type; o.frequency.value = hz; o.detune.value = cents;
+        og.gain.setValueAtTime(0.0001, t + at); og.gain.exponentialRampToValueAtTime(vol, t + at + 0.03); og.gain.exponentialRampToValueAtTime(0.0001, t + at + dur);
+        o.connect(og).connect(f); o.start(t + at); o.stop(t + at + dur + 0.05);
+      });
+    };
+    note(55, 0, 2.4, 'sawtooth', 0.09);                      // A1 drone
+    [220, 261.6, 329.6, 415.3].forEach((hz, i) => note(hz, 0.12 + i * 0.16, 0.9)); // A C E G#: minor with a sour top
+    tone(60, 0.6, 'sine', 0.5, 30);                          // sub hit
+    noise(0.35, 0.12, 900);
   }
   function noise(dur, vol = 0.15, freq = 800) {
+    if (muted) return;
     const a = audio(), n = a.sampleRate * dur, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
@@ -671,6 +795,9 @@
     tick: () => tone(880, 0.05, 'square', 0.03),
     flip: () => tone(320, 0.12, 'triangle', 0.08, 720),
     stamp: () => { tone(70, 0.35, 'sine', 0.4, 35); noise(0.25, 0.3, 500); },
+    sting,
+    // Film-leader countdown: a soft tick each second, the classic 1 kHz pop on "2".
+    leader: n => (n === 2 ? tone(1000, 0.09, 'sine', 0.25) : n > 0 ? tone(600, 0.04, 'square', 0.04) : null),
     objection: () => { [220, 277, 330].forEach(f => tone(f, 0.7, 'sawtooth', 0.07, f * 0.7)); noise(0.3, 0.2, 2000); },
   };
 
@@ -679,7 +806,9 @@
   let cur = 0, step = 0;
   const maxStep = () => Math.max(0, ...[...stage.querySelectorAll('[data-step]')].map(e => +e.dataset.step));
 
+  let slideCleanup = null;
   function render(i, atEnd = false) {
+    if (slideCleanup) { slideCleanup(); slideCleanup = null; }
     cur = Math.max(0, Math.min(slides.length - 1, i));
     const s = slides[cur];
     closeTrailer();
@@ -719,7 +848,8 @@
         if (!on && playing) e.innerHTML = '';
       }
     });
-    if (withSound && newest) {
+    if (slides[cur].onStep) slides[cur].onStep(step, withSound);
+    if (withSound && newest && !slides[cur].onStep) {
       if (newest.classList.contains('stamp')) { sfx.stamp(); shake(); }
       else if (newest.classList.contains('flip')) sfx.flip();
       else sfx.tick();
@@ -727,7 +857,7 @@
   }
   function next() {
     if (step < maxStep()) { step++; applySteps(true); }
-    else if (cur < slides.length - 1) { render(cur + 1); sfx.clunk(); }
+    else if (cur < slides.length - 1) { render(cur + 1); /^REEL /.test(slides[cur].chapter) ? sfx.sting() : sfx.clunk(); }
   }
   function prev() {
     if (step > 0) { step--; applySteps(false); }
@@ -895,6 +1025,8 @@
             ${scoreBar('Metacritic', f.metacritic, 100, f.metacritic, '#7cff6b')}
             <p class="dim small">Ranked #${f.recountPos} of ${S.films.length} after the recount (was #${f.officialPos}). Vote spread ±${f.spread.toFixed(2)}.</p>
           </section>
+          ${Object.values(f.quotes || {}).some(Boolean) ? `<section class="card takecard"><div class="kicker">Hot takes</div>
+            ${Object.entries(f.quotes).filter(([, q]) => q).map(([id, q]) => `<div><q>${esc(q)}</q><div class="dim small">${who(id)}${id in f.votes ? `, ${f.votes[id].toFixed(1)}★` : ''}</div></div>`).join('')}</section>` : ''}
           ${typeof f.kills === 'number' ? `<section class="card"><div class="kicker">Body count</div>
             <div class="film-facts">
               <div><b class="red">${f.kills}</b><span>KILLS${f.killSource === 'group estimate' ? ' (EST)' : ''}</span></div>
@@ -942,6 +1074,8 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (!tvEl.hidden && (k === 't' || k === 'T' || k === 'Escape')) return closeTrailer();
+    if (k === 'm' || k === 'M') { muted = !muted; localStorage.setItem('spookyboyz-muted', muted ? '1' : '0'); $('#muteTag').hidden = !muted; return; }
+    if (!cardEl.hidden) { if (k === 'Escape') closeCard(); return; }
     if (k === 'o' || k === 'O') return objection();
     if (!filmEl.hidden) {
       const i = S.films.indexOf(filmCur);
@@ -974,7 +1108,10 @@
   });
   stage.addEventListener('click', e => {
     const act = e.target.closest('[data-act]');
-    if (act) { act.dataset.act === 'court' ? toggleCourt(true) : render(0); return; }
+    if (act) {
+      if (act.dataset.act === 'card') return void openCard(act.dataset.who);
+      act.dataset.act === 'court' ? toggleCourt(true) : render(0); return;
+    }
     if (e.target.closest('a, button')) return;
     (e.clientX < window.innerWidth * 0.3 ? prev : next)();
   });
@@ -1014,6 +1151,83 @@
   });
   document.addEventListener('mousemove', e => { if (hovered && !card.hidden) moveCard(e.clientX, e.clientY); });
   document.addEventListener('keydown', () => { card.hidden = true; hovered = null; }, true);
+
+  // ---------- Share cards: a 1080×1350 PNG per person (and one for the group) ----------
+  const cardEl = document.createElement('div');
+  cardEl.id = 'cardbox'; cardEl.hidden = true;
+  document.body.appendChild(cardEl);
+  function closeCard() { cardEl.hidden = true; cardEl.innerHTML = ''; }
+  cardEl.addEventListener('click', e => { if (e.target === cardEl || e.target.closest('[data-close]')) closeCard(); });
+  const loadImg = src => new Promise(res => { if (!src) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+  async function drawCard(memberId) {
+    await Promise.all(['80px Anton', '40px VT323', '600 30px Inter', '800 30px Inter'].map(f => document.fonts.load(f).catch(() => null)));
+    const W = 1080, H = 1350, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const m = memberId ? S.members.find(x => x.id === memberId) : null;
+    const accent = m ? m.color : '#ff2e3a';
+    // background: dark, a scanline wash, an accent glow
+    g.fillStyle = '#0b0710'; g.fillRect(0, 0, W, H);
+    const glow = g.createRadialGradient(W * 0.8, 120, 50, W * 0.8, 120, 900);
+    glow.addColorStop(0, accent + '55'); glow.addColorStop(1, 'transparent');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,255,255,.025)'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+    const text = (t, x, y, font, color = '#f3ecdf', align = 'left', max) => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y, max); };
+    const poster = async (f, x, y, w) => {
+      const im = await loadImg(f && f.poster); const h = w * 1.5;
+      if (im) g.drawImage(im, x, y, w, h); else { g.fillStyle = '#222'; g.fillRect(x, y, w, h); }
+      g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3; g.strokeRect(x, y, w, h);
+    };
+    text(`${S.group.toUpperCase()} WRAPPED ${S.year}`, 70, 110, '44px VT323', '#ffd23f');
+    text(m ? m.name.toUpperCase() : 'THE GROUP', 70, 215, '120px Anton', accent, 'left', 940);
+    if (m && m.archetype) text(m.archetype.title.toUpperCase(), 70, 285, '58px Anton', '#f3ecdf', 'left', 940);
+    else text(`${S.films.length} FILMS. ${D.members.length} BOYZ.`, 70, 285, '58px Anton', '#f3ecdf', 'left', 940);
+    const statsRow = (items, y) => items.forEach(([big, small], i) => {
+      const x = 70 + i * 320;
+      text(big, x, y, '96px Anton', '#f3ecdf'); text(small.toUpperCase(), x, y + 44, '34px VT323', '#a89fb0', 'left', 290);
+    });
+    if (m) {
+      const mine = S.films.filter(f => m.id in f.votes);
+      const ranked = [...mine].sort((a, b) => b.votes[m.id] - a.votes[m.id] || b.official - a.official);
+      const top = ranked[0], low = ranked[ranked.length - 1];
+      const pair = S.boyz && S.boyz.pairs.filter(p => p.a.id === m.id || p.b.id === m.id).sort((a, b) => a.gap - b.gap)[0];
+      statsRow([[String(mine.length), 'films re-scored'], [`${m.avgVote.toFixed(2)}★`, 'average score'], [String(m.fives), 'perfect fives']], 430);
+      text('YOUR #1', 70, 560, '40px VT323', '#ffd23f'); await poster(top, 70, 580, 300);
+      text(top.title.toUpperCase(), 70, 1040, '44px Anton', '#f3ecdf', 'left', 300); text(`${top.votes[m.id].toFixed(1)}★`, 70, 1090, '44px VT323', accent);
+      text('YOUR FLOOR', 560, 560, '40px VT323', '#ffd23f'); await poster(low, 560, 580, 300);
+      text(low.title.toUpperCase(), 560, 1040, '44px Anton', '#f3ecdf', 'left', 450); text(`${low.votes[m.id].toFixed(1)}★`, 560, 1090, '44px VT323', accent);
+      const other = pair ? (pair.a.id === m.id ? pair.b : pair.a) : null;
+      text(other ? `HORROR SOULMATE: ${other.name.toUpperCase()}` : '', 70, 1190, '52px Anton', '#f3ecdf', 'left', 940);
+      text(`Drifted ${m.drift.toFixed(2)}★ from the official verdicts`, 70, 1245, '600 32px Inter', '#a89fb0');
+    } else {
+      const Y = S.year_, fy = R.recountRank[0], bc = S.body && S.body.deadliest[0];
+      const avg = S.films.reduce((t, f) => t + f.official, 0) / S.films.length;
+      statsRow([[String(Y.nights), 'movie nights'], [`${Math.round(Y.minutes / 60)}h`, 'in the dark'], [`${avg.toFixed(2)}★`, 'average score']], 430);
+      text(READY ? 'FILM OF THE YEAR' : 'TOP OF THE PILE', 70, 560, '40px VT323', '#ffd23f'); await poster(fy, 70, 580, 300);
+      text(fy.title.toUpperCase(), 70, 1040, '44px Anton', '#f3ecdf', 'left', 300);
+      if (bc) { text('DEADLIEST NIGHT', 560, 560, '40px VT323', '#ffd23f'); await poster(bc, 560, 580, 300); text(bc.title.toUpperCase(), 560, 1040, '44px Anton', '#f3ecdf', 'left', 450); text(`${bc.kills} bodies`, 560, 1090, '44px VT323', '#ff2e3a'); }
+      // a strip of every poster along the bottom
+      const strip = S.films.filter(f => f.poster).slice(0, 12);
+      await Promise.all(strip.map((f, i) => poster(f, 70 + i * 79, 1150, 70)));
+    }
+    text('BE KIND, REWIND', W - 70, H - 30, '30px VT323', '#a89fb0', 'right');
+    return c;
+  }
+  async function openCard(memberId) {
+    cardEl.hidden = false;
+    cardEl.innerHTML = '<div class="cb-inner"><div class="dim">Printing your card…</div></div>';
+    const c = await drawCard(memberId);
+    const name = `spookyboyz-${S.year}-${memberId || 'group'}.png`;
+    const url = c.toDataURL('image/png');
+    cardEl.innerHTML = `<div class="cb-inner"><img src="${url}" alt="Wrapped card">
+      <div class="btnrow"><a class="btn" href="${url}" download="${name}">⬇ Download</a><button class="btn" data-share>📤 Share</button><button class="btn" data-close>✕ Close</button></div></div>`;
+    const share = cardEl.querySelector('[data-share]');
+    c.toBlob(blob => {
+      const file = new File([blob], name, { type: 'image/png' });
+      if (!(navigator.canShare && navigator.canShare({ files: [file] }))) { share.remove(); return; }
+      share.addEventListener('click', () => navigator.share({ files: [file], title: `${S.group} Wrapped ${S.year}` }).catch(() => null));
+    });
+  }
 
   // ---------- Boot ----------
   if (S.sample) $('#sampleTag').hidden = false;
