@@ -522,3 +522,7 @@ ul.plain li { display: flex; gap: .8rem; align-items: center; }
 #hovercard .hc-roles li img { width: 1.6rem; aspect-ratio: 2 / 3; object-fit: cover; flex: none; }
 #hovercard .hc-roles li.hl { color: var(--tape); }
 #hovercard .hc-roles i { font-style: normal; font-weight: 700; }
+
+/* ---------- Locked (before show night) ---------- */
+body.locked .hint, body.locked #chapter, body.locked #progress { display: none; }
+a.btn { color: var(--ink); text-decoration: none; display: inline-block; }

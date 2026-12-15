@@ -1,0 +1,37 @@
+// Keeps the show sealed until show night, so nobody who finds the site from the ballot spoils it for themselves.
+// Open the show once with ?unlock=<word> and this browser stays unlocked; ?lock locks it again.
+// Only the word's SHA-256 is stored here, so reading this file doesn't reveal it. This is a curtain, not a vault:
+// the files are still public on GitHub. It stops anyone wandering in, not anyone determined.
+(async () => {
+  const KEY_HASH = '4306d72f91c245c87a0216644afaabc343400f46d4243998c70d964f611a6dbb';
+  const STORE = 'spookyboyz-unlocked';
+  const q = new URLSearchParams(location.search);
+  const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
+    .map(b => b.toString(16).padStart(2, '0')).join('');
+  const clean = () => history.replaceState(null, '', location.pathname + location.hash);
+
+  if (q.has('lock')) { localStorage.removeItem(STORE); clean(); }
+  if (q.has('unlock')) {
+    try { if (await sha(q.get('unlock').trim().toLowerCase()) === KEY_HASH) localStorage.setItem(STORE, KEY_HASH); } catch { /* no crypto: stay locked */ }
+    clean();
+  }
+
+  if (localStorage.getItem(STORE) === KEY_HASH) {
+    // Load the show's data and code only now, in order.
+    for (const src of ['js/data.js', 'js/stats.js', 'js/app.js']) {
+      await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.body.appendChild(s); });
+    }
+    return;
+  }
+
+  document.title = 'Spookyboyz Wrapped · coming soon';
+  document.body.classList.add('locked');
+  document.getElementById('stage').innerHTML = `
+    <div class="slide center"><div class="title-card">
+      <div class="kicker">Spookyboyz Wrapped</div>
+      <h1 class="chroma">No tape<br>in the deck</h1>
+      <p class="lede">The show premieres on show night. No peeking: you’d only spoil it for yourself.</p>
+      <div class="btnrow"><a class="btn" href="survey.html">Back to your ballot ►</a></div>
+      <div class="blink" style="margin-top:2rem">PLEASE INSERT TAPE</div>
+    </div></div>`;
+})();
