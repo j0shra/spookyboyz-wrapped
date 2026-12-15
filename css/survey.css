@@ -1,5 +1,6 @@
 /* The Recount ballot (survey.html). Builds on style.css. */
-body.survey-page { overflow: auto; height: auto; min-height: 100%; }
+html.survey-html { overflow: auto; height: auto; }
+html:has(body.survey-page), body.survey-page { overflow: auto; height: auto; min-height: 100%; }
 #survey { max-width: 920px; margin: 0 auto; padding: 2rem 1.2rem 5rem; }
 .sv-who { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; }
 .sv-who h1, .sv-intro h1 { font-size: clamp(3rem, 10vw, 7rem); }
