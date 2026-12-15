@@ -210,7 +210,10 @@ function computeStats(D) {
     Object.entries(a.ballots).forEach(([id, t]) => { (tally[t] = tally[t] || []).push(id); });
     const ranked = Object.entries(tally).sort((x, y) => y[1].length - x[1].length);
     const top = ranked[0][1].length;
-    return { ...a, ranked, winners: ranked.filter(r => r[1].length === top).map(r => titleMap[r[0]] || { title: r[0] }) };
+    const win = ranked.filter(r => r[1].length === top);
+    return { ...a, ranked, winners: a.type === 'person'
+      ? win.map(r => ({ title: (mById[r[0]] || { name: r[0] }).name, member: mById[r[0]] }))
+      : win.map(r => titleMap[r[0]] || { title: r[0] }) };
   });
 
   // ---- Previously on: last year's Letterboxd films (scores only; no ballots) ----

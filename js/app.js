@@ -700,9 +700,11 @@
     reel(n++, 'The Spookies', 'Ballots were secret. Until now.', { wall: S.films });
     S.awards.forEach(a => {
       let step = 0;
+      const isPerson = a.type === 'person';
       const cards = D.members.map(m => {
-        const t = a.ballots[m.id];
-        if (!t) return '';
+        const raw = a.ballots[m.id];
+        if (!raw) return '';
+        const t = isPerson ? (M(raw) ? M(raw).name : raw) : raw;
         step++;
         return `<div class="vote" style="--c:${m.color}"><div class="name">${esc(m.name)}</div>
           <div class="flip" data-step="${step}"><div class="inner"><div class="face"><div class="score">${esc(t)}</div></div><div class="face back">?</div></div></div></div>`;
@@ -712,8 +714,8 @@
       add('THE SPOOKIES', `
         <div class="center"><div class="kicker">And the Spookie goes to…</div><h2>${esc(a.category)}</h2><p class="lede">${esc(a.blurb)}</p>${a.note ? `<p class="dim">${esc(a.note)}</p>` : ''}</div>
         <div class="ballots">${cards}</div>
-        <div class="winner" data-step="${step + 1}">${prow(w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).filter(Boolean), 'center')}<div class="trophy">🏆</div>
-          <h2>${w.map(x => esc(x.title)).join(' & ')}</h2>
+        <div class="winner" data-step="${step + 1}">${isPerson ? '' : prow(w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).filter(Boolean), 'center')}<div class="trophy">${isPerson ? '🍅' : '🏆'}</div>
+          <h2>${isPerson ? w.map(x => (x.member ? `<span style="color:${x.member.color}">${esc(x.title)}</span>` : esc(x.title))).join(' & ') : w.map(x => esc(x.title)).join(' & ')}</h2>
           <p class="dim">${w.length > 1 ? 'A tie' : ''} ${n} vote${n > 1 ? 's' : ''}</p></div>`);
     });
   }

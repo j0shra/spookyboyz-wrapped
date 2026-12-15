@@ -151,6 +151,7 @@ def main():
     for f in data["films"]:
         f["votes"], f["quotes"], f["killGuesses"] = {}, {}, {}
     award_names = {a["category"] for a in data.get("awards", [])}
+    person_awards = {a["category"] for a in data.get("awards", []) if a.get("type") == "person"}
     for a in data.get("awards", []):
         a["ballots"] = {}
 
@@ -181,7 +182,13 @@ def main():
             if isinstance(kg, int) and 0 <= kg <= 999:
                 film["killGuesses"][mid] = kg
         for cat, slug in (b.get("awards") or {}).items():
-            if cat not in award_names:
+            if cat in person_awards:
+                if slug in members:
+                    next(a for a in data["awards"] if a["category"] == cat)["ballots"][mid] = slug
+                    awards += 1
+                else:
+                    problems.append(f"{members[mid]['name']}: pick {slug!r} for {cat} isn't one of the group, ignored")
+            elif cat not in award_names:
                 problems.append(f"{members[mid]['name']}: award {cat!r} isn't in the data file, ignored")
             elif slug not in films:
                 problems.append(f"{members[mid]['name']}: award pick {slug!r} for {cat} isn't a known film, ignored")

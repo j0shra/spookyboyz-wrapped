@@ -550,6 +550,31 @@ window.SURVEY = {
   {
    "category": "Force On a Non-Horror Friend",
    "blurb": "The gateway drug."
+  },
+  {
+   "category": "Best Jump Scare",
+   "blurb": "The one that got all three of us."
+  },
+  {
+   "category": "Deserved to Die First",
+   "blurb": "The film with the character we were all rooting against."
+  },
+  {
+   "category": "Best Ending",
+   "blurb": "Stuck the landing."
+  },
+  {
+   "category": "Most Rewatchable",
+   "blurb": "We'd put it on again tonight."
+  },
+  {
+   "category": "I'd Die First in This One",
+   "blurb": "No chance. Not even past the opening scene."
+  },
+  {
+   "category": "Worst Pick of the Year",
+   "blurb": "Who brought the worst movie to the couch? Roast accordingly.",
+   "type": "person"
   }
  ]
 };
