@@ -6,15 +6,19 @@
   const CFG = window.SURVEY_CONFIG || {};
   const app = document.getElementById('survey');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const day = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const day = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(iso.startsWith(S.year) ? {} : { year: 'numeric' }) });
   const stars = r => { const f = Math.floor(r + 1e-9); return '★'.repeat(f) + (r - f >= 0.5 - 1e-9 ? '½' : ''); };
   const hue = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-  const films = [...S.films].sort((a, b) => a.date.localeCompare(b.date));
+  // extra.html sets SURVEY_ADDON: a short ballot for films added after people had sealed the full one.
+  const ADDON = !!window.SURVEY_ADDON;
+  const films = S.films.filter(f => !ADDON || f.addon).sort((a, b) => a.date.localeCompare(b.date));
   const norm = s => s.trim().toLowerCase();
 
   let me = null, ballot = null;
-  const storeKey = id => `spookyboyz-ballot-${S.year}-${id}`;
-  const load = id => { try { return JSON.parse(localStorage.getItem(storeKey(id))); } catch { return null; } };
+  const mainKey = id => `spookyboyz-ballot-${S.year}-${id}`;
+  const storeKey = id => mainKey(id) + (ADDON ? '-extra' : '');
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+  const load = id => read(storeKey(id));
   function save() {
     ballot.updatedAt = new Date().toISOString();
     try { localStorage.setItem(storeKey(me.id), JSON.stringify(ballot)); } catch { /* private mode: still works, just no autosave */ }
@@ -31,8 +35,10 @@
     app.innerHTML = `
       <section class="sv-who">
         <div class="kicker">${S.sample ? 'Sample data · ' : ''}Official ballot · ${esc(S.group)} ${S.year}</div>
-        <h1 class="chroma">The Recount</h1>
-        <p class="lede">On the night, we voted together. Now you re-score every film <b>alone</b>. Nobody sees your votes until show night.</p>
+        ${ADDON ? `<h1 class="chroma">Late tapes</h1>
+        <p class="lede">Our year really started last December, so <b>${films.length} films</b> were missing from your ballot. Score them now, and tell us if they change your Spookies. Takes two minutes.</p>`
+        : `<h1 class="chroma">The Recount</h1>
+        <p class="lede">On the night, we voted together. Now you re-score every film <b>alone</b>. Nobody sees your votes until show night.</p>`}
         <form class="sv-name" autocomplete="off">
           <label for="name">Type your name</label>
           <div class="row">
@@ -42,6 +48,7 @@
           <datalist id="members">${S.members.map(m => `<option value="${esc(m.name)}">`).join('')}</datalist>
           <p class="sv-msg">${esc(msg)}</p>
         </form>
+        ${ADDON ? '<p class="dim small">Haven’t sealed your main ballot yet? Skip this one: <a href="survey.html">the main ballot</a> has these films too.</p>' : ''}
       </section>`;
     app.querySelector('form').addEventListener('submit', e => {
       e.preventDefault();
@@ -124,6 +131,13 @@
     bar.querySelector('b').textContent = `${n} / ${films.length}`;
     bar.querySelector('i').style.width = `${(n / films.length) * 100}%`;
   }
+  // On the add-on, leaving an award alone keeps the sealed pick. If this browser has the full ballot, say what that pick was.
+  function blank(a, otherwise) {
+    if (!ADDON) return otherwise;
+    const pick = ((read(mainKey(me.id)) || {}).awards || {})[a.category];
+    const was = pick && (a.type === 'person' ? S.members.find(m => m.id === pick)?.name : S.films.find(f => f.slug === pick)?.title);
+    return was ? `Keep ${esc(was)}` : 'Keep my pick';
+  }
   function renderBallot() {
     const done = !!ballot.submittedAt;
     scrollTo(0, 0);
@@ -135,20 +149,20 @@
         <button class="btn small sv-switch" type="button">Not ${esc(me.name)}?</button>
       </header>
       <section class="sv-intro">
-        <div class="kicker">Official ballot · ${esc(S.group)} ${S.year}</div>
-        <h1 class="chroma">${esc(me.name)}, the floor is yours</h1>
-        <p class="lede">Score each film the way you feel about it <b>now</b>, in half stars. Skip any you missed.
+        <div class="kicker">${ADDON ? 'Late tapes' : 'Official ballot'} · ${esc(S.group)} ${S.year}</div>
+        <h1 class="chroma">${esc(me.name)}, ${ADDON ? `${films.length} more` : 'the floor is yours'}</h1>
+        <p class="lede">${ADDON ? 'Everything you already sealed still counts. ' : ''}Score each film the way you feel about it <b>now</b>, in half stars. Skip any you missed.
           Your answers save on this device as you go, so you can stop and come back.${CFG.deadline ? ` Seal it by <b>${esc(CFG.deadline)}</b>.` : ''}</p>
         ${done ? `<p class="sv-note">You sealed a ballot on ${new Date(ballot.submittedAt).toLocaleString()}. Change anything and seal again: the latest one counts.</p>` : ''}
       </section>
       <section class="sv-films">${films.map(filmCard).join('')}</section>
       ${S.awards && S.awards.length ? `<section class="sv-awards">
         <div class="kicker">And now</div><h2>The Spookies</h2>
-        <p class="lede">One pick per award. Ballots are revealed one by one on the night.</p>
+        <p class="lede">${ADDON ? 'Do any of these films change your picks? Only touch the awards you want to switch. The rest stay as you sealed them.' : 'One pick per award. Ballots are revealed one by one on the night.'}</p>
         ${S.awards.map((a, i) => `<label class="sv-award"><span><b>${esc(a.category)}</b><span class="dim">${esc(a.blurb)}</span>${a.note ? `<span class="sv-award-note">${esc(a.note)}</span>` : ''}</span>
           <select data-award="${esc(a.category)}">${a.type === 'person'
-            ? `<option value="">Pick someone…</option>${S.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}`
-            : `<option value="">Pick a film…</option>${[...films].filter(f => !(a.exclude || []).includes(f.slug)).sort((x, y) => x.title.localeCompare(y.title)).map(f => `<option value="${f.slug}">${esc(f.title)} (${f.year})</option>`).join('')}`}</select></label>`).join('')}
+            ? `<option value="">${blank(a, 'Pick someone…')}</option>${S.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}`
+            : `<option value="">${blank(a, 'Pick a film…')}</option>${[...films].filter(f => !(a.exclude || []).includes(f.slug)).sort((x, y) => x.title.localeCompare(y.title)).map(f => `<option value="${f.slug}">${esc(f.title)} (${f.year})</option>`).join('')}`}</select></label>`).join('')}
       </section>` : ''}
       <section class="sv-submit">
         <div class="sv-missing"></div>
@@ -214,9 +228,9 @@
     const box = app.querySelector('.sv-missing');
     if (!box) return;
     const left = films.filter(f => !isDone(f.slug));
-    const awardsLeft = (S.awards || []).filter(a => !ballot.awards[a.category]);
+    const awardsLeft = ADDON ? [] : (S.awards || []).filter(a => !ballot.awards[a.category]);
     box.innerHTML = !left.length && !awardsLeft.length
-      ? '<p class="up">Every film scored and every award picked. Seal it.</p>'
+      ? `<p class="up">${ADDON ? 'All scored. Switch any Spookies you want to, then seal it.' : 'Every film scored and every award picked. Seal it.'}</p>`
       : `<p>${left.length ? `Still to score: ${left.map(f => `<button type="button" class="chip" data-jump="${f.slug}">${esc(f.title)}</button>`).join(' ')}` : ''}
          ${awardsLeft.length ? `<br>Awards left: ${awardsLeft.map(a => esc(a.category)).join(', ')}` : ''}</p>`;
   }
@@ -224,7 +238,7 @@
   // ---------- Sealing ----------
   function download(payload) {
     const blob = new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `spookyboyz-ballot-${me.id}.json` });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `spookyboyz-ballot-${me.id}${ADDON ? '-extra' : ''}.json` });
     document.body.appendChild(a); a.click(); a.remove();
   }
   // A ballot code is the ballot as JSON, deflate-compressed and base64url-encoded, behind a recognisable prefix.
@@ -241,11 +255,11 @@
   }
   async function seal() {
     const left = films.filter(f => !isDone(f.slug)).length;
-    const awardsLeft = (S.awards || []).filter(a => !ballot.awards[a.category]).length;
+    const awardsLeft = ADDON ? 0 : (S.awards || []).filter(a => !ballot.awards[a.category]).length;
     const gaps = [left && `scored ${left} film${left > 1 ? 's' : ''}`, awardsLeft && `picked ${awardsLeft} award${awardsLeft > 1 ? 's' : ''}`].filter(Boolean).join(' or ');
     if (gaps && !confirm(`You haven’t ${gaps}. Seal anyway? (You can seal again later.)`)) return;
     const btn = app.querySelector('.sv-seal'), msg = app.querySelector('.sv-submit .sv-msg');
-    const payload = { ...ballot, member: me.id, name: me.name, submittedAt: new Date().toISOString(), key: CFG.key || '' };
+    const payload = { ...ballot, member: me.id, name: me.name, ...(ADDON ? { addon: true } : {}), submittedAt: new Date().toISOString(), key: CFG.key || '' };
     btn.disabled = true; btn.textContent = 'Sealing…'; msg.textContent = '';
     if (!CFG.endpoint) {
       delete payload.key;
@@ -280,9 +294,9 @@
         <div class="stamp on">BALLOT SEALED</div>
         ${send ? `
         ${mine ? `<h1 class="chroma" style="margin-top:2rem">Keep this code</h1>
-        <p class="lede">This code <b>is</b> your ballot. You’re collecting them, so save it with the others (a note to yourself works) and import it with theirs.</p>` : `
+        <p class="lede">This code <b>${ADDON ? 'adds to' : 'is'}</b> your ballot. You’re collecting them, so save it with the others (a note to yourself works) and import it with theirs.</p>` : `
         <h1 class="chroma" style="margin-top:2rem">Now send it to ${to}</h1>
-        <p class="lede">This code <b>is</b> your ballot. Copy it and text it to ${to}. Nobody else can read it, and nothing counts until ${to} gets it.</p>`}
+        <p class="lede">This code <b>${ADDON ? 'adds to' : 'is'}</b> ${ADDON ? 'the ballot you already sealed' : 'your ballot'}. Copy it and text it to ${to}. Nobody else can read it, and nothing counts until ${to} gets it.</p>`}
         <textarea class="sv-code" readonly rows="5" aria-label="Your ballot code">${esc(send.code)}</textarea>
         <div class="btnrow">
           ${navigator.share ? '<button class="btn big" type="button" id="share">Send it ►</button>' : ''}
@@ -305,7 +319,7 @@
       note.textContent = mine ? 'Copied. Paste it somewhere safe until you import.' : `Copied. Now paste it in a text to ${CFG.collector || 'whoever runs the show'}.`;
     };
     const sh = app.querySelector('#share');
-    if (sh) sh.onclick = () => navigator.share({ text: `My Spookyboyz ballot (${me.name}):\n${send.code}` }).catch(() => {});
+    if (sh) sh.onclick = () => navigator.share({ text: `My Spookyboyz ${ADDON ? 'late tapes' : 'ballot'} (${me.name}):\n${send.code}` }).catch(() => {});
     app.querySelector('#dl').onclick = () => download(send.payload);
   }
 

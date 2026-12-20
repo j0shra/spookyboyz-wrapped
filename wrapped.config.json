@@ -1,6 +1,8 @@
 {
   "group": "Spookyboyz",
   "year": 2026,
+  "seasonStart": "2025-12-12",
+  "addonFilms": ["m3gan-2-0-2025", "black-phone-2-2025", "bring-her-back-2025"],
   "members": [
     {
       "id": "josh",

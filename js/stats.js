@@ -4,7 +4,7 @@ function computeStats(D) {
   const mean = a => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
   const sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
   const byId = Object.fromEntries(D.members.map(m => [m.id, m]));
-  const yearStart = new Date(`${D.year}-01-01T00:00:00`);
+  const yearStart = new Date(`${D.seasonStart || `${D.year}-01-01`}T00:00:00`); // our year can start in December
   const DAY = 864e5;
   const rank = xs => { const o = xs.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]), r = []; for (let i = 0; i < o.length;) { let j = i; while (j + 1 < o.length && o[j + 1][0] === o[i][0]) j++; for (let k = i; k <= j; k++) r[o[k][1]] = (i + j) / 2; i = j + 1; } return r; };
 
@@ -345,7 +345,7 @@ function computeStats(D) {
   return {
     group: D.group, year: D.year, sample: !!D.sample, prev, money, lbx, degrees,
     films, members, byId: mById,
-    year_: { minutes, nights: films.length, streak: best, weeks, subgenres, decades, directors, oldest, longest },
+    year_: { start: yearStart, weekCount: Math.max(52, weeks[weeks.length - 1] + 1), minutes, nights: films.length, streak: best, weeks, subgenres, decades, directors, oldest, longest },
     critics: rated.length >= 3 ? { rated, weRight, criticsRight, avgOfficialPct, avgRT, avgIMDbPct, corrRT, corrIMDb } : null,
     recount: { officialRank, recountRank, remorse, grower, reveals, overturned },
     boyz: { pairs, gap, divisive, banger, dud },

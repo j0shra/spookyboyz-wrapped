@@ -88,11 +88,11 @@ q { quotes: '“' '”'; font-style: italic; }
 .stat .lbl { font-family: var(--mono); font-size: 1.6rem; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; }
 
 /* calendar */
-.cal { display: grid; grid-template-columns: repeat(52, 1fr); gap: 5px; margin-top: 2.5rem; }
+.cal { display: grid; grid-template-columns: repeat(var(--weeks, 52), 1fr); gap: 5px; margin-top: 2.5rem; }
 .cal .wk { aspect-ratio: 1 / 2.2; background: rgba(255,255,255,.06); border-radius: 2px; position: relative; }
 .cal .wk.hit { background: var(--red); box-shadow: 0 0 8px rgba(255,46,58,.7); }
 .cal .wk.oct.hit { background: #ff8a1f; box-shadow: 0 0 10px #ff8a1f; }
-.months { display: grid; grid-template-columns: repeat(12, 1fr); font-family: var(--mono); font-size: 1.3rem; color: var(--dim); margin-top: .5rem; }
+.months { display: grid; grid-auto-flow: column; grid-template-columns: repeat(var(--weeks, 52), minmax(0, 1fr)); white-space: nowrap; font-family: var(--mono); font-size: 1.3rem; color: var(--dim); margin-top: .5rem; }
 
 /* bars */
 .bars { margin-top: 2rem; display: grid; gap: .7rem; }
@@ -479,7 +479,7 @@ ul.plain li { display: flex; gap: .8rem; align-items: center; }
 #muteTag { font-family: var(--mono); color: var(--dim); }
 
 /* ---- Mood by month ---- */
-.mood { display: grid; grid-template-columns: repeat(12, 1fr); gap: .6rem; align-items: end; margin-top: 1.4rem; }
+.mood { display: grid; grid-template-columns: repeat(var(--months, 12), 1fr); gap: .6rem; align-items: end; margin-top: 1.4rem; }
 .mcol { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
 .mbar { width: 100%; height: 34vh; display: flex; align-items: flex-end; position: relative; background: rgba(255,255,255,.04); }
 .mbar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: var(--tape); opacity: .75; transition: height .9s cubic-bezier(.2,.8,.2,1); }

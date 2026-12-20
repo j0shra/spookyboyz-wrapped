@@ -296,7 +296,8 @@ def subgenre_for(details):
     return "Horror"
 
 
-def read_letterboxd(src, year):
+def read_letterboxd(src, start, end):
+    """Rated films watched from start up to (not including) end, both YYYY-MM-DD."""
     src = Path(src).expanduser()
     path = src / "diary.csv" if src.is_dir() else src
     if not path.exists():
@@ -305,7 +306,7 @@ def read_letterboxd(src, year):
     with path.open(newline="", encoding="utf-8-sig") as fh:
         for row in csv.DictReader(fh):
             watched = (row.get("Watched Date") or row.get("Date") or "").strip()
-            if not watched.startswith(str(year)):
+            if not start <= watched < end:
                 continue
             title, y = (row.get("Name") or "").strip(), to_int(row.get("Year"))
             if not title or not y:
@@ -378,9 +379,9 @@ def connectors(films_people, no_images):
     return sorted(out, key=lambda e: (-len(e["films"]), e["name"]))
 
 
-def build_previous(tmdb, cfg, src, year, no_images, notes, people=None):
-    """Last year's films, kept light: enough for the "Previously on" reel (scores, runtime, subgenre, franchise, poster)."""
-    films, _ = read_letterboxd(src, year)
+def build_previous(tmdb, cfg, src, year, until, no_images, notes, people=None):
+    """Last year's films (up to the day this season starts), kept light: enough for the "Previously on" reel (scores, runtime, subgenre, franchise, poster)."""
+    films, _ = read_letterboxd(src, f"{year}-01-01", until)
     overrides = cfg.get("tmdbOverrides") or {}
     out = []
     for f in films:
@@ -458,7 +459,9 @@ def main():
     overrides = cfg.get("tmdbOverrides") or {}
     extras = cfg.get("filmExtras") or {}  # hand-entered fields for films TMDB doesn't have
 
-    films, notes = read_letterboxd(args.letterboxd, cfg["year"])
+    # Our year can start before January 1 (seasonStart): last year's show ended in early December.
+    season = cfg.get("seasonStart") or f"{cfg['year']}-01-01"
+    films, notes = read_letterboxd(args.letterboxd, season, f"{cfg['year'] + 1}-01-01")
     if not films:
         sys.exit(f"No rated films watched in {cfg['year']} found in the export.")
     outside = read_outside(args.outside)
@@ -564,11 +567,11 @@ def main():
 
     old_awards = {a["category"]: a.get("ballots", {}) for a in (existing or {}).get("awards", [])} if keep_votes else {}
     prev_year = cfg.get("previousYear", cfg["year"] - 1)
-    previous = build_previous(tmdb, cfg, args.letterboxd, prev_year, args.no_images, notes, film_people) if prev_year else []
+    previous = build_previous(tmdb, cfg, args.letterboxd, prev_year, season, args.no_images, notes, film_people) if prev_year else []
     if previous:
         print(f"Plus {len(previous)} films from {prev_year} for the \"Previously on\" reel.")
     data = {
-        "group": cfg["group"], "year": cfg["year"], "sample": False, "members": cfg["members"],
+        "group": cfg["group"], "year": cfg["year"], "seasonStart": season, "sample": False, "members": cfg["members"],
         "films": out_films,
         "awards": [{**a, "ballots": old_awards.get(a["category"], {})} for a in cfg.get("awards", [])],
         "previous": {"year": prev_year, "films": previous} if previous else None,
@@ -584,7 +587,9 @@ def main():
         # recap / trailer / wikipedia feed the ballot's "Jog my memory" panel.
         "films": [{**{k: f.get(k) for k in ("slug", "title", "year", "date", "official", "poster", "recap", "wikipedia", "director", "runtime")},
                    "trailer": (f.get("trailer") or {}).get("key") if (f.get("trailer") or {}).get("site") == "YouTube" else None,
-                   "killCount": "kills" in f}
+                   "killCount": "kills" in f,
+                   # Films added after people had already sealed: extra.html asks about only these.
+                   **({"addon": True} if f["slug"] in (cfg.get("addonFilms") or []) else {})}
                   for f in out_films],
         "awards": cfg.get("awards", []),
     }

@@ -2,6 +2,7 @@
 window.WRAPPED = {
  "group": "Spookyboyz",
  "year": 2026,
+ "seasonStart": "2025-12-12",
  "sample": false,
  "members": [
   {
@@ -23,6 +24,218 @@ window.WRAPPED = {
  "films": [
   {
    "id": "f01",
+   "slug": "m3gan-2-0-2025",
+   "title": "M3GAN 2.0",
+   "year": 2025,
+   "director": "Gerard Johnstone",
+   "runtime": 120,
+   "subgenre": "Slasher",
+   "date": "2025-12-12",
+   "pickedBy": null,
+   "official": 4.0,
+   "rt": 57,
+   "imdb": 6.0,
+   "metacritic": 54,
+   "tmdbId": 1071585,
+   "imdbId": "tt26342662",
+   "letterboxd": "https://letterboxd.com/film/m3gan-20/",
+   "lbAvg": 2.6,
+   "lbCount": 260144,
+   "trailer": {
+    "site": "YouTube",
+    "key": "IYLHdEzsk1s",
+    "name": "Official Trailer"
+   },
+   "cast": [
+    {
+     "name": "Allison Williams",
+     "character": "Gemma",
+     "profile": "assets/cast/1255540.jpg"
+    },
+    {
+     "name": "Amie Donald",
+     "character": "M3GAN",
+     "profile": "assets/cast/3444018.jpg"
+    },
+    {
+     "name": "Violet McGraw",
+     "character": "Cady",
+     "profile": "assets/cast/2131391.jpg"
+    },
+    {
+     "name": "Jenna Davis",
+     "character": "M3GAN (voice)",
+     "profile": "assets/cast/2043430.jpg"
+    },
+    {
+     "name": "Brian Jordan Alvarez",
+     "character": "Cole",
+     "profile": "assets/cast/1071699.jpg"
+    },
+    {
+     "name": "Jen Van Epps",
+     "character": "Tess",
+     "profile": "assets/cast/2089274.jpg"
+    }
+   ],
+   "budget": 15000000,
+   "revenue": 39173710,
+   "recap": "After the underlying tech for M3GAN is stolen and misused by a powerful defense contractor to create a military-grade weapon known as Amelia, M3GAN's creator Gemma realizes that the only option is to resurrect M3GAN and give her a few upgrades, making her faster, stronger, and more lethal.",
+   "tagline": "Miss me?",
+   "wikipedia": "https://en.wikipedia.org/wiki/M3GAN_2.0",
+   "franchise": "M3GAN",
+   "poster": "assets/posters/m3gan-2-0-2025.jpg",
+   "backdrop": "assets/backdrops/m3gan-2-0-2025.jpg",
+   "logo": "assets/logos/m3gan-2-0-2025.png",
+   "votes": {},
+   "quotes": {},
+   "killGuesses": {},
+   "kills": 4,
+   "killSource": "Wikipedia plot (our count, minimum)"
+  },
+  {
+   "id": "f02",
+   "slug": "black-phone-2-2025",
+   "title": "Black Phone 2",
+   "year": 2025,
+   "director": "Scott Derrickson",
+   "runtime": 114,
+   "subgenre": "Slasher",
+   "date": "2025-12-19",
+   "pickedBy": null,
+   "official": 4.5,
+   "rt": 72,
+   "imdb": 6.0,
+   "metacritic": 61,
+   "tmdbId": 1197137,
+   "imdbId": "tt29644189",
+   "letterboxd": "https://letterboxd.com/film/black-phone-2/",
+   "lbAvg": 3.05,
+   "lbCount": 692229,
+   "trailer": {
+    "site": "YouTube",
+    "key": "FCHsEEen4HM",
+    "name": "Official Trailer"
+   },
+   "cast": [
+    {
+     "name": "Mason Thames",
+     "character": "Finn",
+     "profile": "assets/cast/2803710.jpg"
+    },
+    {
+     "name": "Madeleine McGraw",
+     "character": "Gwen",
+     "profile": "assets/cast/1530558.jpg"
+    },
+    {
+     "name": "Ethan Hawke",
+     "character": "Grabber",
+     "profile": "assets/cast/569.jpg"
+    },
+    {
+     "name": "Demián Bichir",
+     "character": "Armando",
+     "profile": "assets/cast/76961.jpg"
+    },
+    {
+     "name": "Miguel Mora",
+     "character": "Ernesto",
+     "profile": "assets/cast/3586928.jpg"
+    },
+    {
+     "name": "Jeremy Davies",
+     "character": "Terrence",
+     "profile": "assets/cast/4654.jpg"
+    }
+   ],
+   "budget": 30000000,
+   "revenue": 132664627,
+   "recap": "Four years after defeating The Grabber, Finney Blake is struggling with life after captivity. When his younger sister Gwen begins receiving calls in her dreams from the Black Phone and seeing disturbing visions of three boys being stalked at a winter camp, the siblings become determined to solve the mystery and…",
+   "tagline": "Dead is just a word.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Black_Phone_2",
+   "franchise": "The Black Phone",
+   "poster": "assets/posters/black-phone-2-2025.jpg",
+   "backdrop": "assets/backdrops/black-phone-2-2025.jpg",
+   "logo": "assets/logos/black-phone-2-2025.png",
+   "votes": {},
+   "quotes": {},
+   "killGuesses": {},
+   "kills": 4,
+   "killSource": "Wikipedia plot (our count)"
+  },
+  {
+   "id": "f03",
+   "slug": "bring-her-back-2025",
+   "title": "Bring Her Back",
+   "year": 2025,
+   "director": "Michael Philippou & Danny Philippou",
+   "runtime": 104,
+   "subgenre": "Folk Horror",
+   "date": "2025-12-26",
+   "pickedBy": null,
+   "official": 4.0,
+   "rt": 89,
+   "imdb": 7.1,
+   "metacritic": 75,
+   "tmdbId": 1151031,
+   "imdbId": "tt32246771",
+   "letterboxd": "https://letterboxd.com/film/bring-her-back/",
+   "lbAvg": 3.68,
+   "lbCount": 1169686,
+   "trailer": {
+    "site": "YouTube",
+    "key": "kBskrYZfhw8",
+    "name": "Official Trailer"
+   },
+   "cast": [
+    {
+     "name": "Billy Barratt",
+     "character": "Andy",
+     "profile": "assets/cast/1840063.jpg"
+    },
+    {
+     "name": "Sally Hawkins",
+     "character": "Laura",
+     "profile": "assets/cast/39658.jpg"
+    },
+    {
+     "name": "Mischa Heywood",
+     "character": "Cathy",
+     "profile": "assets/cast/3253214.jpg"
+    },
+    {
+     "name": "Jonah Wren Phillips",
+     "character": "Oliver",
+     "profile": "assets/cast/4741316.jpg"
+    },
+    {
+     "name": "Stephen Phillips",
+     "character": "Phil",
+     "profile": "assets/cast/216979.jpg"
+    },
+    {
+     "name": "Sally-Anne Upton",
+     "character": "Wendy",
+     "profile": "assets/cast/1560405.jpg"
+    }
+   ],
+   "budget": 15000000,
+   "revenue": 39410222,
+   "recap": "Following the death of their father, a brother and sister are sent to live with a foster mother, only to learn that she is hiding a terrifying secret.",
+   "tagline": "Family requires sacrifices.",
+   "wikipedia": "https://en.wikipedia.org/wiki/Bring_Her_Back",
+   "poster": "assets/posters/bring-her-back-2025.jpg",
+   "backdrop": "assets/backdrops/bring-her-back-2025.jpg",
+   "logo": "assets/logos/bring-her-back-2025.png",
+   "votes": {},
+   "quotes": {},
+   "killGuesses": {},
+   "kills": 3,
+   "killSource": "Wikipedia plot (our count)"
+  },
+  {
+   "id": "f04",
    "slug": "companion-2025",
    "title": "Companion",
    "year": 2025,
@@ -92,7 +305,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f02",
+   "id": "f05",
    "slug": "goldfinger-1964",
    "title": "Goldfinger",
    "year": 1964,
@@ -163,7 +376,7 @@ window.WRAPPED = {
    "killSource": "BondUnlimited"
   },
   {
-   "id": "f03",
+   "id": "f06",
    "slug": "ick-2024",
    "title": "Ick",
    "year": 2024,
@@ -229,7 +442,7 @@ window.WRAPPED = {
    "killGuesses": {}
   },
   {
-   "id": "f04",
+   "id": "f07",
    "slug": "ice-cream-man-1995",
    "title": "Ice Cream Man",
    "year": 1995,
@@ -296,7 +509,7 @@ window.WRAPPED = {
    "dog": true
   },
   {
-   "id": "f05",
+   "id": "f08",
    "slug": "heart-eyes-2025",
    "title": "Heart Eyes",
    "year": 2025,
@@ -367,7 +580,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
-   "id": "f06",
+   "id": "f09",
    "slug": "john-wick-2014",
    "title": "John Wick",
    "year": 2014,
@@ -439,7 +652,7 @@ window.WRAPPED = {
    "dog": true
   },
   {
-   "id": "f07",
+   "id": "f10",
    "slug": "five-nights-at-freddy-s-2-2025",
    "title": "Five Nights at Freddy's 2",
    "year": 2025,
@@ -510,7 +723,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f08",
+   "id": "f11",
    "slug": "they-call-me-macho-woman-1989",
    "title": "They Call Me Macho Woman",
    "year": 1989,
@@ -569,7 +782,7 @@ window.WRAPPED = {
    "killGuesses": {}
   },
   {
-   "id": "f09",
+   "id": "f12",
    "slug": "hellbender-2021",
    "title": "Hellbender",
    "year": 2021,
@@ -635,7 +848,7 @@ window.WRAPPED = {
    "killGuesses": {}
   },
   {
-   "id": "f10",
+   "id": "f13",
    "slug": "until-dawn-2025",
    "title": "Until Dawn",
    "year": 2025,
@@ -703,7 +916,7 @@ window.WRAPPED = {
    "killGuesses": {}
   },
   {
-   "id": "f11",
+   "id": "f14",
    "slug": "return-to-silent-hill-2026",
    "title": "Return to Silent Hill",
    "year": 2026,
@@ -774,7 +987,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f12",
+   "id": "f15",
    "slug": "pretty-lethal-2026",
    "title": "Pretty Lethal",
    "year": 2026,
@@ -842,7 +1055,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
-   "id": "f13",
+   "id": "f16",
    "slug": "predator-badlands-2025",
    "title": "Predator: Badlands",
    "year": 2025,
@@ -911,7 +1124,7 @@ window.WRAPPED = {
    "killGuesses": {}
   },
   {
-   "id": "f14",
+   "id": "f17",
    "slug": "28-years-later-the-bone-temple-2026",
    "title": "28 Years Later: The Bone Temple",
    "year": 2026,
@@ -982,7 +1195,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
-   "id": "f15",
+   "id": "f18",
    "slug": "oddity-2024",
    "title": "Oddity",
    "year": 2024,
@@ -1051,7 +1264,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f16",
+   "id": "f19",
    "slug": "they-will-kill-you-2026",
    "title": "They Will Kill You",
    "year": 2026,
@@ -1119,7 +1332,7 @@ window.WRAPPED = {
    "killGuesses": {}
   },
   {
-   "id": "f17",
+   "id": "f20",
    "slug": "i-know-what-you-did-last-summer-2025",
    "title": "I Know What You Did Last Summer",
    "year": 2025,
@@ -1189,7 +1402,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f18",
+   "id": "f21",
    "slug": "send-help-2026",
    "title": "Send Help",
    "year": 2026,
@@ -1259,7 +1472,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
-   "id": "f19",
+   "id": "f22",
    "slug": "obsession-2025",
    "title": "Obsession",
    "year": 2025,
@@ -1329,7 +1542,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f20",
+   "id": "f23",
    "slug": "lee-cronin-s-the-mummy-2026",
    "title": "Lee Cronin's The Mummy",
    "year": 2026,
@@ -1399,7 +1612,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f21",
+   "id": "f24",
    "slug": "scream-7-2026",
    "title": "Scream 7",
    "year": 2026,
@@ -1470,7 +1683,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f22",
+   "id": "f25",
    "slug": "the-yeti-2026",
    "title": "The Yeti",
    "year": 2026,
@@ -1535,7 +1748,7 @@ window.WRAPPED = {
    "killGuesses": {}
   },
   {
-   "id": "f23",
+   "id": "f26",
    "slug": "faces-of-death-2026",
    "title": "Faces of Death",
    "year": 2026,
@@ -1606,7 +1819,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f24",
+   "id": "f27",
    "slug": "dangerous-animals-2025",
    "title": "Dangerous Animals",
    "year": 2025,
@@ -1676,7 +1889,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f25",
+   "id": "f28",
    "slug": "backrooms-2026",
    "title": "Backrooms",
    "year": 2026,
@@ -1747,7 +1960,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f26",
+   "id": "f29",
    "slug": "undertone-2025",
    "title": "undertone",
    "year": 2025,
@@ -1817,7 +2030,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f27",
+   "id": "f30",
    "slug": "the-toxic-avenger-2023",
    "title": "The Toxic Avenger",
    "year": 2023,
@@ -1885,7 +2098,7 @@ window.WRAPPED = {
    "killGuesses": {}
   },
   {
-   "id": "f28",
+   "id": "f31",
    "slug": "spree-2020",
    "title": "Spree",
    "year": 2020,
@@ -1952,7 +2165,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count, minimum)"
   },
   {
-   "id": "f29",
+   "id": "f32",
    "slug": "evil-dead-burn-2026",
    "title": "Evil Dead Burn",
    "year": 2026,
@@ -2024,7 +2237,7 @@ window.WRAPPED = {
    "dog": true
   },
   {
-   "id": "f30",
+   "id": "f33",
    "slug": "evil-dead-ii-1987",
    "title": "Evil Dead II",
    "year": 1987,
@@ -2097,7 +2310,7 @@ window.WRAPPED = {
    "majorJumps": 5
   },
   {
-   "id": "f31",
+   "id": "f34",
    "slug": "passenger-2026",
    "title": "Passenger",
    "year": 2026,
@@ -2167,7 +2380,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f32",
+   "id": "f35",
    "slug": "v-h-s-mixtape-2026",
    "title": "V/H/S/MIXTAPE",
    "year": 2026,
@@ -2227,7 +2440,7 @@ window.WRAPPED = {
    "killGuesses": {}
   },
   {
-   "id": "f33",
+   "id": "f36",
    "slug": "jackass-best-and-last-2026",
    "title": "Jackass: Best and Last",
    "year": 2026,
@@ -2298,7 +2511,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f34",
+   "id": "f37",
    "slug": "resident-evil-2026",
    "title": "Resident Evil",
    "year": 2026,
@@ -2365,7 +2578,7 @@ window.WRAPPED = {
    "dog": true
   },
   {
-   "id": "f35",
+   "id": "f38",
    "slug": "milk-and-serial-2024",
    "title": "Milk & Serial",
    "year": 2024,
@@ -2389,7 +2602,7 @@ window.WRAPPED = {
    "killSource": "Wikipedia plot (our count)"
   },
   {
-   "id": "f36",
+   "id": "f39",
    "slug": "the-mortuary-assistant-2026",
    "title": "The Mortuary Assistant",
    "year": 2026,
@@ -3168,50 +3381,6 @@ window.WRAPPED = {
     "director": "Yorgos Lanthimos",
     "recap": "Two conspiracy obsessed young men kidnap the high-powered CEO of a major company, convinced that she is an alien intent on destroying planet Earth.",
     "poster": "assets/posters/bugonia-2025.jpg"
-   },
-   {
-    "slug": "m3gan-2-0-2025",
-    "title": "M3GAN 2.0",
-    "year": 2025,
-    "date": "2025-12-12",
-    "official": 4.0,
-    "runtime": 120,
-    "subgenre": "Slasher",
-    "franchise": "M3GAN",
-    "releaseDate": "2025-06-25",
-    "tmdbId": 1071585,
-    "director": "Gerard Johnstone",
-    "recap": "After the underlying tech for M3GAN is stolen and misused by a powerful defense contractor to create a military-grade weapon known as Amelia, M3GAN's creator Gemma realizes that the only option is to resurrect M3GAN and give her a few upgrades, making her faster, stronger, and more lethal.",
-    "poster": "assets/posters/m3gan-2-0-2025.jpg"
-   },
-   {
-    "slug": "black-phone-2-2025",
-    "title": "Black Phone 2",
-    "year": 2025,
-    "date": "2025-12-19",
-    "official": 4.5,
-    "runtime": 114,
-    "subgenre": "Slasher",
-    "franchise": "The Black Phone",
-    "releaseDate": "2025-10-15",
-    "tmdbId": 1197137,
-    "director": "Scott Derrickson",
-    "recap": "Four years after defeating The Grabber, Finney Blake is struggling with life after captivity. When his younger sister Gwen begins receiving calls in her dreams from the Black Phone and seeing disturbing visions of three boys being stalked at a winter camp, the siblings become determined to solve the mystery and…",
-    "poster": "assets/posters/black-phone-2-2025.jpg"
-   },
-   {
-    "slug": "bring-her-back-2025",
-    "title": "Bring Her Back",
-    "year": 2025,
-    "date": "2025-12-26",
-    "official": 4.0,
-    "runtime": 104,
-    "subgenre": "Folk Horror",
-    "releaseDate": "2025-05-19",
-    "tmdbId": 1151031,
-    "director": "Michael Philippou & Danny Philippou",
-    "recap": "Following the death of their father, a brother and sister are sent to live with a foster mother, only to learn that she is hiding a terrifying secret.",
-    "poster": "assets/posters/bring-her-back-2025.jpg"
    }
   ]
  },
@@ -4101,14 +4270,14 @@ window.WRAPPED = {
    "name": "Anna Lore",
    "films": [
     {
+     "slug": "black-phone-2-2025",
+     "seen": 2026,
+     "role": "Hope"
+    },
+    {
      "slug": "final-destination-bloodlines-2025",
      "seen": 2025,
      "role": "Julia"
-    },
-    {
-     "slug": "black-phone-2-2025",
-     "seen": 2025,
-     "role": "Hope"
     }
    ],
    "profile": "assets/cast/1441215.jpg"
@@ -4696,14 +4865,14 @@ window.WRAPPED = {
    "name": "Mark Mitchinson",
    "films": [
     {
+     "slug": "m3gan-2-0-2025",
+     "seen": 2026,
+     "role": "Niles Keller"
+    },
+    {
      "slug": "lee-cronin-s-the-mummy-2026",
      "seen": 2026,
      "role": "Professor Bixler"
-    },
-    {
-     "slug": "m3gan-2-0-2025",
-     "seen": 2025,
-     "role": "Niles Keller"
     }
    ],
    "profile": "assets/cast/205427.jpg"
@@ -5151,5 +5320,5 @@ window.WRAPPED = {
    "profile": "assets/cast/1545693.jpg"
   }
  ],
- "builtAt": "2026-12-14"
+ "builtAt": "2026-12-19"
 };

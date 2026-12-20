@@ -100,6 +100,14 @@ the repo is public, so anything pushed is visible.
 
 (Optional, not used: `scripts/survey-endpoint.gs` can collect ballots in a Google Sheet instead. Set its web app URL as `endpoint`.)
 
+### The add-on ballot (late tapes)
+
+`extra.html` is a short ballot for films added after people had sealed the full one: the slugs in `addonFilms` in `wrapped.config.json`.
+It asks for those scores and lets people switch any Spookies pick to one of the new films. Its code is imported like any other,
+and gets merged into that person's full ballot. Keep both codes; the add-on alone doesn't count.
+
+Our year doesn't have to start on January 1: `seasonStart` in the config sets the first day. Earlier films from the year before go to "Previously on".
+
 ### Load the ballots into the show
 
 When the codes are in, paste them all at once. Whole text threads are fine: it finds the codes and ignores the chatter,

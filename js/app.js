@@ -9,7 +9,8 @@
   const who = id => (M(id) ? `<span class="who" style="--c:${M(id).color}">${esc(M(id).name)}</span>` : '<span class="dim">nobody remembers</span>');
   const stars = r => { const f = Math.floor(r + 1e-9); return '★'.repeat(f) + (r - f >= 0.5 - 1e-9 ? '½' : ''); };
   const starsHtml = r => `<span class="stars">${stars(r)}</span>`;
-  const day = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  // Dates outside the show's year carry their year: the season starts the December before.
+  const day = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(d.getFullYear() === D.year ? {} : { year: 'numeric' }) });
   const chg = (x, d = 1) => x >= 0.05 ? `<span class="up">▲${x.toFixed(d)}</span>` : x <= -0.05 ? `<span class="down">▼${Math.abs(x).toFixed(d)}</span>` : `<span class="dim">＝</span>`;
   const pickedBy = f => (M(f.pickedBy) ? ` · picked by ${who(f.pickedBy)}` : '');
   // Someone with no ballot at all didn't miss the film; they just never voted.
@@ -110,6 +111,7 @@
       ${chip(Y.longest, `Longest sit: <b>${fl(Y.longest)}</b>, ${Y.longest.runtime} minutes. Bladders were tested.`)}</p>`, '', { film: Y.oldest });
 
   const hit = new Set(Y.weeks);
+  const weekDate = w => new Date(Y.start.getFullYear(), Y.start.getMonth(), Y.start.getDate() + w * 7);
   const octFridays = Array.from({ length: 31 }, (_, d) => new Date(S.year, 9, d + 1)).filter(d => d.getDay() === 5).length;
   const octNights = new Set(S.films.filter(f => f.date.getMonth() === 9).map(f => f.week)).size;
   const octLine = octNights >= octFridays ? `October? <b style="color:#ff8a1f">${octNights} for ${octFridays}.</b> We are professionals.`
@@ -118,31 +120,36 @@
   add('THE YEAR', `
     <div class="kicker">The calendar</div>
     <h2>Every Friday, lit up</h2>
-    <div class="cal" data-step="1">${Array.from({ length: 52 }, (_, w) => {
-      const d = new Date(S.year, 0, 1 + w * 7);
+    <div class="cal" style="--weeks:${Y.weekCount}" data-step="1">${Array.from({ length: Y.weekCount }, (_, w) => {
+      const d = weekDate(w);
       const wf = S.films.find(f => f.week === w);
       return `<div class="wk ${hit.has(w) ? 'hit' : ''} ${d.getMonth() === 9 ? 'oct' : ''}" ${wf && wf.poster ? `style="--p:${cssUrl(wf.poster)}" ${hov(wf, `Week ${w + 1}`)}` : ''}></div>`;
     }).join('')}</div>
-    <div class="months" data-step="1">${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map(m => `<span>${m}</span>`).join('')}</div>
-    <p class="lede" data-step="2">${52 - Y.weeks.length} weeks off. ${octLine}</p>`);
+    <div class="months" style="--weeks:${Y.weekCount}" data-step="1">${Array.from({ length: Y.weekCount }, (_, w) => w)
+      .filter(w => !w || weekDate(w).getMonth() !== weekDate(w - 1).getMonth())
+      .map(w => `<span style="grid-column-start:${w + 1}">${weekDate(w).toLocaleDateString('en-US', { month: 'short' })}</span>`).join('')}</div>
+    <p class="lede" data-step="2">${Y.weekCount - Y.weeks.length} weeks off. ${octLine}</p>`);
 
   // Mood by month: the average score of each month's films.
   {
-    const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const months = MN.map((name, i) => {
-      const list = S.films.filter(f => f.date.getMonth() === i);
+    // From the month the season starts through December, so last December gets its own column.
+    const first = Y.start.getMonth() - (S.year - Y.start.getFullYear()) * 12;
+    const months = Array.from({ length: 12 - first }, (_, k) => {
+      const d = new Date(S.year, first + k, 1), i = d.getMonth(), y = d.getFullYear();
+      const name = d.toLocaleDateString('en-US', { month: 'short' }) + (y === S.year ? '' : ` ’${String(y).slice(2)}`);
+      const list = S.films.filter(f => f.date.getMonth() === i && f.date.getFullYear() === y);
       return { name, i, list, avg: list.length ? list.reduce((t, f) => t + f.official, 0) / list.length : null };
     });
     const rated = months.filter(m => m.list.length);
     if (rated.length >= 4) {
       const best = [...rated].sort((a, b) => b.avg - a.avg || b.list.length - a.list.length)[0];
       const worst = [...rated].sort((a, b) => a.avg - b.avg || b.list.length - a.list.length)[0];
-      const oct = months[9];
+      const oct = months.find(m => m.i === 9);
       const yearAvg = S.films.reduce((t, f) => t + f.official, 0) / S.films.length;
       add('THE YEAR', `
         <div class="kicker">Mood ring</div>
         <h2>How each month treated us</h2>
-        <div class="mood">${months.map(m => `
+        <div class="mood" style="--months:${months.length}">${months.map(m => `
           <div class="mcol ${m === best ? 'best' : m === worst ? 'worst' : ''}" data-step="1">
             <div class="mbar" style="--h:${m.avg ? Math.max(4, ((m.avg - 2) / 3) * 100) : 0}%"><b>${m.avg ? m.avg.toFixed(1) : '—'}</b></div>
             <span class="mname">${m.name}</span>
@@ -1181,7 +1188,7 @@
         <div class="hc-meta">${[f.director && f.director !== 'Unknown' ? esc(f.director) : '', f.runtime ? `${f.runtime} min` : '', esc(f.subgenre || '')].filter(Boolean).join(' · ')}</div>
         ${f.tagline ? `<div class="hc-tag">“${esc(f.tagline)}”</div>` : ''}
         <p>${esc(f.recap || 'No recap on file. You had to be there.')}</p>
-        <div class="hc-foot">${[watched && `Watched ${watched}${f.seen && f.seen !== S.year ? `, ${f.seen}` : ''}`, score, el.dataset.note && esc(el.dataset.note)].filter(Boolean).join(' · ')}</div>
+        <div class="hc-foot">${[watched && `Watched ${watched}`, score, el.dataset.note && esc(el.dataset.note)].filter(Boolean).join(' · ')}</div>
       </div>`;
     card.hidden = false;
     moveCard(x, y);

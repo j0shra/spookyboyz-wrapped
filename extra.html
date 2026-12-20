@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" class="survey-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Late tapes · Spookyboyz ballot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=VT323&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/survey.css">
+</head>
+<body class="survey-page">
+  <main id="survey"></main>
+  <div class="crt" aria-hidden="true"></div>
+  <!-- survey-films.js has the film list and official scores only: no one's votes. -->
+  <script src="js/survey-films.js"></script>
+  <script src="js/survey-config.js"></script>
+  <!-- The same ballot, cut down to the films added after people had sealed (addonFilms in wrapped.config.json). -->
+  <script>window.SURVEY_ADDON = true;</script>
+  <script src="js/survey.js"></script>
+</body>
+</html>

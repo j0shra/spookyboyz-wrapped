@@ -12,6 +12,9 @@ Everything else in data.js (films, scores, art, kill counts) is left alone.
     python3 scripts/import_ballots.py ~/Downloads/Ballots.csv             # write js/data.js
     python3 scripts/import_ballots.py Ballots.csv dex.json --deadline 2027-01-09T23:59
 
+An add-on ballot (extra.html: films added after people had sealed) is merged into that person's full ballot.
+Whichever was sealed later wins where they disagree, and an add-on never blanks an answer.
+
 Votes from anyone with no ballot are removed: after an import, the show reflects ballots only.
 """
 import argparse
@@ -73,6 +76,23 @@ def read_codes(text, label, problems):
         problems.append(f"{label}: no ballot codes found in it")
 
 
+def answered(e):
+    return isinstance(e, dict) and (e.get("seen") is False or isinstance(e.get("score"), (int, float)))
+
+
+def merge_addon(full, full_when, addon, addon_when):
+    """The full ballot with the add-on's films and changed awards filled in; the later of the two wins a conflict."""
+    newer = addon_when >= full_when
+    films, awards = dict(full.get("films") or {}), dict(full.get("awards") or {})
+    for slug, e in (addon.get("films") or {}).items():
+        if answered(e) and (newer or not answered(films.get(slug))):
+            films[slug] = e
+    for cat, pick in (addon.get("awards") or {}).items():
+        if pick and (newer or not awards.get(cat)):
+            awards[cat] = pick
+    return {**full, "films": films, "awards": awards}
+
+
 def load_ballots(paths, problems):
     """Yield (ballot, source label) from Sheet CSV exports and .json ballot files."""
     csv.field_size_limit(10_000_000)
@@ -131,7 +151,7 @@ def main():
         sys.exit(f"Couldn't read --deadline {args.deadline!r}. Use a form like 2027-01-09T23:59.")
 
     problems, late = [], []
-    latest, counts = {}, {}
+    latest, counts, addons = {}, {}, {}
     for b, src in load_ballots(args.sources, problems):
         mid = str(b.get("member", "")).strip().lower()
         mid = mid if mid in members else by_name.get(str(b.get("name", "")).strip().lower())
@@ -142,10 +162,21 @@ def main():
         if deadline and when and when > deadline:
             late.append(f"{members[mid]['name']} ({src}, sealed {when:%b %d %H:%M})")
             continue
-        counts[mid] = counts.get(mid, 0) + 1
         key = when or datetime.min.replace(tzinfo=timezone.utc)
+        if b.get("addon"):
+            if mid not in addons or key >= addons[mid][0]:
+                addons[mid] = (key, b, src)
+            continue
+        counts[mid] = counts.get(mid, 0) + 1
         if mid not in latest or key >= latest[mid][0]:
             latest[mid] = (key, b, src)
+
+    for mid, (key, b, src) in addons.items():
+        if mid not in latest:
+            problems.append(f"{members[mid]['name']}: sent the add-on ({src}) but there's no full ballot to add it to yet, so it isn't counted")
+            continue
+        when, full, full_src = latest[mid]
+        latest[mid] = (when, merge_addon(full, when, b, key), full_src)
 
     # Wipe ballot-derived fields, then rebuild them from the latest ballot per person.
     for f in data["films"]:
@@ -199,7 +230,8 @@ def main():
         stamp = when.strftime("%b %d %H:%M") if when.year > 1 else "no timestamp"
         extra = f", latest of {counts[mid]}" if counts[mid] > 1 else ""
         lines.append(f"  {members[mid]['name']:<10} sealed {stamp}{extra}: {scored} scored, {skipped} skipped"
-                     + (f", {unscored} left blank" if unscored else "") + f", {awards}/{len(award_names)} awards")
+                     + (f", {unscored} left blank" if unscored else "") + f", {awards}/{len(award_names)} awards"
+                     + (f", add-on merged (sealed {addons[mid][0]:%b %d %H:%M})" if mid in addons else ""))
 
     missing = [m["name"] for mid, m in members.items() if mid not in latest]
     no_votes = [f["title"] for f in data["films"] if not f["votes"]]
