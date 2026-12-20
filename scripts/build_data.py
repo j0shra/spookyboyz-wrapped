@@ -578,6 +578,8 @@ def main():
         "connectors": connectors(film_people, args.no_images),
         "builtAt": time.strftime("%Y-%m-%d"),
     }
+    if keep_votes and existing.get("summaries"):
+        data["summaries"] = existing["summaries"]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("// Built by scripts/build_data.py from the Letterboxd export, TMDB, OMDb and fanart.tv.\n"
                         + PREFIX + json.dumps(data, indent=1, ensure_ascii=False) + ";\n")

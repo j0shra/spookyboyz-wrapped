@@ -131,12 +131,27 @@ def load_ballots(paths, problems):
                     yield b, f"{f.name} row {i}"
 
 
+def load_summaries(path, films, members, problems):
+    """Written summaries of what people said: {"overall": text, "people": {member: text}, "films": {slug: text}}."""
+    if not path.exists():
+        return None
+    raw = json.loads(path.read_text())
+    for kind, known in (("people", members), ("films", films)):
+        for key in raw.get(kind) or {}:
+            if key not in known:
+                problems.append(f"{path.name}: {key!r} under {kind} isn't in the data file, ignored")
+    return {"overall": raw.get("overall") or "",
+            "people": {k: v for k, v in (raw.get("people") or {}).items() if k in members and v},
+            "films": {k: v for k, v in (raw.get("films") or {}).items() if k in films and v}}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sources", nargs="+", help="'-' to paste ballot codes, or text files of codes, ballot .json files, Sheet CSV exports, or a folder of them")
     ap.add_argument("--data", default=ROOT / "js" / "data.js", type=Path, help="data file to read (default js/data.js)")
     ap.add_argument("--out", type=Path, help="where to write (default: same as --data)")
     ap.add_argument("--deadline", help="ignore ballots sealed after this time, e.g. 2027-01-09T23:59")
+    ap.add_argument("--summaries", default=ROOT / "data" / "summaries.json", type=Path, help="written summaries of the comments (optional)")
     ap.add_argument("--dry-run", action="store_true", help="print the report, write nothing")
     args = ap.parse_args()
 
@@ -232,6 +247,11 @@ def main():
         lines.append(f"  {members[mid]['name']:<10} sealed {stamp}{extra}: {scored} scored, {skipped} skipped"
                      + (f", {unscored} left blank" if unscored else "") + f", {awards}/{len(award_names)} awards"
                      + (f", add-on merged (sealed {addons[mid][0]:%b %d %H:%M})" if mid in addons else ""))
+
+    data.pop("summaries", None)
+    summaries = load_summaries(args.summaries, films, members, problems)
+    if summaries:
+        data["summaries"] = summaries
 
     missing = [m["name"] for mid, m in members.items() if mid not in latest]
     no_votes = [f["title"] for f in data["films"] if not f["votes"]]

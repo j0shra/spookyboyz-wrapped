@@ -100,6 +100,16 @@ the repo is public, so anything pushed is visible.
 
 (Optional, not used: `scripts/survey-endpoint.gs` can collect ballots in a Google Sheet instead. Set its web app URL as `endpoint`.)
 
+### Summaries of the comments
+
+`data/summaries.json` (ignored by git) holds written summaries of what people said. The import adds it to the show:
+
+```json
+{ "overall": "…", "people": { "josh": "…" }, "films": { "heart-eyes-2025": "…" } }
+```
+
+`overall` and `people` make the "What everyone said" slide. `films` makes "The word on the couch" (the six most talked-about) and shows on each film's page.
+
 ### The add-on ballot (late tapes)
 
 `extra.html` is a short ballot for films added after people had sealed the full one: the slugs in `addonFilms` in `wrapped.config.json`.

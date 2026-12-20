@@ -30,7 +30,7 @@
     <div class="slide center"><div class="title-card">
       <div class="kicker">Spookyboyz Wrapped</div>
       <h1 class="chroma">No tape<br>in the deck</h1>
-      <p class="lede">The show premieres on show night. No peeking: you’d only spoil it for yourself.</p>
+      <p class="lede">The show isn’t out yet. You’ll get a text when it is. No peeking: you’d only spoil it for yourself.</p>
       <div class="btnrow"><a class="btn" href="survey.html">Back to your ballot ►</a></div>
       <div class="blink" style="margin-top:2rem">PLEASE INSERT TAPE</div>
     </div></div>`;

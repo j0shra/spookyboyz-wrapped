@@ -5,6 +5,7 @@
 # Raw exports and ballots: personal, and the ballots would spoil show night
 data/letterboxd/
 data/ballots/
+data/summaries.json
 *.ballot.json
 .DS_Store
 __pycache__/

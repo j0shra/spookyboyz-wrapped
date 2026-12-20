@@ -38,7 +38,7 @@
         ${ADDON ? `<h1 class="chroma">Late tapes</h1>
         <p class="lede">Our year really started last December, so <b>${films.length} films</b> were missing from your ballot. Score them now, and tell us if they change your Spookies. Takes two minutes.</p>`
         : `<h1 class="chroma">The Recount</h1>
-        <p class="lede">On the night, we voted together. Now you re-score every film <b>alone</b>. Nobody sees your votes until show night.</p>`}
+        <p class="lede">On the night, we voted together. Now you re-score every film <b>alone</b>. Nobody sees your votes until the show comes out.</p>`}
         <form class="sv-name" autocomplete="off">
           <label for="name">Type your name</label>
           <div class="row">
@@ -103,7 +103,7 @@
         <div class="sv-rate-row">${rater(f)}
           <label class="sv-skip"><input type="checkbox" class="seen-off"> Didn’t see it</label></div>
         <div class="sv-extra">
-          <label>Defend your score <span class="dim">(optional, read out on the night)</span>
+          <label>Defend your score <span class="dim">(optional, may be quoted in the show)</span>
             <input type="text" class="quote" maxlength="140" placeholder="One line. Make it count."></label>
           ${f.killCount === false ? '' : `<label class="kg">How many people die in it?
             <input type="number" class="kill" min="0" max="999" inputmode="numeric" placeholder="Guess"></label>`}
@@ -158,7 +158,7 @@
       <section class="sv-films">${films.map(filmCard).join('')}</section>
       ${S.awards && S.awards.length ? `<section class="sv-awards">
         <div class="kicker">And now</div><h2>The Spookies</h2>
-        <p class="lede">${ADDON ? 'Do any of these films change your picks? Only touch the awards you want to switch. The rest stay as you sealed them.' : 'One pick per award. Ballots are revealed one by one on the night.'}</p>
+        <p class="lede">${ADDON ? 'Do any of these films change your picks? Only touch the awards you want to switch. The rest stay as you sealed them.' : 'One pick per award. Ballots are revealed one by one in the show.'}</p>
         ${S.awards.map((a, i) => `<label class="sv-award"><span><b>${esc(a.category)}</b><span class="dim">${esc(a.blurb)}</span>${a.note ? `<span class="sv-award-note">${esc(a.note)}</span>` : ''}</span>
           <select data-award="${esc(a.category)}">${a.type === 'person'
             ? `<option value="">${blank(a, 'Pick someone…')}</option>${S.members.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}`
@@ -305,7 +305,7 @@
         <p class="sv-msg ok" id="copied"></p>
         <p class="dim small">Code won’t paste? <button type="button" class="chip" id="dl">Download it as a file</button> and send that instead.</p>
         ` : `
-        <h1 class="chroma" style="margin-top:2rem">See you on show night</h1>
+        <h1 class="chroma" style="margin-top:2rem">You’re all set</h1>
         <p class="lede">Your votes are in. Nobody sees them until the recount.</p>`}
         <p class="dim">Changed your mind? Come back and seal again: the latest ballot counts${send ? (mine ? ', so keep the new code' : ', so send the new code') : ''}.</p>
         <div class="btnrow"><button class="btn" type="button" id="again">Back to my ballot</button></div>

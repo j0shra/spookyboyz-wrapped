@@ -37,6 +37,14 @@
   const tv = (f, stepN) => f.trailer && f.trailer.site === 'YouTube'
     ? `<div class="tv" data-step="${stepN}" data-yt="${esc(f.trailer.key)}" style="--bd:${cssUrl(f.backdrop || f.poster || '')}"></div>` : '';
 
+  // Written summaries of the ballots' comments (data/summaries.json, loaded by import_ballots.py).
+  const SAID = D.summaries || {};
+
+  // Most people open this on their phone: taps instead of keys, and long slides scroll instead of shrinking.
+  const phone = matchMedia('(max-width: 640px)');
+  const touch = phone.matches || matchMedia('(hover: none)').matches;
+  document.body.classList.toggle('touch', touch);
+
   // ---------- Slide builders ----------
   const slides = [];
   // bg: { film, video } puts the film's backdrop (and optionally its muted trailer) behind the slide;
@@ -63,7 +71,7 @@
     <div class="leader">
       <div class="lc-screen"><div class="lc-poster"></div><div class="lc-sweep"></div>
         <div class="lc-ring"><span class="lc-num">10</span></div></div>
-      <div class="lc-press blink">PRESS ► TO ROLL TAPE</div>
+      <div class="lc-press blink">${touch ? 'TAP' : 'PRESS ►'} TO ROLL TAPE</div>
       <i data-step="1" class="lc-go"></i>
     </div>`, 'center leader-slide', null, {
     onStep(st, live) {
@@ -90,7 +98,8 @@
       <h1 class="chroma">${esc(S.group)}</h1>
       <div class="sub">WRAPPED ${S.year}</div>
       <p class="lede">${S.films.length} tapes. ${D.members.length} boyz. One recount.</p>
-      <div class="blink">PRESS ► TO PLAY</div>
+      <div class="blink">${touch ? 'TAP TO PLAY' : 'PRESS ► TO PLAY'}</div>
+      ${touch ? '<p class="dim small">Tap to go on, tap the left edge to go back. Tap a film’s name for its full page.</p>' : ''}
     </div>`, 'center', { wall: S.films });
 
   // ---- Reel 1: the year
@@ -682,6 +691,27 @@
       <div class="card withp" data-step="3">${pimg(B.dud, 'pcard')}<div class="kicker">Unanimous dud</div><h3>${fl(B.dud)}</h3><p class="meta">Nobody went above ${B.dud.max.toFixed(1)}. ${votesLine(B.dud)}</p></div>
     </div>`);
 
+  // What everyone said, in summary.
+  const saidBy = D.members.filter(m => (SAID.people || {})[m.id]);
+  if (SAID.overall || saidBy.length) {
+    add('THE BOYZ', `
+      <div class="kicker">In their own words, more or less</div>
+      <h2>What everyone said</h2>
+      ${SAID.overall ? `<p class="lede wide">${esc(SAID.overall)}</p>` : ''}
+      <div class="arch">${saidBy.map((m, i) => `<div class="card" data-step="${i + 1}" style="--c:${m.color}">
+        <div class="t">${esc(m.name)}</div><p class="said">${esc(SAID.people[m.id])}</p></div>`).join('')}</div>`);
+  }
+  // Film by film, the most talked-about first. Every film's summary is also on its own page.
+  const talked = S.films.filter(f => (SAID.films || {})[f.slug])
+    .sort((a, b) => Object.values(b.quotes).filter(Boolean).length - Object.values(a.quotes).filter(Boolean).length || b.spread - a.spread).slice(0, 6);
+  if (talked.length) {
+    add('THE BOYZ', `
+      <div class="kicker">Film by film</div>
+      <h2>The word on the couch</h2>
+      <div class="takes">${talked.map((f, i) => `<div class="take" data-step="${i + 1}" style="--c:var(--tape)">${pimg(f, 'pth')}
+        <div><b>${fl(f)}</b><div class="said">${esc(SAID.films[f.slug])}</div></div></div>`).join('')}</div>`);
+  }
+
   // Hot takes: ballot one-liners, spiciest first (furthest from the night's verdict).
   const takes = S.films.flatMap(f => Object.entries(f.quotes || {}).filter(([id, q]) => q && id in f.votes)
     .map(([id, q]) => ({ f, id, q, v: f.votes[id], spice: Math.abs(f.votes[id] - f.official) })))
@@ -748,12 +778,12 @@
     const tied = (READY ? R.recountRank.filter(f => f !== fy && f.recount === fy.recount) : R.officialRank.filter(f => f !== fy && f.official === fy.official));
     add('FEATURE PRESENTATION', `
       <div class="fy">
-        <div class="kicker">${READY ? 'After the recount, your film of the year' : 'Tonight’s feature presentation: the top of the pile'}</div>
+        <div class="kicker">${READY ? 'After the recount, your film of the year' : 'The feature presentation: the top of the pile'}</div>
         ${fy.logo ? `<img class="fy-logo" src="${esc(fy.logo)}" alt="${esc(fy.title)}">` : `<h2 class="chroma">${esc(fy.title)}</h2>`}
         <p class="lede">${fl(fy)} · ${fy.year} · ${esc(fy.director)} · <b>${(READY ? fy.recount : fy.official).toFixed(READY ? 2 : 1)}★</b>
           ${tied.length ? `<span class="dim">(tied with ${tied.map(f => esc(f.title)).join(', ')})</span>` : ''}</p>
         ${tv(fy, 1) || `<div data-step="1">${pimg(fy, 'pbig')}</div>`}
-        <p class="dim small" data-step="1">Press T on any slide to play that film’s trailer.</p>
+        ${touch ? '' : '<p class="dim small" data-step="1">Press T on any slide to play that film’s trailer.</p>'}
       </div>`, 'center', { film: fy });
   }
 
@@ -833,6 +863,7 @@
     closeTrailer();
     stage.innerHTML = `${bgHtml(s.bg)}<div class="slide ${s.cls}">${s.html}</div>`;
     step = atEnd ? maxStep() : 0;
+    stage.scrollTop = 0;
     applySteps(false);
     fit();
     $('#chapter').textContent = s.chapter ? `${s.chapter} · ` : '';
@@ -845,6 +876,7 @@
     const sl = stage.querySelector('.slide');
     if (!sl) return;
     sl.style.zoom = '';
+    if (phone.matches) return; // phones scroll
     const avail = stage.clientHeight - 24, h = sl.scrollHeight;
     if (h > avail) sl.style.zoom = String(Math.max(0.55, avail / h));
   }
@@ -868,6 +900,7 @@
       }
     });
     if (slides[cur].onStep) slides[cur].onStep(step, withSound);
+    if (withSound && newest && phone.matches) newest.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     if (withSound && newest && !slides[cur].onStep) {
       if (newest.classList.contains('stamp')) { sfx.stamp(); shake(); }
       else if (newest.classList.contains('flip')) sfx.flip();
@@ -1046,6 +1079,7 @@
             <p class="dim small">Ranked #${f.recountPos} of ${S.films.length} after the recount (was #${f.officialPos}). Vote spread ±${f.spread.toFixed(2)}.</p>
           </section>
           ${Object.values(f.quotes || {}).some(Boolean) ? `<section class="card takecard"><div class="kicker">Hot takes</div>
+            ${(SAID.films || {})[f.slug] ? `<p class="said">${esc(SAID.films[f.slug])}</p>` : ''}
             ${Object.entries(f.quotes).filter(([, q]) => q).map(([id, q]) => `<div><q>${esc(q)}</q><div class="dim small">${who(id)}${id in f.votes ? `, ${f.votes[id].toFixed(1)}★` : ''}</div></div>`).join('')}</section>` : ''}
           ${typeof f.kills === 'number' ? `<section class="card"><div class="kicker">Body count</div>
             <div class="film-facts">
@@ -1094,7 +1128,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     if (!tvEl.hidden && (k === 't' || k === 'T' || k === 'Escape')) return closeTrailer();
-    if (k === 'm' || k === 'M') { muted = !muted; localStorage.setItem('spookyboyz-muted', muted ? '1' : '0'); $('#muteTag').hidden = !muted; return; }
+    if (k === 'm' || k === 'M') return toggleMute();
     if (!cardEl.hidden) { if (k === 'Escape') closeCard(); return; }
     if (k === 'o' || k === 'O') return objection();
     if (!filmEl.hidden) {
@@ -1126,6 +1160,14 @@
     else if (k === 'Home') render(0);
     else if (k === 'End') render(slides.length - 1);
   });
+  function toggleMute() {
+    muted = !muted;
+    localStorage.setItem('spookyboyz-muted', muted ? '1' : '0');
+    showMute();
+  }
+  function showMute() { $('#muteTag').hidden = !muted; $('#soundBtn').textContent = muted ? '🔇' : '🔊'; }
+  $('#soundBtn').addEventListener('click', toggleMute);
+  showMute();
   stage.addEventListener('click', e => {
     const act = e.target.closest('[data-act]');
     if (act) {
@@ -1199,7 +1241,7 @@
     card.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, y - h / 3))}px`;
   }
   let hovered = null;
-  document.addEventListener('mouseover', e => {
+  if (!touch) document.addEventListener('mouseover', e => {
     const el = e.target.closest && e.target.closest('[data-film], [data-person], [data-how]');
     if (el === hovered) return;
     hovered = el;
