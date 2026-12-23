@@ -3,6 +3,8 @@
 // Only the word's SHA-256 is stored here, so reading this file doesn't reveal it. This is a curtain, not a vault:
 // the files are still public on GitHub. It stops anyone wandering in, not anyone determined.
 (async () => {
+  // Show night: the show is out, so the plain link opens it for everyone. Set back to false to seal it again.
+  const RELEASED = true;
   const KEY_HASH = '4306d72f91c245c87a0216644afaabc343400f46d4243998c70d964f611a6dbb';
   const STORE = 'spookyboyz-unlocked';
   const q = new URLSearchParams(location.search);
@@ -20,7 +22,7 @@
     clean();
   }
 
-  if (open || store.get() === KEY_HASH) {
+  if (RELEASED || open || store.get() === KEY_HASH) {
     // Load the show's data and code only now, in order.
     for (const src of ['js/data.js', 'js/stills.js', 'js/stats.js', 'js/app.js']) {
       // The extra stills are a nice-to-have: carry on without them.

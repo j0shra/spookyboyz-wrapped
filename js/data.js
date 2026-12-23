@@ -1,4 +1,4 @@
-// Built by scripts/build_data.py from the Letterboxd export, TMDB, OMDb and fanart.tv.
+// Votes loaded by scripts/import_ballots.py from sealed survey ballots.
 window.WRAPPED = {
  "group": "Spookyboyz",
  "year": 2026,
@@ -87,9 +87,17 @@ window.WRAPPED = {
    "poster": "assets/posters/m3gan-2-0-2025.jpg",
    "backdrop": "assets/backdrops/m3gan-2-0-2025.jpg",
    "logo": "assets/logos/m3gan-2-0-2025.png",
-   "votes": {},
+   "votes": {
+    "josh": 3.5,
+    "eric": 4.0,
+    "wilson": 4.0
+   },
    "quotes": {},
-   "killGuesses": {},
+   "killGuesses": {
+    "josh": 4,
+    "eric": 27,
+    "wilson": 12
+   },
    "kills": 4,
    "killSource": "Wikipedia plot (our count, minimum)"
   },
@@ -158,9 +166,18 @@ window.WRAPPED = {
    "poster": "assets/posters/black-phone-2-2025.jpg",
    "backdrop": "assets/backdrops/black-phone-2-2025.jpg",
    "logo": "assets/logos/black-phone-2-2025.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 4.5,
+    "wilson": 5.0
+   },
+   "quotes": {
+    "wilson": "Didn't need a sequel but they knocked it out of the park"
+   },
+   "killGuesses": {
+    "josh": 3,
+    "wilson": 4
+   },
    "kills": 4,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -228,9 +245,17 @@ window.WRAPPED = {
    "poster": "assets/posters/bring-her-back-2025.jpg",
    "backdrop": "assets/backdrops/bring-her-back-2025.jpg",
    "logo": "assets/logos/bring-her-back-2025.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 5.0,
+    "eric": 4.0,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "josh": "This is the movie I think about the absolute most and want to rewatch again. As pure horror, I think this is up there with Obsession."
+   },
+   "killGuesses": {
+    "josh": 2
+   },
    "kills": 3,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -298,9 +323,18 @@ window.WRAPPED = {
    "poster": "assets/posters/companion-2025.jpg",
    "backdrop": "assets/backdrops/companion-2025.jpg",
    "logo": "assets/logos/companion-2025.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 4.0,
+    "wilson": 4.0
+   },
+   "quotes": {
+    "wilson": "Sophia thatcher"
+   },
+   "killGuesses": {
+    "josh": 5,
+    "wilson": 5
+   },
    "kills": 7,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -369,9 +403,18 @@ window.WRAPPED = {
    "poster": "assets/posters/goldfinger-1964.jpg",
    "backdrop": "assets/backdrops/goldfinger-1964.jpg",
    "logo": "assets/logos/goldfinger-1964.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.5,
+    "eric": 4.0,
+    "wilson": 5.0
+   },
+   "quotes": {
+    "wilson": "It's the quintessential bond film and a classic"
+   },
+   "killGuesses": {
+    "josh": 5,
+    "wilson": 3
+   },
    "kills": 62,
    "killSource": "BondUnlimited"
   },
@@ -437,8 +480,14 @@ window.WRAPPED = {
    "poster": "assets/posters/ick-2024.jpg",
    "backdrop": "assets/backdrops/ick-2024.jpg",
    "logo": "assets/logos/ick-2024.png",
-   "votes": {},
-   "quotes": {},
+   "votes": {
+    "josh": 3.0,
+    "eric": 3.5,
+    "wilson": 3.5
+   },
+   "quotes": {
+    "wilson": "Decent metaphor"
+   },
    "killGuesses": {}
   },
   {
@@ -501,9 +550,19 @@ window.WRAPPED = {
    "poster": "assets/posters/ice-cream-man-1995.jpg",
    "backdrop": "assets/backdrops/ice-cream-man-1995.jpg",
    "logo": "assets/logos/ice-cream-man-1995.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 2.0,
+    "eric": 2.5,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "josh": "Lowered by half of a star because this movie sucks",
+    "wilson": "Fun but slow and dated"
+   },
+   "killGuesses": {
+    "josh": 7,
+    "wilson": 5
+   },
    "kills": 3,
    "killSource": "Wikipedia plot (our count, minimum)",
    "dog": true
@@ -573,9 +632,19 @@ window.WRAPPED = {
    "poster": "assets/posters/heart-eyes-2025.jpg",
    "backdrop": "assets/backdrops/heart-eyes-2025.jpg",
    "logo": "assets/logos/heart-eyes-2025.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.0,
+    "eric": 3.5,
+    "wilson": 3.5
+   },
+   "quotes": {
+    "josh": "Lowered by half of a star because its forgettable",
+    "wilson": "Good little romhorror"
+   },
+   "killGuesses": {
+    "josh": 5,
+    "wilson": 6
+   },
    "kills": 9,
    "killSource": "Wikipedia plot (our count, minimum)"
   },
@@ -644,9 +713,21 @@ window.WRAPPED = {
    "poster": "assets/posters/john-wick-2014.jpg",
    "backdrop": "assets/backdrops/john-wick-2014.jpg",
    "logo": "assets/logos/john-wick-2014.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.5,
+    "eric": 4.5,
+    "wilson": 4.5
+   },
+   "quotes": {
+    "josh": "Best non horror",
+    "eric": "classic",
+    "wilson": "You killed his dog?"
+   },
+   "killGuesses": {
+    "josh": 50,
+    "eric": 89,
+    "wilson": 56
+   },
    "kills": 77,
    "killSource": "Published counts (Rotten Tomatoes et al.)",
    "dog": true
@@ -716,9 +797,19 @@ window.WRAPPED = {
    "poster": "assets/posters/five-nights-at-freddy-s-2-2025.jpg",
    "backdrop": "assets/backdrops/five-nights-at-freddy-s-2-2025.jpg",
    "logo": "assets/logos/five-nights-at-freddy-s-2-2025.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 2.0,
+    "eric": 3.5,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "josh": "This franchise kind of stinlks"
+   },
+   "killGuesses": {
+    "josh": 7,
+    "eric": 7,
+    "wilson": 4
+   },
    "kills": 11,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -777,8 +868,14 @@ window.WRAPPED = {
    "wikipedia": "https://en.wikipedia.org/wiki/They_Call_Me_Macho_Woman%21",
    "poster": "assets/posters/they-call-me-macho-woman-1989.jpg",
    "backdrop": "assets/backdrops/they-call-me-macho-woman-1989.jpg",
-   "votes": {},
-   "quotes": {},
+   "votes": {
+    "josh": 2.5,
+    "eric": 2.0,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "wilson": "Solid schlock"
+   },
    "killGuesses": {}
   },
   {
@@ -843,7 +940,11 @@ window.WRAPPED = {
    "poster": "assets/posters/hellbender-2021.jpg",
    "backdrop": "assets/backdrops/hellbender-2021.jpg",
    "logo": "assets/logos/hellbender-2021.png",
-   "votes": {},
+   "votes": {
+    "josh": 3.0,
+    "eric": 3.0,
+    "wilson": 3.0
+   },
    "quotes": {},
    "killGuesses": {}
   },
@@ -911,7 +1012,11 @@ window.WRAPPED = {
    "poster": "assets/posters/until-dawn-2025.jpg",
    "backdrop": "assets/backdrops/until-dawn-2025.jpg",
    "logo": "assets/logos/until-dawn-2025.png",
-   "votes": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 4.0,
+    "wilson": 4.0
+   },
    "quotes": {},
    "killGuesses": {}
   },
@@ -980,9 +1085,19 @@ window.WRAPPED = {
    "poster": "assets/posters/return-to-silent-hill-2026.jpg",
    "backdrop": "assets/backdrops/return-to-silent-hill-2026.jpg",
    "logo": "assets/logos/return-to-silent-hill-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 2.0,
+    "eric": 2.0,
+    "wilson": 0.5
+   },
+   "quotes": {
+    "wilson": "Garbage adaption and movie"
+   },
+   "killGuesses": {
+    "josh": 8,
+    "eric": 6,
+    "wilson": 0
+   },
    "kills": 3,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -1048,9 +1163,18 @@ window.WRAPPED = {
    "poster": "assets/posters/pretty-lethal-2026.jpg",
    "backdrop": "assets/backdrops/pretty-lethal-2026.jpg",
    "logo": "assets/logos/pretty-lethal-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 4.0,
+    "wilson": 4.0
+   },
+   "quotes": {
+    "wilson": "Ballet rules"
+   },
+   "killGuesses": {
+    "eric": 9,
+    "wilson": 23
+   },
    "kills": 6,
    "killSource": "Wikipedia plot (our count, minimum)"
   },
@@ -1119,7 +1243,11 @@ window.WRAPPED = {
    "poster": "assets/posters/predator-badlands-2025.jpg",
    "backdrop": "assets/backdrops/predator-badlands-2025.jpg",
    "logo": "assets/logos/predator-badlands-2025.png",
-   "votes": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 4.0,
+    "wilson": 4.0
+   },
    "quotes": {},
    "killGuesses": {}
   },
@@ -1188,9 +1316,20 @@ window.WRAPPED = {
    "poster": "assets/posters/28-years-later-the-bone-temple-2026.jpg",
    "backdrop": "assets/backdrops/28-years-later-the-bone-temple-2026.jpg",
    "logo": "assets/logos/28-years-later-the-bone-temple-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.5,
+    "eric": 4.0,
+    "wilson": 3.5
+   },
+   "quotes": {
+    "josh": "Better than the rest of the franchsie",
+    "eric": "Redeemed the series, deserves a bump"
+   },
+   "killGuesses": {
+    "josh": 6,
+    "eric": 12,
+    "wilson": 6
+   },
    "kills": 9,
    "killSource": "Wikipedia plot (our count, minimum)"
   },
@@ -1257,9 +1396,18 @@ window.WRAPPED = {
    "poster": "assets/posters/oddity-2024.jpg",
    "backdrop": "assets/backdrops/oddity-2024.jpg",
    "logo": "assets/logos/oddity-2024.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 3.5,
+    "wilson": 4.0
+   },
+   "quotes": {
+    "eric": "I remember being bored"
+   },
+   "killGuesses": {
+    "eric": 4,
+    "wilson": 3
+   },
    "kills": 3,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -1327,8 +1475,15 @@ window.WRAPPED = {
    "poster": "assets/posters/they-will-kill-you-2026.jpg",
    "backdrop": "assets/backdrops/they-will-kill-you-2026.jpg",
    "logo": "assets/logos/they-will-kill-you-2026.svg",
-   "votes": {},
-   "quotes": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 5.0,
+    "wilson": 4.5
+   },
+   "quotes": {
+    "eric": "Probably my favorite movie of the year",
+    "wilson": "Beatz"
+   },
    "killGuesses": {}
   },
   {
@@ -1395,9 +1550,18 @@ window.WRAPPED = {
    "poster": "assets/posters/i-know-what-you-did-last-summer-2025.jpg",
    "backdrop": "assets/backdrops/i-know-what-you-did-last-summer-2025.jpg",
    "logo": "assets/logos/i-know-what-you-did-last-summer-2025.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.0,
+    "eric": 3.0,
+    "wilson": 2.5
+   },
+   "quotes": {
+    "wilson": "Bad twist to unnecessary follow up"
+   },
+   "killGuesses": {
+    "josh": 7,
+    "wilson": 5
+   },
    "kills": 8,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -1465,9 +1629,20 @@ window.WRAPPED = {
    "poster": "assets/posters/send-help-2026.jpg",
    "backdrop": "assets/backdrops/send-help-2026.jpg",
    "logo": "assets/logos/send-help-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 3.5,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "josh": "Upped, decently different movie",
+    "eric": "Rachel, let me be your Mr. McAdams."
+   },
+   "killGuesses": {
+    "josh": 2,
+    "eric": 3,
+    "wilson": 5
+   },
    "kills": 4,
    "killSource": "Wikipedia plot (our count, minimum)"
   },
@@ -1535,9 +1710,19 @@ window.WRAPPED = {
    "poster": "assets/posters/obsession-2025.jpg",
    "backdrop": "assets/backdrops/obsession-2025.jpg",
    "logo": "assets/logos/obsession-2025.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 5.0,
+    "eric": 5.0,
+    "wilson": 5.0
+   },
+   "quotes": {
+    "wilson": "Deserved the hype unlike weapons"
+   },
+   "killGuesses": {
+    "josh": 4,
+    "eric": 4,
+    "wilson": 3
+   },
    "kills": 3,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -1605,9 +1790,20 @@ window.WRAPPED = {
    "poster": "assets/posters/lee-cronin-s-the-mummy-2026.jpg",
    "backdrop": "assets/backdrops/lee-cronin-s-the-mummy-2026.jpg",
    "logo": "assets/logos/lee-cronin-s-the-mummy-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.5,
+    "eric": 4.0,
+    "wilson": 3.5
+   },
+   "quotes": {
+    "josh": "Great movie and had bad expectations",
+    "wilson": "Not the mummy, better than I thought"
+   },
+   "killGuesses": {
+    "josh": 7,
+    "eric": 9,
+    "wilson": 4
+   },
    "kills": 3,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -1676,9 +1872,20 @@ window.WRAPPED = {
    "poster": "assets/posters/scream-7-2026.jpg",
    "backdrop": "assets/backdrops/scream-7-2026.jpg",
    "logo": "assets/logos/scream-7-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.0,
+    "eric": 2.5,
+    "wilson": 2.5
+   },
+   "quotes": {
+    "eric": "Completely forgettable probably held up by Willys vote",
+    "wilson": "Mid I was over hyped, love the series"
+   },
+   "killGuesses": {
+    "josh": 4,
+    "eric": 4,
+    "wilson": 7
+   },
    "kills": 10,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -1743,8 +1950,16 @@ window.WRAPPED = {
    "poster": "assets/posters/the-yeti-2026.jpg",
    "backdrop": "assets/backdrops/the-yeti-2026.jpg",
    "logo": "assets/logos/the-yeti-2026.svg",
-   "votes": {},
-   "quotes": {},
+   "votes": {
+    "josh": 1.0,
+    "eric": 0.5,
+    "wilson": 0.5
+   },
+   "quotes": {
+    "josh": "Bad",
+    "eric": "Should be 0",
+    "wilson": "How do you mess up a killer yeti"
+   },
    "killGuesses": {}
   },
   {
@@ -1812,9 +2027,20 @@ window.WRAPPED = {
    "poster": "assets/posters/faces-of-death-2026.jpg",
    "backdrop": "assets/backdrops/faces-of-death-2026.jpg",
    "logo": "assets/logos/faces-of-death-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 3.5,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "josh": "Upped because of a good reboot",
+    "eric": "Was fun"
+   },
+   "killGuesses": {
+    "josh": 6,
+    "eric": 12,
+    "wilson": 3
+   },
    "kills": 5,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -1882,9 +2108,20 @@ window.WRAPPED = {
    "poster": "assets/posters/dangerous-animals-2025.jpg",
    "backdrop": "assets/backdrops/dangerous-animals-2025.jpg",
    "logo": "assets/logos/dangerous-animals-2025.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 3.0,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "josh": "Upped because its unique and the bad guy is pretty bad",
+    "wilson": "Jai courtney"
+   },
+   "killGuesses": {
+    "josh": 3,
+    "eric": 7,
+    "wilson": 3
+   },
    "kills": 4,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -1953,9 +2190,21 @@ window.WRAPPED = {
    "poster": "assets/posters/backrooms-2026.jpg",
    "backdrop": "assets/backdrops/backrooms-2026.jpg",
    "logo": "assets/logos/backrooms-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 2.5,
+    "eric": 2.0,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "josh": "Lowered because boring",
+    "eric": "Thinking back, it flat out sucked.",
+    "wilson": "Hype was undeserved, failed on execution"
+   },
+   "killGuesses": {
+    "josh": 3,
+    "eric": 3,
+    "wilson": 3
+   },
    "kills": 2,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -2023,9 +2272,20 @@ window.WRAPPED = {
    "poster": "assets/posters/undertone-2025.jpg",
    "backdrop": "assets/backdrops/undertone-2025.jpg",
    "logo": "assets/logos/undertone-2025.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 4.0,
+    "wilson": 2.0
+   },
+   "quotes": {
+    "eric": "Cool idea, loved the audio. Deserves a .5 bump",
+    "wilson": "Understand what it wanted to be, still didn't like ot"
+   },
+   "killGuesses": {
+    "josh": 1,
+    "eric": 4,
+    "wilson": 0
+   },
    "kills": 0,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -2093,7 +2353,11 @@ window.WRAPPED = {
    "poster": "assets/posters/the-toxic-avenger-2023.jpg",
    "backdrop": "assets/backdrops/the-toxic-avenger-2023.jpg",
    "logo": "assets/logos/the-toxic-avenger-2023.png",
-   "votes": {},
+   "votes": {
+    "josh": 3.5,
+    "eric": 3.5,
+    "wilson": 3.0
+   },
    "quotes": {},
    "killGuesses": {}
   },
@@ -2158,9 +2422,19 @@ window.WRAPPED = {
    "poster": "assets/posters/spree-2020.jpg",
    "backdrop": "assets/backdrops/spree-2020.jpg",
    "logo": "assets/logos/spree-2020.svg",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.5,
+    "eric": 3.5,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "eric": "Fun"
+   },
+   "killGuesses": {
+    "josh": 8,
+    "eric": 4,
+    "wilson": 4
+   },
    "kills": 7,
    "killSource": "Wikipedia plot (our count, minimum)"
   },
@@ -2229,9 +2503,20 @@ window.WRAPPED = {
    "poster": "assets/posters/evil-dead-burn-2026.jpg",
    "backdrop": "assets/backdrops/evil-dead-burn-2026.jpg",
    "logo": "assets/logos/evil-dead-burn-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.0,
+    "eric": 2.5,
+    "wilson": 4.0
+   },
+   "quotes": {
+    "josh": "wasn't as good as the one before it",
+    "eric": "Just didn't like it. Girl at the end was better than the entire movie"
+   },
+   "killGuesses": {
+    "josh": 5,
+    "eric": 5,
+    "wilson": 4
+   },
    "kills": 6,
    "killSource": "Wikipedia plot (our count, minimum)",
    "dog": true
@@ -2301,9 +2586,21 @@ window.WRAPPED = {
    "poster": "assets/posters/evil-dead-ii-1987.jpg",
    "backdrop": "assets/backdrops/evil-dead-ii-1987.jpg",
    "logo": "assets/logos/evil-dead-ii-1987.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 2.0,
+    "wilson": 4.0
+   },
+   "quotes": {
+    "josh": "upped because classic",
+    "eric": "Also did not like.",
+    "wilson": "Classic"
+   },
+   "killGuesses": {
+    "josh": 4,
+    "eric": 6,
+    "wilson": 3
+   },
    "kills": 6,
    "killSource": "Wikipedia plot (our count)",
    "jumps": 27,
@@ -2373,9 +2670,19 @@ window.WRAPPED = {
    "poster": "assets/posters/passenger-2026.jpg",
    "backdrop": "assets/backdrops/passenger-2026.jpg",
    "logo": "assets/logos/passenger-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 4.0,
+    "wilson": 4.0
+   },
+   "quotes": {
+    "wilson": "Poor old lady"
+   },
+   "killGuesses": {
+    "josh": 6,
+    "eric": 8,
+    "wilson": 3
+   },
    "kills": 4,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -2435,7 +2742,11 @@ window.WRAPPED = {
    "poster": "assets/posters/v-h-s-mixtape-2026.jpg",
    "backdrop": "assets/backdrops/v-h-s-mixtape-2026.jpg",
    "logo": "assets/logos/v-h-s-mixtape-2026.png",
-   "votes": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 4.0,
+    "wilson": 4.0
+   },
    "quotes": {},
    "killGuesses": {}
   },
@@ -2504,9 +2815,20 @@ window.WRAPPED = {
    "poster": "assets/posters/jackass-best-and-last-2026.jpg",
    "backdrop": "assets/backdrops/jackass-best-and-last-2026.jpg",
    "logo": "assets/logos/jackass-best-and-last-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.5,
+    "eric": 3.5,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "eric": "Does vito count in the death count? He's going to on mine.",
+    "wilson": "Too much nostalgia not enough stunts"
+   },
+   "killGuesses": {
+    "josh": 0,
+    "eric": 1,
+    "wilson": 69
+   },
    "kills": 0,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -2572,8 +2894,14 @@ window.WRAPPED = {
    "poster": "assets/posters/resident-evil-2026.jpg",
    "backdrop": "assets/backdrops/resident-evil-2026.jpg",
    "logo": "assets/logos/resident-evil-2026.png",
-   "votes": {},
-   "quotes": {},
+   "votes": {
+    "josh": 4.0,
+    "eric": 5.0,
+    "wilson": 5.0
+   },
+   "quotes": {
+    "wilson": "Not the best adaption still a good movie"
+   },
    "killGuesses": {},
    "dog": true
   },
@@ -2595,9 +2923,19 @@ window.WRAPPED = {
    "cast": [],
    "recap": "Milk & Serial is a 2024 American found footage slasher film written and directed by Curry Barker, in his directorial debut. It stars Barker and Cooper Tomlinson, the comedy duo from YouTube sketch comedy channel \"that's a bad idea\".",
    "wikipedia": "https://en.wikipedia.org/wiki/Milk_%26_Serial",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.5,
+    "eric": 3.5,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "wilson": "Curry barker might need some help"
+   },
+   "killGuesses": {
+    "josh": 5,
+    "eric": 9,
+    "wilson": 3
+   },
    "kills": 4,
    "killSource": "Wikipedia plot (our count)"
   },
@@ -2664,9 +3002,19 @@ window.WRAPPED = {
    "poster": "assets/posters/the-mortuary-assistant-2026.jpg",
    "backdrop": "assets/backdrops/the-mortuary-assistant-2026.jpg",
    "logo": "assets/logos/the-mortuary-assistant-2026.png",
-   "votes": {},
-   "quotes": {},
-   "killGuesses": {},
+   "votes": {
+    "josh": 3.0,
+    "eric": 3.0,
+    "wilson": 3.0
+   },
+   "quotes": {
+    "wilson": "More lor"
+   },
+   "killGuesses": {
+    "josh": 3,
+    "eric": 5,
+    "wilson": 0
+   },
    "kills": 1,
    "killSource": "Wikipedia plot (our count)"
   }
@@ -2675,17 +3023,29 @@ window.WRAPPED = {
   {
    "category": "Best Kill",
    "blurb": "You know the one.",
-   "ballots": {}
+   "ballots": {
+    "josh": "Obsession",
+    "eric": "Obsession",
+    "wilson": "They Will Kill You"
+   }
   },
   {
    "category": "Best Villain",
    "blurb": "Most iconic menace of the year.",
-   "ballots": {}
+   "ballots": {
+    "josh": "Bring Her Back",
+    "eric": "Obsession",
+    "wilson": "Black Phone 2"
+   }
   },
   {
    "category": "Most Likely to Haunt Your Dreams",
    "blurb": "Lights stayed on.",
-   "ballots": {}
+   "ballots": {
+    "josh": "Bring Her Back",
+    "eric": "Bring Her Back",
+    "wilson": "Passenger"
+   }
   },
   {
    "category": "Erase From Memory",
@@ -2694,43 +3054,75 @@ window.WRAPPED = {
     "the-yeti-2026"
    ],
    "note": "Except The Yeti. We've already been trying to delete that movie.",
-   "ballots": {}
+   "ballots": {
+    "josh": "Ice Cream Man",
+    "eric": "They Call Me Macho Woman",
+    "wilson": "Return to Silent Hill"
+   }
   },
   {
    "category": "Force On a Non-Horror Friend",
    "blurb": "The gateway drug.",
-   "ballots": {}
+   "ballots": {
+    "josh": "Obsession",
+    "eric": "Passenger",
+    "wilson": "Obsession"
+   }
   },
   {
    "category": "Best Jump Scare",
    "blurb": "The one that got all three of us.",
-   "ballots": {}
+   "ballots": {
+    "josh": "Passenger",
+    "eric": "Passenger",
+    "wilson": "V/H/S/MIXTAPE"
+   }
   },
   {
    "category": "Deserved to Die First",
    "blurb": "The film with the character we were all rooting against.",
-   "ballots": {}
+   "ballots": {
+    "josh": "The Toxic Avenger",
+    "eric": "Send Help",
+    "wilson": "Obsession"
+   }
   },
   {
    "category": "Best Ending",
    "blurb": "Stuck the landing.",
-   "ballots": {}
+   "ballots": {
+    "josh": "Obsession",
+    "eric": "Obsession",
+    "wilson": "Obsession"
+   }
   },
   {
    "category": "Most Rewatchable",
    "blurb": "We'd put it on again tonight.",
-   "ballots": {}
+   "ballots": {
+    "josh": "Jackass: Best and Last",
+    "eric": "They Will Kill You",
+    "wilson": "Pretty Lethal"
+   }
   },
   {
    "category": "I'd Die First in This One",
    "blurb": "No chance. Not even past the opening scene.",
-   "ballots": {}
+   "ballots": {
+    "josh": "Resident Evil",
+    "eric": "Until Dawn",
+    "wilson": "Predator: Badlands"
+   }
   },
   {
    "category": "Worst Pick of the Year",
    "blurb": "Who brought the worst movie to the couch? Roast accordingly.",
    "type": "person",
-   "ballots": {}
+   "ballots": {
+    "josh": "wilson",
+    "eric": "wilson",
+    "wilson": "wilson"
+   }
   }
  ],
  "previous": {
@@ -5320,5 +5712,35 @@ window.WRAPPED = {
    "profile": "assets/cast/1545693.jpg"
   }
  ],
- "builtAt": "2026-12-19"
+ "builtAt": "2026-12-19",
+ "summaries": {
+  "overall": "53 hot takes on 33 films, and the couch agreed on exactly two things: Obsession is perfect and The Yeti is a crime. Everything in between started an argument. Wilson wrote nearly half the takes, Josh explained every half-star, and Eric used as few words as humanly possible.",
+  "people": {
+   "josh": "Josh ran his ballot like an expense report: 14 takes, most of them explaining exactly why a score moved half a star (\"Lowered because boring\"). His one long take went to Bring Her Back, the movie he thinks about most and puts next to Obsession as pure horror. The Five Nights at Freddy's franchise was not so lucky.",
+   "eric": "Eric said the least and meant all of it. Backrooms \"flat out sucked,\" The Yeti \"should be 0,\" and he stood alone against Evil Dead II with a 2.0. They Will Kill You is probably his favorite movie of the year, and he has a message for Rachel McAdams.",
+   "wilson": "Wilson wrote 25 takes, nearly half the total, most of them in five words or fewer: \"Beatz.\" \"Ballet rules.\" \"Poor old lady.\" He saved his venom for Return to Silent Hill (a 0.5) and for Weapons, a movie we didn't even watch. Goldfinger got a 5.0 as the quintessential Bond."
+  },
+  "films": {
+   "the-yeti-2026": "The low point everyone agreed on. Eric wanted it at zero, Wilson asked \"How do you mess up a killer yeti,\" and Josh needed one word: \"Bad.\"",
+   "backrooms-2026": "Three takes, one verdict: the hype didn't survive. Josh found it boring, Wilson blamed the execution, and Eric, thinking back, decided \"it flat out sucked.\"",
+   "evil-dead-ii-1987": "Josh and Wilson both went to 4.0 and called it a classic. Eric gave it a 2.0 and four words: \"Also did not like.\"",
+   "undertone-2025": "Josh and Eric went 4.0, with Eric loving the audio and asking for a half-star bump. Wilson understood what it wanted to be and still gave it a 2.0.",
+   "evil-dead-burn-2026": "Wilson went 4.0 on his own. Josh didn't think it matched the one before it, and Eric said the girl at the end \"was better than the entire movie.\"",
+   "john-wick-2014": "4.5 from all three, and the best non-horror of the year according to Josh. Wilson's full review: \"You killed his dog?\"",
+   "ice-cream-man-1995": "Josh docked it half a star because, in his words, it sucks. Wilson was kinder: fun, but slow and dated.",
+   "heart-eyes-2025": "Josh lowered it for being forgettable. Wilson called it a good little romhorror.",
+   "28-years-later-the-bone-temple-2026": "Josh and Eric agree it's the best of the franchise, and Eric thinks it redeemed the whole series.",
+   "they-will-kill-you-2026": "Probably Eric's favorite movie of the year, with a 5.0 to prove it. Wilson's full review: \"Beatz.\"",
+   "send-help-2026": "Josh bumped it for being something different. Eric's take, in full: \"Rachel, let me be your Mr. McAdams.\"",
+   "lee-cronin-s-the-mummy-2026": "Nobody expected much. Josh walked out with a 4.5, and Wilson admits it's better than he thought, even if it's not the Mummy.",
+   "scream-7-2026": "Eric guessed the night's 3.0 was \"probably held up by Willys vote.\" The recount says Wilson gave it a 2.5. It was Josh.",
+   "faces-of-death-2026": "Josh bumped it for being a good reboot. Eric: \"Was fun.\"",
+   "dangerous-animals-2025": "Josh bumped it to 4.0 for being unique and for a properly bad bad guy. Wilson's review: \"Jai courtney.\"",
+   "jackass-best-and-last-2026": "Wilson wanted more stunts and less nostalgia. Eric is counting Vito in his death count whether that's allowed or not.",
+   "bring-her-back-2025": "Josh wrote the longest take of the year about it: the movie he thinks about most, and as pure horror up there with Obsession. A 5.0 from him; Wilson went 3.0.",
+   "five-nights-at-freddy-s-2-2025": "Josh's 2.0 did most of the damage, taking it from 3.5 on the night to 2.83. His reason was the whole franchise.",
+   "return-to-silent-hill-2026": "Wilson gave it a 0.5 and called it a garbage adaptation and a garbage movie, which dragged it to 1.50, the second-lowest score of the recount.",
+   "obsession-2025": "Perfect 5.0s from all three. Wilson says it deserved the hype, unlike Weapons."
+  }
+ }
 };
