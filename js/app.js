@@ -92,18 +92,7 @@
       <div class="lc-screen"><div class="lc-poster"></div><div class="lc-sweep"></div>
         <div class="lc-ring"><span class="lc-num">10</span></div><div class="lc-tracking"></div>
         <div class="lc-corner tl">SPOOKYBOYZ · ${S.year}</div><div class="lc-corner tr">LEADER</div></div>
-      <div class="lc-idle">
-        <div class="kicker">Now loading</div>
-        <div class="cassette" style="--band:linear-gradient(90deg, ${D.members.map((m, i, a) => `${m.color} ${(i / a.length * 100).toFixed(1)}% ${((i + 1) / a.length * 100).toFixed(1)}%`).join(', ')})">
-          <div class="vhs-label">
-            <div class="vhs-band"><span>${esc(S.group)}</span><span class="vhs-brand">SB·120</span></div>
-            <div class="cas-title">Wrapped ${S.year}</div>
-            <div class="cas-sub">${S.films.length} tapes · ${D.members.length} boyz · one recount</div>
-            <div class="sticker down">BE KIND<br>REWIND</div>
-          </div>
-          <div class="vhs-window"><i class="spool full"></i><i class="spool"></i></div>
-        </div>
-      </div>
+      <div class="lc-idle"><button class="lc-play" type="button" aria-label="Play: start the countdown"></button></div>
       <div class="lc-press blink">${touch ? 'TAP' : 'PRESS ►'} TO ROLL TAPE</div>
       <i data-step="1" class="lc-go"></i>
     </div>`, 'center leader-slide', null, {
@@ -1377,6 +1366,7 @@
       if (act.dataset.act === 'card') return void openCard(act.dataset.who);
       act.dataset.act === 'court' ? toggleCourt(true) : render(0); return;
     }
+    if (e.target.closest('.lc-play')) return next(); // the opening's play button starts the countdown
     if (e.target.closest('a, button')) return;
     (e.clientX < window.innerWidth * 0.3 ? prev : next)();
   });
