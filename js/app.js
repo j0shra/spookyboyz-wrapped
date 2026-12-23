@@ -8,6 +8,7 @@
   if (!$('#deck')) document.body.insertAdjacentHTML('afterbegin', '<div id="deck" aria-hidden="true"></div>');
   if (!$('#nav')) $('#stage').insertAdjacentHTML('afterend', '<nav id="nav" aria-label="Find your place"><button id="navPrev" type="button" aria-label="Back">◀</button><div id="track" title="Jump to any slide"></div><button id="navNext" type="button" aria-label="Next">▶</button><button id="navMenu" type="button" aria-label="All chapters">☰</button></nav>');
   if (!$('#menu')) document.body.insertAdjacentHTML('beforeend', '<section id="menu" hidden aria-label="Chapters"></section>');
+  if (!$('#more')) document.body.insertAdjacentHTML('beforeend', '<button id="more" type="button" hidden aria-label="Scroll down">▼ more below</button>');
   if (!$('#soundBtn')) $('.osd').insertAdjacentHTML('beforeend', '<button id="soundBtn" type="button" aria-label="Sound on or off">🔊</button>');
   if (!document.querySelector('link[href*="Archivo"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&family=VT323&display=swap">');
   document.querySelector('#progress')?.remove();
@@ -50,6 +51,18 @@
   // Most people open this on their phone: taps instead of keys, and long slides scroll instead of shrinking.
   const phone = matchMedia('(max-width: 640px)');
   const touch = phone.matches || matchMedia('(hover: none)').matches;
+  // A chart label reads rightwards from its dot unless that would run it off the chart.
+  const LBL = phone.matches ? 26 : 19, CH = LBL * 0.62; // chart label size and rough width per character, as set in style.css
+  const fitsRight = (x, text, width) => x + 28 + String(text).length * CH <= width;
+  // Push labels on the same side apart so none sit on top of each other.
+  const spread = ls => {
+    const ext = l => { const w = 28 + String(l.f.title).length * CH; return l.end ? [l.x - w, l.x] : [l.x, l.x + w]; };
+    ls.sort((a, b) => a.y - b.y).forEach((l, i) => ls.slice(0, i).forEach(o => {
+      const [a1, a2] = ext(l), [b1, b2] = ext(o);
+      if (a1 < b2 && b1 < a2 && l.y - o.y < LBL + 6) l.y = o.y + LBL + 6;
+    }));
+    return ls;
+  };
   document.body.classList.toggle('touch', touch);
 
   // ---------- Slide builders ----------
@@ -337,7 +350,7 @@
   if (C) {
   reel(n++, 'Us vs. The Critics', 'Our official Letterboxd scores, scaled to 100, against Rotten Tomatoes and IMDb.', { film: C.weRight[0], video: true });
 
-  const W = 900, H = 520, P = 60;
+  const W = phone.matches ? 600 : 900, H = phone.matches ? 640 : 520, P = 60; // phones get a taller, narrower chart so the labels stay readable
   const sx = v => P + (v / 100) * (W - 2 * P), sy = v => H - P - (v / 100) * (H - 2 * P);
   const labelled = new Set([...C.weRight, ...C.criticsRight].map(f => f.id));
   // Half-star scores stack on the same x: spread identical points sideways.
@@ -346,12 +359,11 @@
   Object.values(groups).forEach(g => g.forEach((f, i) => (pos[f.id] = { x: sx(f.critic) + (i - (g.length - 1) / 2) * 14, y: sy(f.rt) })));
   // Labels: put them on the open side, then nudge apart vertically so none overlap.
   const labels = C.rated.filter(f => labelled.has(f.id)).map(f => {
-    const left = f.critic > 70;
+    const left = f.critic > 70 || !fitsRight(pos[f.id].x, f.title, W);
     return { f, left, px: pos[f.id].x, py: pos[f.id].y, x: pos[f.id].x + (left ? -24 : 24), y: pos[f.id].y + 6 };
   }).sort((a, b) => a.y - b.y);
-  labels.forEach((l, i) => labels.slice(0, i).forEach(o => {
-    if (o.left === l.left && Math.abs(o.x - l.x) < 160 && l.y - o.y < 24) l.y = o.y + 24;
-  }));
+  labels.forEach(l => (l.end = l.left));
+  spread(labels);
   add('THE CRITICS', `
     <div class="kicker">Every film, plotted</div>
     <h2>Do we agree with Rotten Tomatoes?</h2>
@@ -362,7 +374,7 @@
       ${[0, 25, 50, 75, 100].map(v => `<text x="${sx(v)}" y="${H - P + 26}" text-anchor="middle">${v}</text><text x="${P - 12}" y="${sy(v) + 6}" text-anchor="end">${v}</text>`).join('')}
       <text x="${W / 2}" y="${H - 6}" text-anchor="middle">SPOOKYBOYZ (official ★ × 20)</text>
       <text x="16" y="${H / 2}" text-anchor="middle" transform="rotate(-90 16 ${H / 2})">ROTTEN TOMATOES %</text>
-      <text x="${sx(14)}" y="${sy(92)}" fill="#5bc0ff">critics liked it more ↖</text>
+      <text x="${sx(phone.matches ? 3 : 14)}" y="${sy(phone.matches ? 70 : 92)}" fill="#5bc0ff">critics liked it more ↖</text>
       <text x="${sx(98)}" y="${sy(8)}" text-anchor="end" fill="#ff4d5a">↘ we liked it more</text>
       <g data-step="1">${C.rated.map(f => `<circle class="dot" ${hov(f, `Us ${f.critic} · Rotten Tomatoes ${f.rt}%`)} cx="${pos[f.id].x}" cy="${pos[f.id].y}" r="7" fill="${f.gapRT >= 0 ? '#ff4d5a' : '#5bc0ff'}" fill-opacity=".85"></circle>`).join('')}</g>
       <g data-step="2">${labels.map(l => `<line x1="${l.px}" y1="${l.py}" x2="${l.x}" y2="${l.y - 6}" stroke="rgba(255,255,255,.3)"/><text class="lbl" x="${l.x + (l.left ? -4 : 4)}" y="${l.y}" text-anchor="${l.left ? 'end' : 'start'}">${esc(l.f.title)}</text>${svgPoster(l.f, l.px, l.py)}`).join('')}</g>
@@ -438,7 +450,7 @@
       ${B ? `<p class="lede chips" data-step="5">${chip(B, `Best investment: <b>${fl(B)}</b> turned ${usd(B.budget)} into ${usd(B.revenue)}. That’s <b class="up">${mult(B.multiple)}</b> its budget.`)}</p>` : ''}`, '', { film: B });
 
     // Budget (log scale) vs the night's score
-    const W3 = 900, H3 = 470, P3 = 64;
+    const W3 = phone.matches ? 600 : 900, H3 = phone.matches ? 600 : 470, P3 = 64;
     const lo = Math.log10(MO.cheapest.budget), hi = Math.log10(MO.priciest.budget);
     const bx = v => P3 + ((Math.log10(v) - lo) / (hi - lo || 1)) * (W3 - 2 * P3), by = v => H3 - P3 - ((v - 0.5) / 4.5) * (H3 - 2 * P3);
     const ticks = [1e5, 1e6, 1e7, 1e8, 1e9].filter(v => Math.log10(v) >= lo - 0.01 && Math.log10(v) <= hi + 0.01);
@@ -454,7 +466,7 @@
         ${ticks.map(v => `<text x="${bx(v)}" y="${H3 - P3 + 26}" text-anchor="middle">${usd(v)}</text>`).join('')}
         <text x="${W3 / 2}" y="${H3 - 6}" text-anchor="middle">BUDGET (each step is 10× more)</text>
         <g data-step="1">${MO.funded.map(f => `<circle class="dot" ${hov(f, `Budget ${usd(f.budget)}`)} cx="${bx(f.budget)}" cy="${by(f.official)}" r="7" fill="#7cff6b" fill-opacity=".8"></circle>`).join('')}</g>
-        <g data-step="2">${lab.map(f => { const right = bx(f.budget) > W3 * 0.7; return `${svgPoster(f, bx(f.budget), by(f.official))}<text class="lbl" x="${bx(f.budget) + (right ? -24 : 24)}" y="${by(f.official) + 6}" text-anchor="${right ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
+        <g data-step="2">${spread(lab.map(f => { const end = bx(f.budget) > W3 * 0.7 || !fitsRight(bx(f.budget), f.title, W3); return { f, end, x: bx(f.budget), y: by(f.official) + 6 }; })).map(({ f, end: right, y }) => { return `${svgPoster(f, bx(f.budget), by(f.official))}<text class="lbl" x="${bx(f.budget) + (right ? -24 : 24)}" y="${y}" text-anchor="${right ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
       </svg>
       <p class="lede" data-step="3"><b>${mverdict}</b> <span class="dim">(r = ${MO.corr.toFixed(2)})</span></p>`);
 
@@ -503,7 +515,7 @@
       <p class="lede" data-step="${top.length + 1}">Gentlest night: <b>${esc(BC.safest.title)}</b>, ${BC.safest.kills ? `with just ${BC.safest.kills} ${BC.safest.kills === 1 ? 'death' : 'deaths'}.` : 'with <b>zero</b> deaths. Somehow.'}</p>`);
 
     // Kills vs how much we liked it
-    const W2 = 900, H2 = 470, P2 = 60;
+    const W2 = phone.matches ? 600 : 900, H2 = phone.matches ? 600 : 470, P2 = 60;
     const kx = v => P2 + (v / (kmax * 1.05)) * (W2 - 2 * P2), ky = v => H2 - P2 - ((v - 0.5) / 4.5) * (H2 - 2 * P2);
     const best = [...S.films].sort((a, b) => b.recount - a.recount)[0];
     const lab = [...new Set([BC.deadliest[0], best, BC.safest])];
@@ -519,7 +531,7 @@
         <text x="${W2 / 2}" y="${H2 - 6}" text-anchor="middle">KILLS</text>
         <text x="16" y="${H2 / 2}" text-anchor="middle" transform="rotate(-90 16 ${H2 / 2})">RECOUNT SCORE</text>
         <g data-step="1">${S.films.filter(f => typeof f.kills === 'number').map(f => `<circle class="dot" ${hov(f, `${f.kills} kills`)} cx="${kx(f.kills)}" cy="${ky(f.recount)}" r="7" fill="#ff2e3a" fill-opacity=".8"></circle>`).join('')}</g>
-        <g data-step="2">${lab.map((f, i) => { const left = f.kills > kmax * 0.7; return `${svgPoster(f, kx(f.kills), ky(f.recount))}<text class="lbl" x="${kx(f.kills) + (left ? -24 : 24)}" y="${ky(f.recount) + 6 + (i === 2 ? 18 : 0)}" text-anchor="${left ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
+        <g data-step="2">${lab.map((f, i) => { const left = f.kills > kmax * 0.7 || !fitsRight(kx(f.kills), f.title, W2); return `${svgPoster(f, kx(f.kills), ky(f.recount))}<text class="lbl" x="${kx(f.kills) + (left ? -24 : 24)}" y="${ky(f.recount) + 6 + (i === 2 ? 18 : 0)}" text-anchor="${left ? 'end' : 'start'}">${esc(f.title)}</text>`; }).join('')}</g>
       </svg>
       <p class="lede" data-step="3"><b>${verdict}</b> <span class="dim">(r = ${BC.corrKills.toFixed(2)})</span></p>`);
 
@@ -759,8 +771,8 @@
         <div class="center"><div class="kicker">And the Spookie goes to…</div><h2>${esc(a.category)}</h2><p class="lede">${esc(a.blurb)}</p>${a.note ? `<p class="dim">${esc(a.note)}</p>` : ''}</div>
         <div class="ballots">${cards}</div>
         <div class="winner" data-step="${step + 1}"${(() => { const wf = !isPerson && w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).find(Boolean); return wf ? ` data-scene="${esc(wf.slug)}"` : ''; })()}>${isPerson ? '' : prow(w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).filter(Boolean), 'center')}<div class="trophy">${isPerson ? '🍅' : '🏆'}</div>
-          <h2>${isPerson ? w.map(x => (x.member ? `<span style="color:${x.member.color}">${esc(x.title)}</span>` : esc(x.title))).join(' & ') : w.map(x => esc(x.title)).join(' & ')}</h2>
-          <p class="dim">${w.length > 1 ? 'A tie' : ''} ${n} vote${n > 1 ? 's' : ''}</p></div>`);
+          <h2${w.length > 1 ? ' class="tie"' : ''}>${isPerson ? w.map(x => (x.member ? `<span style="color:${x.member.color}">${esc(x.title)}</span>` : esc(x.title))).join(' & ') : w.map(x => esc(x.title)).join(' & ')}</h2>
+          <p class="dim">${w.length > 1 ? `A ${w.length === 2 ? '' : w.length === 3 ? 'three-way ' : `${w.length}-way `}tie · ${n} vote${n > 1 ? 's' : ''} each` : `${n} vote${n > 1 ? 's' : ''}`}</p></div>`);
     });
   }
 
@@ -809,7 +821,7 @@
 
   // ---------- Sound (WebAudio, no files) ----------
   let ctx;
-  let muted = localStorage.getItem('spookyboyz-muted') === '1';
+  let muted = (() => { try { return localStorage.getItem('spookyboyz-muted') === '1'; } catch { return false; } })();
   const audio = () => (ctx = ctx || new (window.AudioContext || window.webkitAudioContext)());
   function tone(freq, dur, type = 'square', vol = 0.06, slideTo, delay = 0) {
     if (muted) return;
@@ -865,13 +877,14 @@
   let slideCleanup = null;
   let hideHover = () => {};
   // Slides already watched open fully revealed when you jump back to them.
-  const seen = new Set(JSON.parse(localStorage.getItem('spookyboyz-seen') || '[]'));
+  // Slides already watched (so jumping back shows them whole). Storage can be off or full: then it just isn't remembered.
+  const seen = new Set((() => { try { return JSON.parse(localStorage.getItem('spookyboyz-seen') || '[]'); } catch { return []; } })());
   function render(i, atEnd = false) {
     if (slideCleanup) { slideCleanup(); slideCleanup = null; }
     hideHover();
     cur = Math.max(0, Math.min(slides.length - 1, i));
     seen.add(cur);
-    localStorage.setItem('spookyboyz-seen', JSON.stringify([...seen]));
+    try { localStorage.setItem('spookyboyz-seen', JSON.stringify([...seen])); } catch {}
     const s = slides[cur];
     closeTrailer();
     stage.innerHTML = `<div class="slide ${s.cls}">${s.html}</div>`;
@@ -955,7 +968,7 @@
     }
   }
   window.addEventListener('message', e => {
-    if (!/youtube/.test(e.origin)) return;
+    if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
     let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
     const state = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
     if (state !== 1) return;
@@ -1012,7 +1025,8 @@
     menu.innerHTML = `<div class="menu-head"><h2>Chapters</h2><button class="menu-close" type="button">✕ Back to the show</button></div>
       <div class="menu-body"><div class="menu-cols">${groups.map(g => `<section><h3>${esc(g.name)}</h3><ol>${g.idx.map(i =>
         `<li><button type="button" data-i="${i}" class="${i === cur ? 'now' : seen.has(i) ? 'seen' : ''}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(titleOf[i])}</button></li>`).join('')}</ol></section>`).join('')}</div></div>`;
-    menu.querySelector('button.now')?.scrollIntoView({ block: 'center' });
+    const now = menu.querySelector('button.now');
+    if (now) { now.scrollIntoView({ block: 'center' }); now.focus({ preventScroll: true }); } // arrow/Tab from where you are, Enter to jump
   }
   menu.addEventListener('click', e => {
     const b = e.target.closest('button[data-i]');
@@ -1031,6 +1045,14 @@
     if (h > avail) sl.style.zoom = String(Math.max(0.55, avail / h));
   }
   window.addEventListener('resize', fit);
+  // Phones: long slides scroll, so say so once everything on the slide is out and some of it is still below the fold.
+  const more = $('#more');
+  function moreCue() {
+    more.hidden = !(phone.matches && step >= maxStep() && stage.scrollTop + stage.clientHeight < stage.scrollHeight - 40);
+  }
+  stage.addEventListener('scroll', moreCue, { passive: true });
+  window.addEventListener('resize', moreCue);
+  more.addEventListener('click', e => { e.stopPropagation(); stage.scrollBy({ top: stage.clientHeight * 0.7, behavior: 'smooth' }); });
   // Clicking a YouTube player moves keyboard focus into it, and then the arrow keys would drive YouTube
   // instead of the show. Take focus straight back (the click on the player still goes through).
   window.addEventListener('blur', () => setTimeout(() => {
@@ -1056,6 +1078,7 @@
     deck.classList.toggle('hush', !!stage.querySelector('.tv.on'));
     if (slides[cur].onStep) slides[cur].onStep(step, withSound);
     if (withSound && newest && phone.matches) newest.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    requestAnimationFrame(moreCue);
     if (withSound && newest && !slides[cur].onStep) {
       if (newest.classList.contains('stamp')) { sfx.stamp(); shake(); }
       else if (newest.classList.contains('flip')) sfx.flip();
@@ -1319,7 +1342,7 @@
   });
   function toggleMute() {
     muted = !muted;
-    localStorage.setItem('spookyboyz-muted', muted ? '1' : '0');
+    try { localStorage.setItem('spookyboyz-muted', muted ? '1' : '0'); } catch {}
     showMute();
   }
   function showMute() { $('#muteTag').hidden = !muted; $('#soundBtn').textContent = muted ? '🔇' : '🔊'; }

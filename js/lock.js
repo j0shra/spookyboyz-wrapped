@@ -10,13 +10,17 @@
     .map(b => b.toString(16).padStart(2, '0')).join('');
   const clean = () => history.replaceState(null, '', location.pathname + location.hash);
 
-  if (q.has('lock')) { localStorage.removeItem(STORE); clean(); }
+  // Storage can be switched off (some private modes): then the right link still opens the show for this visit.
+  const store = { get: () => { try { return localStorage.getItem(STORE); } catch { return null; } },
+    set: v => { try { v ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE); } catch {} } };
+  let open = false;
+  if (q.has('lock')) { store.set(null); clean(); }
   if (q.has('unlock')) {
-    try { if (await sha(q.get('unlock').trim().toLowerCase()) === KEY_HASH) localStorage.setItem(STORE, KEY_HASH); } catch { /* no crypto: stay locked */ }
+    try { if (await sha(q.get('unlock').trim().toLowerCase()) === KEY_HASH) { open = true; store.set(KEY_HASH); } } catch { /* no crypto: stay locked */ }
     clean();
   }
 
-  if (localStorage.getItem(STORE) === KEY_HASH) {
+  if (open || store.get() === KEY_HASH) {
     // Load the show's data and code only now, in order.
     for (const src of ['js/data.js', 'js/stills.js', 'js/stats.js', 'js/app.js']) {
       // The extra stills are a nice-to-have: carry on without them.
