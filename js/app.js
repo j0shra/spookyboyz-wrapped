@@ -590,16 +590,22 @@
 
   R.reveals.forEach((f, idx) => {
     let step = 0;
+    // Each vote is a tape: a label in the voter's colour with their score, a sticker for how far it moved,
+    // and a window onto the spools. Face down it's a sealed tape with their name on it.
+    const shell = (label, cls = '') => `<div class="face vhs ${cls}"><div class="vhs-label">${label}</div><div class="vhs-window"><i class="spool full"></i><i class="spool"></i></div></div>`;
+    const band = m => `<div class="vhs-band"><span>${esc(m.name)}</span><span class="vhs-brand">SB·120</span></div>`;
     const cards = D.members.map(m => {
       if (!(m.id in f.votes)) {
-        return `<div class="vote absent" style="--c:${m.color}"><div class="name">${esc(m.name)}</div><div class="flip"><div class="inner"><div class="face"><div class="score dim">—</div><div class="chg dim">${missLabel(m.id).toUpperCase()}</div></div></div></div><q></q></div>`;
+        return `<div class="vote absent" style="--c:${m.color}"><div class="flip"><div class="inner">
+          ${shell(`${band(m)}<div class="score">—</div><div class="sticker same">${missLabel(m.id).toUpperCase()}</div>`)}
+        </div></div><q class="none"></q></div>`;
       }
-      const v = f.votes[m.id];
+      const v = f.votes[m.id], d = v - f.official;
       step++;
-      return `<div class="vote" style="--c:${m.color}"><div class="name">${esc(m.name)}</div>
+      return `<div class="vote" style="--c:${m.color}">
         <div class="flip" data-step="${step}"><div class="inner">
-          <div class="face"><div class="score">${v.toFixed(1)}</div><div class="chg">${chg(v - f.official)}</div></div>
-          <div class="face back">?</div>
+          ${shell(`${band(m)}<div class="score">${v.toFixed(1)}</div><div class="sticker ${d >= 0.05 ? 'up' : d <= -0.05 ? 'down' : 'same'}">${d >= 0.05 ? '▲' + d.toFixed(1) : d <= -0.05 ? '▼' + Math.abs(d).toFixed(1) : 'SAME'}</div>`)}
+          ${shell(`${band(m)}<div class="sealed">SEALED<small>Do not open before the recount</small></div>`, 'back')}
         </div></div>
         ${f.quotes[m.id] ? `<q>${esc(f.quotes[m.id])}</q>` : '<q class="none"></q>'}</div>`;
     }).join('');
@@ -1041,7 +1047,11 @@
     if (!sl) return;
     sl.style.zoom = '';
     if (phone.matches) return; // phones scroll
+    // Measure the slide as it will finally sit: a stamp waiting to slam down is drawn 3× its size and would
+    // otherwise make every recount slide shrink. Transitions stay off until the real transforms are back.
+    sl.classList.add('measuring', 'notrans');
     const avail = stage.clientHeight - 24, h = sl.scrollHeight;
+    sl.classList.remove('measuring'); void sl.offsetHeight; sl.classList.remove('notrans');
     if (h > avail) sl.style.zoom = String(Math.max(0.55, avail / h));
   }
   window.addEventListener('resize', fit);

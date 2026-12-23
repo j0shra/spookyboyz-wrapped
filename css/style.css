@@ -679,6 +679,57 @@ b, strong { font-weight: 800; }
   .stills img, .scene.wall .pwall, .crt::before { animation: none; }
 }
 
+/* ---------- Recount votes: each one is a VHS tape ---------- */
+.votes { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.6rem; }
+.votes .vote { width: min(100%, 21rem); justify-self: center; }
+.slide.measuring .stamp { transform: rotate(-10deg) !important; }
+.votes ~ .outcome { padding-bottom: 2.4rem; } .votes ~ .outcome .stamp { flex: none; max-width: 26rem; text-align: center; line-height: 1; padding: .4rem 1.2rem; } .slide.notrans, .slide.notrans * { transition: none !important; }
+.votes .vote:nth-child(1) { rotate: -1.6deg; } .votes .vote:nth-child(2) { rotate: .9deg; translate: 0 .4rem; } .votes .vote:nth-child(3) { rotate: -.6deg; }
+.votes .flip { perspective: 1100px; }
+.votes .flip .inner { height: auto; aspect-ratio: 1.72; transition: transform .8s cubic-bezier(.25,1.3,.45,1); }
+.votes .flip .face.vhs { display: block; border: 0; border-radius: 7px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 7px), linear-gradient(170deg, #2a2530, #131016 55%, #0a080c);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -3px 0 rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.05), 0 18px 36px rgba(0,0,0,.55); }
+/* the two screws in the top corners */
+.votes .vhs::before { content: ''; position: absolute; top: 4%; left: 3%; right: 3%; height: 5%;
+  background: radial-gradient(circle at 2.5% 50%, #4a4450 0 38%, transparent 42%), radial-gradient(circle at 97.5% 50%, #4a4450 0 38%, transparent 42%); background-size: 100% 100%; }
+.votes .flip.on .vhs { box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 -3px 0 rgba(0,0,0,.6), 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), 0 18px 40px rgba(0,0,0,.55), 0 0 34px color-mix(in srgb, var(--c) 22%, transparent); }
+/* the paper label */
+.vhs-label { position: absolute; top: 11%; left: 7%; right: 7%; height: 55%; border-radius: 2px; overflow: hidden;
+  background: linear-gradient(175deg, #f4ecd9, #e4d8bd); color: #17111c; box-shadow: 0 1px 0 rgba(255,255,255,.4) inset, 0 2px 6px rgba(0,0,0,.4);
+  display: flex; flex-direction: column; }
+.vhs-label::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .5;
+  background: repeating-linear-gradient(0deg, transparent 0 9px, rgba(23,17,28,.07) 9px 10px); }
+.vhs-band { display: flex; justify-content: space-between; align-items: center; padding: .18rem .55rem; background: var(--c); color: #0d0a10;
+  font-family: var(--mono); font-size: 1.15rem; letter-spacing: .14em; text-transform: uppercase; line-height: 1; border-bottom: 2px solid #17111c; }
+.vhs-brand { font-size: .85rem; opacity: .7; letter-spacing: .08em; }
+.votes .vhs .score { flex: 1; display: grid; place-items: center; font-family: var(--head); font-weight: 900; font-style: italic;
+  font-size: clamp(2.4rem, 3.8vw, 3.7rem); line-height: 1; color: #17111c; letter-spacing: -.02em; transform: rotate(-3deg); }
+.vote.absent .vhs .score { color: rgba(23,17,28,.35); }
+/* the price sticker: how far this vote moved from the night */
+.sticker { position: absolute; right: 4%; bottom: 7%; transform: rotate(-9deg); font-family: var(--mono); font-size: 1.15rem; line-height: 1;
+  padding: .28rem .45rem .22rem; border-radius: 3px; color: #0d0a10; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.sticker.up { background: var(--up); } .sticker.down { background: #ff4d5a; } .sticker.same { background: #b9b1a3; }
+/* the tape window and spools */
+.vhs-window { position: absolute; left: 26%; right: 26%; bottom: 9%; height: 22%; border-radius: 3px; display: flex; justify-content: space-between; align-items: center; padding: 0 9%;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), transparent 40%), #060507; box-shadow: inset 0 2px 4px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.06); }
+.spool { width: 1.05rem; aspect-ratio: 1; border-radius: 50%; position: relative;
+  background: radial-gradient(circle, #ddd 0 18%, transparent 20%), conic-gradient(from 0deg, #bbb 0 8%, #222 8% 33%, #bbb 33% 41%, #222 41% 66%, #bbb 66% 74%, #222 74%); }
+.spool.full { box-shadow: 0 0 0 .32rem #3b2a22; } /* most of the tape is wound on the left */
+.spool:not(.full) { box-shadow: 0 0 0 .1rem #3b2a22; }
+.votes .flip.on .spool { animation: spool .7s linear 2; }
+@keyframes spool { to { transform: rotate(-360deg); } }
+/* face down: a sealed tape */
+.votes .flip .face.vhs.back { transform: rotateY(180deg); background: repeating-linear-gradient(90deg, rgba(255,255,255,.025) 0 2px, transparent 2px 7px), linear-gradient(170deg, #2a2530, #131016 55%, #0a080c); }
+.sealed { flex: 1; display: grid; place-content: center; text-align: center; font-family: var(--head); font-weight: 900; font-style: italic; font-size: clamp(1.4rem, 2vw, 1.9rem);
+  color: #c4101c; letter-spacing: .04em; transform: rotate(-6deg); }
+.sealed small { display: block; font-family: var(--mono); font-style: normal; font-weight: 400; font-size: .8rem; letter-spacing: .1em; color: rgba(23,17,28,.6); text-transform: uppercase; transform: rotate(3deg); margin-top: .1rem; }
+.vote.absent .flip { opacity: .45 !important; filter: grayscale(.6); }
+/* the quote: a liner note under the tape */
+.votes .vote q { text-align: left; margin-top: .9rem; padding: .1rem 0 .1rem .7rem; border-left: 2px solid var(--c); font-size: 1.05rem; line-height: 1.35; min-height: 0; }
+.votes .vote q.none { border: 0; }
+.trial-head .cmp-t { flex: 1; min-width: 0; } .trial-head .verdict { flex: none; }
+@media (prefers-reduced-motion: reduce) { .votes .flip.on .spool { animation: none; } }
 #more { position: fixed; left: 50%; bottom: calc(4.4rem + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 6;
   font-family: var(--mono); font-size: 1rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink);
   background: rgba(10,8,12,.82); border: 1px solid rgba(255,255,255,.18); padding: .45rem .9rem; border-radius: 99px; animation: bob 1.6s ease-in-out infinite; }
@@ -720,6 +771,16 @@ body.touch [data-film] { cursor: inherit; }
   .bars.kills .bar { grid-template-columns: minmax(0, 1fr) 2.6rem; gap: .25rem .6rem; } .bars.kills .bar > .withthumb { grid-column: 1 / -1; }
   .scatter { max-height: none; }
   .winner h2.tie { font-size: 1.5rem; }
+  .trial-head .cmp-t .pmd { width: 4.2rem; }
+  .votes ~ .outcome .stamp { max-width: 14rem; }
+  .slide .votes { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+  .votes .vote:nth-child(n) { rotate: none; translate: none; }
+  .votes .vote { width: 100%; display: grid; grid-template-columns: 9.6rem minmax(0, 1fr); gap: .8rem; align-items: center; text-align: left; }
+  .votes .flip .inner { height: auto; aspect-ratio: 1.6; }
+  .votes .vhs .score { font-size: 1.75rem; } .vhs-band { font-size: .9rem; padding: .12rem .35rem; } .vhs-brand { display: none; }
+  .sticker { font-size: .85rem; padding: .18rem .3rem .14rem; } .spool { width: .7rem; } .spool.full { box-shadow: 0 0 0 .2rem #3b2a22; }
+  .sealed { font-size: 1.05rem; } .sealed small { display: none; }
+  .votes .vote q { margin-top: 0; font-size: .9rem; }
   a.filmlink { padding-block: .45em; } /* a taller tap area without moving the text */
   .fname { font-size: 1.1rem; font-stretch: 95%; } .facecard { padding: .5rem .7rem; } .faces { gap: .6rem; }
   .bar .track { overflow: hidden; }
