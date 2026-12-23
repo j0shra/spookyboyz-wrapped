@@ -90,7 +90,20 @@
   add('', `
     <div class="leader">
       <div class="lc-screen"><div class="lc-poster"></div><div class="lc-sweep"></div>
-        <div class="lc-ring"><span class="lc-num">10</span></div></div>
+        <div class="lc-ring"><span class="lc-num">10</span></div><div class="lc-tracking"></div>
+        <div class="lc-corner tl">SPOOKYBOYZ · ${S.year}</div><div class="lc-corner tr">LEADER</div></div>
+      <div class="lc-idle">
+        <div class="kicker">Now loading</div>
+        <div class="cassette" style="--band:linear-gradient(90deg, ${D.members.map((m, i, a) => `${m.color} ${(i / a.length * 100).toFixed(1)}% ${((i + 1) / a.length * 100).toFixed(1)}%`).join(', ')})">
+          <div class="vhs-label">
+            <div class="vhs-band"><span>${esc(S.group)}</span><span class="vhs-brand">SB·120</span></div>
+            <div class="cas-title">Wrapped ${S.year}</div>
+            <div class="cas-sub">${S.films.length} tapes · ${D.members.length} boyz · one recount</div>
+            <div class="sticker down">BE KIND<br>REWIND</div>
+          </div>
+          <div class="vhs-window"><i class="spool full"></i><i class="spool"></i></div>
+        </div>
+      </div>
       <div class="lc-press blink">${touch ? 'TAP' : 'PRESS ►'} TO ROLL TAPE</div>
       <i data-step="1" class="lc-go"></i>
     </div>`, 'center leader-slide', null, {
@@ -914,7 +927,7 @@
   const hasTrailer = f => f && f.trailer && f.trailer.site === 'YouTube';
   let chapterFilm = null;
   function sceneFor(i) {
-    if (i === 0) return null; // the leader brings its own pictures
+    if (i === 0) return { wall: S.films }; // the year's posters behind the tape; the countdown brings its own pictures
     const bg = slides[i].bg;
     if (bg && bg.wall) return { wall: bg.wall };
     if (bg && bg.film) return { film: bg.film };
