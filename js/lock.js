@@ -18,8 +18,9 @@
 
   if (localStorage.getItem(STORE) === KEY_HASH) {
     // Load the show's data and code only now, in order.
-    for (const src of ['js/data.js', 'js/stats.js', 'js/app.js']) {
-      await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = fail; document.body.appendChild(s); });
+    for (const src of ['js/data.js', 'js/stills.js', 'js/stats.js', 'js/app.js']) {
+      // The extra stills are a nice-to-have: carry on without them.
+      await new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = src.includes('stills') ? ok : fail; document.body.appendChild(s); });
     }
     return;
   }

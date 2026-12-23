@@ -4,6 +4,13 @@
   const D = window.WRAPPED;
   const S = computeStats(D);
   const $ = s => document.querySelector(s);
+  // A browser can hold an older cached index.html for a few minutes after an update: add anything this code needs that it lacks.
+  if (!$('#deck')) document.body.insertAdjacentHTML('afterbegin', '<div id="deck" aria-hidden="true"></div>');
+  if (!$('#nav')) $('#stage').insertAdjacentHTML('afterend', '<nav id="nav" aria-label="Find your place"><button id="navPrev" type="button" aria-label="Back">◀</button><div id="track" title="Jump to any slide"></div><button id="navNext" type="button" aria-label="Next">▶</button><button id="navMenu" type="button" aria-label="All chapters">☰</button></nav>');
+  if (!$('#menu')) document.body.insertAdjacentHTML('beforeend', '<section id="menu" hidden aria-label="Chapters"></section>');
+  if (!$('#soundBtn')) $('.osd').insertAdjacentHTML('beforeend', '<button id="soundBtn" type="button" aria-label="Sound on or off">🔊</button>');
+  if (!document.querySelector('link[href*="Archivo"]')) document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,300..900;1,62..125,300..900&family=VT323&display=swap">');
+  document.querySelector('#progress')?.remove();
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const M = id => S.byId[id];
   const who = id => (M(id) ? `<span class="who" style="--c:${M(id).color}">${esc(M(id).name)}</span>` : '<span class="dim">nobody remembers</span>');
@@ -51,7 +58,7 @@
   // { wall: films } puts a poster mosaic there. The film in bg is also what T plays.
   const add = (chapter, html, cls = '', bg = null, hooks = {}) => slides.push({ chapter, html, cls, bg, ...hooks });
   const reel = (n, title, lede, bg) => add(`REEL ${n}`, `
-    <div class="reel"><div class="kicker">Reel ${n}</div><h2 class="chroma">${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}
+    <div class="reel" data-n="${String(n).padStart(2, '0')}"><div class="kicker">Reel ${n}</div><h2 class="chroma">${title}</h2>${lede ? `<p class="lede">${lede}</p>` : ''}
     ${bg && bg.film && bg.video ? `<div class="now-showing">NOW SHOWING: ${esc(bg.film.title)}</div>` : ''}</div>`, 'center', bg);
   const bgHtml = bg => {
     if (!bg) return '';
@@ -751,7 +758,7 @@
       add('THE SPOOKIES', `
         <div class="center"><div class="kicker">And the Spookie goes to…</div><h2>${esc(a.category)}</h2><p class="lede">${esc(a.blurb)}</p>${a.note ? `<p class="dim">${esc(a.note)}</p>` : ''}</div>
         <div class="ballots">${cards}</div>
-        <div class="winner" data-step="${step + 1}">${isPerson ? '' : prow(w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).filter(Boolean), 'center')}<div class="trophy">${isPerson ? '🍅' : '🏆'}</div>
+        <div class="winner" data-step="${step + 1}"${(() => { const wf = !isPerson && w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).find(Boolean); return wf ? ` data-scene="${esc(wf.slug)}"` : ''; })()}>${isPerson ? '' : prow(w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).filter(Boolean), 'center')}<div class="trophy">${isPerson ? '🍅' : '🏆'}</div>
           <h2>${isPerson ? w.map(x => (x.member ? `<span style="color:${x.member.color}">${esc(x.title)}</span>` : esc(x.title))).join(' & ') : w.map(x => esc(x.title)).join(' & ')}</h2>
           <p class="dim">${w.length > 1 ? 'A tie' : ''} ${n} vote${n > 1 ? 's' : ''}</p></div>`);
     });
@@ -867,7 +874,8 @@
     localStorage.setItem('spookyboyz-seen', JSON.stringify([...seen]));
     const s = slides[cur];
     closeTrailer();
-    stage.innerHTML = `${bgHtml(s.bg)}<div class="slide ${s.cls}">${s.html}</div>`;
+    stage.innerHTML = `<div class="slide ${s.cls}">${s.html}</div>`;
+    setScene(sceneFor(cur), /\bcenter\b/.test(s.cls));
     step = atEnd ? maxStep() : 0;
     stage.scrollTop = 0;
     applySteps(false);
@@ -877,6 +885,85 @@
     drawTrack();
     history.replaceState(null, '', `#${cur + 1}`);
   }
+  // ---------- The deck: a film's trailer (muted, looping) over its drifting stills, behind every slide ----------
+  // Each chapter has a film and its trailer keeps rolling across the chapter's slides; a slide with its own film
+  // (a recount case, the feature) swaps in that one. Poster walls drift instead. The stills show at once and the
+  // trailer fades in over them only once YouTube says it's playing, so there's never a black box or a loading spinner.
+  const deck = $('#deck');
+  const STILLS = window.STILLS || {};
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasTrailer = f => f && f.trailer && f.trailer.site === 'YouTube';
+  let chapterFilm = null;
+  function sceneFor(i) {
+    if (i === 0) return null; // the leader brings its own pictures
+    const bg = slides[i].bg;
+    if (bg && bg.wall) return { wall: bg.wall };
+    if (bg && bg.film) return { film: bg.film };
+    if (!chapterFilm) {
+      // A chapter's film: the first film any of its slides uses; chapters without one get a well-liked film not used elsewhere.
+      chapterFilm = {};
+      groups.forEach(g => { const f = g.idx.map(j => slides[j].bg && slides[j].bg.film).find(Boolean); if (f) chapterFilm[g.name] = f; });
+      const used = new Set(Object.values(chapterFilm));
+      const spare = [...S.films].filter(f => hasTrailer(f) && !used.has(f)).sort((a, b) => (b.official || 0) - (a.official || 0));
+      groups.forEach(g => { if (!chapterFilm[g.name]) chapterFilm[g.name] = spare.shift() || S.films[0]; });
+    }
+    return { film: chapterFilm[group[i]] };
+  }
+  let sceneKey = '', sceneFilm = null, stillTimer = null;
+  function setScene(sc, centered) {
+    deck.classList.toggle('centered', !!centered);
+    const key = !sc ? 'none' : sc.wall ? 'wall' : sc.film ? sc.film.slug : 'none';
+    sceneFilm = sc && sc.film || null;
+    if (key === sceneKey) return;
+    sceneKey = key;
+    const old = [...deck.children];
+    const el = document.createElement('div');
+    el.className = 'scene';
+    if (sc && sc.wall) {
+      el.classList.add('wall');
+      const posters = sc.wall.filter(f => f.poster);
+      el.innerHTML = `<div class="pwall">${[...posters, ...posters, ...posters].map(f => `<img src="${esc(f.poster)}" alt="">`).join('')}</div>`;
+    } else if (sc && sc.film) {
+      const f = sc.film;
+      const pics = [f.backdrop, ...(STILLS[f.slug] || [])].filter(Boolean);
+      if (!pics.length && f.poster) pics.push(f.poster);
+      el.innerHTML = `<div class="stills">${pics.map((p, k) => `<img src="${esc(p)}" alt="" class="${k ? '' : 'on'}" style="--kx:${k % 2 ? -3 : 3}%;--ky:${k % 3 - 1}%">`).join('')}</div>`;
+      if (hasTrailer(f) && !calm) {
+        // Start somewhere in the middle of the trailer, past the studio logos, and a different place for each film.
+        const at = 12 + ([...f.slug].reduce((h, c) => h + c.charCodeAt(0), 0) % 40);
+        const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(f.trailer.key)}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(f.trailer.key)}&start=${at}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+        const fr = document.createElement('iframe');
+        fr.src = src; fr.tabIndex = -1; fr.title = ''; fr.allow = 'autoplay; encrypted-media';
+        fr.addEventListener('load', () => fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: key, channel: 'widget' }), '*'));
+        // Only start the trailer once this scene has stayed put for a moment (not while scrubbing past it).
+        setTimeout(() => {
+          if (!el.isConnected || sceneKey !== key) return;
+          el.append(fr);
+          setTimeout(() => el.classList.add('playing'), 12000); // if YouTube never reports back, show it anyway
+        }, 700);
+      }
+    }
+    deck.append(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    setTimeout(() => old.forEach(o => o.remove()), 1200);
+    // Cross-fade the stills every few seconds while the trailer loads (and underneath it, in case it never does).
+    clearInterval(stillTimer);
+    const imgs = [...el.querySelectorAll('.stills img')];
+    if (imgs.length > 1 && !calm) {
+      let k = 0;
+      stillTimer = setInterval(() => { imgs[k].classList.remove('on'); k = (k + 1) % imgs.length; imgs[k].classList.add('on'); }, 6500);
+    }
+  }
+  window.addEventListener('message', e => {
+    if (!/youtube/.test(e.origin)) return;
+    let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+    const state = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
+    if (state !== 1) return;
+    const fr = [...deck.querySelectorAll('iframe')].find(x => x.contentWindow === e.source);
+    // YouTube flashes its own play/pause buttons for a few seconds after starting: wait them out.
+    if (fr && !fr.dataset.started) { fr.dataset.started = '1'; setTimeout(() => fr.parentElement && fr.parentElement.classList.add('playing'), 3500); }
+  });
+
   // Jump straight to a slide: from the tracker, the chapter list or the keyboard.
   function jump(i) { render(i, seen.has(i)); }
 
@@ -963,6 +1050,10 @@
       }
     });
     hideHover();
+    // A revealed [data-scene] (an award winner, say) swaps in that film's trailer; a playing trailer with sound quiets the deck.
+    const sc = [...stage.querySelectorAll('[data-scene]')].filter(e => e.classList.contains('on') || !e.dataset.step).pop();
+    setScene(sc ? { film: bySlug[sc.dataset.scene] } : sceneFor(cur), /\bcenter\b/.test(slides[cur].cls));
+    deck.classList.toggle('hush', !!stage.querySelector('.tv.on'));
     if (slides[cur].onStep) slides[cur].onStep(step, withSound);
     if (withSound && newest && phone.matches) newest.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     if (withSound && newest && !slides[cur].onStep) {
@@ -1206,7 +1297,7 @@
     }
     if ((k === 't' || k === 'T') && court.hidden) {
       const s = slides[cur];
-      if (!openTrailer(s.bg && s.bg.film)) { const pl = stage.querySelector('.tv'); if (pl) { step = Math.max(step, +pl.dataset.step); applySteps(false); } }
+      if (!openTrailer(sceneFilm)) { const pl = stage.querySelector('.tv'); if (pl) { step = Math.max(step, +pl.dataset.step); applySteps(false); } }
       return;
     }
     if (k === 'c' || k === 'C') return toggleCourt();

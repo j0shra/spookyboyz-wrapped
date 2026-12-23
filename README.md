@@ -55,6 +55,7 @@ Rehearse from the console: `wrapped.go(12, true)` jumps to slide 12 fully reveal
 
 ```bash
 python3 scripts/build_data.py data/letterboxd/
+python3 scripts/fetch_stills.py   # extra stills per film for the moving backgrounds (js/stills.js)
 ```
 
 It takes each rated film watched that year from `diary.csv` and looks it up on TMDB, OMDb and fanart.tv.
