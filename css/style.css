@@ -33,15 +33,46 @@ body::after { /* rolling tracking bar */
 @keyframes roll { to { top: 112vh; } }
 
 /* ---------- Layout ---------- */
-#app { height: 100%; display: grid; grid-template-rows: auto 1fr auto; }
+#app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; }
 .osd { display: flex; gap: 1.5rem; align-items: center; padding: 1.2rem 2rem 0; font-family: var(--mono); font-size: 1.8rem; letter-spacing: .05em; text-shadow: 0 0 6px rgba(255,255,255,.4); }
 .osd .spacer { flex: 1; }
 .osd .play { color: var(--ink); }
 #sampleTag { color: var(--bg); background: var(--tape); padding: 0 .5rem; font-size: 1.3rem; }
 #chapter { color: var(--dim); }
 .hint { display: flex; gap: 2rem; justify-content: center; padding: .4rem 0 1rem; font-family: var(--mono); font-size: 1.2rem; color: var(--dim); opacity: .55; }
-#progress { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.08); }
-#progress div { height: 100%; width: 0; background: var(--red); transition: width .3s; box-shadow: 0 0 10px var(--red); }
+#chapter { cursor: pointer; }
+#chapter:hover { color: var(--ink); }
+
+/* ---------- Tracker: back, every slide as a tick (grouped by chapter), next, chapter list ---------- */
+#nav { display: flex; align-items: center; gap: .8rem; padding: .3rem 2rem 0; opacity: .7; transition: opacity .2s; }
+#nav:hover, body.touch #nav { opacity: 1; }
+#nav button { background: none; border: 1px solid rgba(255,255,255,.18); color: var(--ink); font-family: var(--mono); font-size: 1.3rem; line-height: 1; padding: .35rem .7rem; flex: none; }
+#nav button:hover { border-color: var(--tape); color: var(--tape); }
+#track { flex: 1; display: flex; gap: 6px; height: 26px; align-items: center; cursor: pointer; touch-action: none; }
+.tgroup { display: flex; gap: 2px; min-width: 0; flex-basis: 0; }
+#track i { flex: 1; height: 6px; background: rgba(255,255,255,.16); transition: height .15s, background .15s; }
+#track i.seen { background: rgba(255,46,58,.55); }
+#track i.now { background: var(--tape); height: 14px; box-shadow: 0 0 8px var(--tape); }
+#track i:hover { height: 12px; }
+
+#menu[hidden] { display: none; }
+#menu { position: fixed; inset: 0; z-index: 55; background: var(--bg); display: grid; grid-template-rows: auto minmax(0, 1fr); padding: 1.4rem 2rem 0; }
+.menu-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.menu-head h2 { flex: 1; font-size: 2.6rem; }
+.menu-close { background: none; border: 1px solid rgba(255,255,255,.25); font-family: var(--mono); font-size: 1.3rem; padding: .3rem .8rem; }
+.menu-body { overflow-y: auto; padding-bottom: 2rem; }
+.menu-cols { columns: 3 18rem; column-gap: 2.5rem; }
+.menu-body section { break-inside: avoid; margin-bottom: 1.4rem; }
+.menu-body h3 { font-family: var(--mono); font-size: 1.4rem; color: var(--red); letter-spacing: .1em; margin-bottom: .3rem; }
+.menu-body ol { list-style: none; margin: 0; padding: 0; }
+.menu-body li button { display: flex; gap: .7rem; width: 100%; text-align: left; background: none; border: 0; padding: .3rem 0; color: var(--dim); font-size: 1rem; }
+.menu-body li button span { font-family: var(--mono); font-size: 1.15rem; opacity: .7; }
+.menu-body li button.seen { color: var(--ink); }
+.menu-body li button.now { color: var(--tape); font-weight: 700; }
+.menu-body li button:hover { color: var(--tape); }
+
+/* a step that isn't revealed yet can't be hovered or tapped */
+[data-step]:not(.on) { pointer-events: none; }
 
 #stage { display: flex; align-items: center; justify-content: center; padding: 1rem 4vw; overflow: hidden; position: relative; }
 .slide { width: min(1300px, 100%); max-height: 100%; animation: slideIn .45s ease-out; }
@@ -524,7 +555,7 @@ img.face, .noface { width: 4.4rem; height: 4.4rem; border-radius: 50%; object-fi
 #hovercard .hc-roles i { font-style: normal; font-weight: 700; }
 
 /* ---------- Locked (before show night) ---------- */
-body.locked .hint, body.locked #chapter, body.locked #progress { display: none; }
+body.locked .hint, body.locked #chapter, body.locked #nav { display: none; }
 a.btn { color: var(--ink); text-decoration: none; display: inline-block; }
 
 /* ---- What everyone said ---- */
@@ -542,7 +573,11 @@ body.touch [data-film] { cursor: inherit; }
   #app { grid-template-columns: minmax(0, 1fr); height: 100dvh; }
   .osd { font-size: 1.15rem; gap: .8rem; padding: .7rem 1rem 0; white-space: nowrap; }
   #timecode { display: none; }
-  #stage { display: block; padding: 1rem 1rem 2.5rem; overflow: hidden auto; }
+  #stage { display: block; padding: 1rem 1rem 1.5rem; overflow: hidden auto; }
+  #nav { gap: .5rem; padding: .4rem .7rem calc(.5rem + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,.08); }
+  #nav button { font-size: 1.15rem; padding: .5rem .7rem; }
+  #track { height: 34px; gap: 3px; } .tgroup { gap: 1px; }
+  #menu { padding: 1rem 1rem 0; } .menu-head h2 { font-size: 2rem; } .menu-cols { columns: 1; } .menu-body li button { padding: .45rem 0; font-size: 1.05rem; }
   .slide { max-height: none; min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
   .slide > * { min-width: 0; max-width: 100%; }
   .slide.center { align-items: center; }

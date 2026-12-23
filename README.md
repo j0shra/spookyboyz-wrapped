@@ -27,6 +27,7 @@ Then open http://localhost:8417.
 | ← | Back |
 | O | **OBJECTION!** |
 | C | Courtroom: browse every film, every vote, every quote |
+| G | Chapters: jump to any slide (or use the bar at the bottom: ◀ ▶, tap or drag along it) |
 | F | Fullscreen |
 | Home / End | First / last slide |
 

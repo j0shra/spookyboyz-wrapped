@@ -99,7 +99,7 @@
       <div class="sub">WRAPPED ${S.year}</div>
       <p class="lede">${S.films.length} tapes. ${D.members.length} boyz. One recount.</p>
       <div class="blink">${touch ? 'TAP TO PLAY' : 'PRESS ► TO PLAY'}</div>
-      ${touch ? '<p class="dim small">Tap to go on, tap the left edge to go back. Tap a film’s name for its full page.</p>' : ''}
+      <p class="dim small">${touch ? 'Tap or swipe to go on, tap the left edge to go back. Tap a film’s name for its full page.' : 'Click to go on.'} Use the bar at the bottom to jump around.</p>
     </div>`, 'center', { wall: S.films });
 
   // ---- Reel 1: the year
@@ -856,9 +856,15 @@
   const maxStep = () => Math.max(0, ...[...stage.querySelectorAll('[data-step]')].map(e => +e.dataset.step));
 
   let slideCleanup = null;
+  let hideHover = () => {};
+  // Slides already watched open fully revealed when you jump back to them.
+  const seen = new Set(JSON.parse(localStorage.getItem('spookyboyz-seen') || '[]'));
   function render(i, atEnd = false) {
     if (slideCleanup) { slideCleanup(); slideCleanup = null; }
+    hideHover();
     cur = Math.max(0, Math.min(slides.length - 1, i));
+    seen.add(cur);
+    localStorage.setItem('spookyboyz-seen', JSON.stringify([...seen]));
     const s = slides[cur];
     closeTrailer();
     stage.innerHTML = `${bgHtml(s.bg)}<div class="slide ${s.cls}">${s.html}</div>`;
@@ -868,9 +874,66 @@
     fit();
     $('#chapter').textContent = s.chapter ? `${s.chapter} · ` : '';
     $('#chapter').textContent += `CH ${String(cur + 1).padStart(2, '0')}/${slides.length}`;
-    $('#progress div').style.width = `${(cur / (slides.length - 1)) * 100}%`;
+    drawTrack();
     history.replaceState(null, '', `#${cur + 1}`);
   }
+  // Jump straight to a slide: from the tracker, the chapter list or the keyboard.
+  function jump(i) { render(i, seen.has(i)); }
+
+  // ---------- Where am I: the tracker under the show, and the chapter list ----------
+  // A reel's title card belongs to the chapter after it; the untitled slides are the opening and the end.
+  const group = slides.map((s, i) => {
+    if (/^REEL /.test(s.chapter)) { const n = slides.slice(i + 1).find(x => x.chapter && !/^REEL /.test(x.chapter)); return n ? n.chapter : s.chapter; }
+    return s.chapter || (i < slides.length / 2 ? 'OPENING' : 'THE END');
+  });
+  const titleOf = (() => {
+    const box = document.createElement('div');
+    return slides.map(s => {
+      box.innerHTML = s.html;
+      box.querySelectorAll('br').forEach(b => b.replaceWith(' '));
+      if (box.querySelector('.lc-num')) return 'Countdown';
+      const h = box.querySelector('h2') || box.querySelector('h1') || box.querySelector('.kicker');
+      return (h ? h.textContent : '').replace(/\s+/g, ' ').trim() || 'Untitled';
+    });
+  })();
+  const track = $('#track');
+  const groups = [...new Set(group)].map(name => ({ name, idx: group.flatMap((g, i) => g === name ? [i] : []) }));
+  track.innerHTML = groups.map(g => `<div class="tgroup" style="flex-grow:${g.idx.length}" data-name="${esc(g.name)}">${g.idx.map(i =>
+    `<i data-i="${i}" title="${i + 1}. ${esc(titleOf[i])}"></i>`).join('')}</div>`).join('');
+  const ticks = [...track.querySelectorAll('i')];
+  function drawTrack() {
+    ticks.forEach((t, i) => { t.className = i === cur ? 'now' : seen.has(i) ? 'seen' : ''; });
+    track.setAttribute('aria-label', `Slide ${cur + 1} of ${slides.length}: ${titleOf[cur]}`);
+  }
+  // Tap a spot, or drag along the bar, to scrub through the show.
+  const tickAt = x => {
+    const best = ticks.reduce((b, t) => { const r = t.getBoundingClientRect(), d = Math.abs(x - (r.left + r.width / 2)); return d < b.d ? { d, t } : b; }, { d: Infinity });
+    return best.t ? +best.t.dataset.i : cur;
+  };
+  let scrubbing = false;
+  track.addEventListener('pointerdown', e => { scrubbing = true; track.setPointerCapture(e.pointerId); const i = tickAt(e.clientX); if (i !== cur) jump(i); });
+  track.addEventListener('pointermove', e => { if (!scrubbing) return; const i = tickAt(e.clientX); if (i !== cur) jump(i); });
+  ['pointerup', 'pointercancel'].forEach(ev => track.addEventListener(ev, () => { scrubbing = false; }));
+  $('#navPrev').addEventListener('click', () => prev());
+  $('#navNext').addEventListener('click', () => next());
+
+  const menu = $('#menu');
+  function openMenu(show = menu.hidden) {
+    menu.hidden = !show;
+    if (!show) return;
+    hideHover();
+    menu.innerHTML = `<div class="menu-head"><h2>Chapters</h2><button class="menu-close" type="button">✕ Back to the show</button></div>
+      <div class="menu-body"><div class="menu-cols">${groups.map(g => `<section><h3>${esc(g.name)}</h3><ol>${g.idx.map(i =>
+        `<li><button type="button" data-i="${i}" class="${i === cur ? 'now' : seen.has(i) ? 'seen' : ''}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(titleOf[i])}</button></li>`).join('')}</ol></section>`).join('')}</div></div>`;
+    menu.querySelector('button.now')?.scrollIntoView({ block: 'center' });
+  }
+  menu.addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]');
+    if (b) { openMenu(false); jump(+b.dataset.i); }
+    else if (e.target.closest('.menu-close') || e.target === menu) openMenu(false);
+  });
+  $('#navMenu').addEventListener('click', () => openMenu());
+  $('#chapter').addEventListener('click', () => openMenu());
   // Shrink a slide that is taller than the screen, so nothing is revealed below the bottom edge.
   function fit() {
     const sl = stage.querySelector('.slide');
@@ -899,6 +962,7 @@
         if (!on && playing) e.innerHTML = '';
       }
     });
+    hideHover();
     if (slides[cur].onStep) slides[cur].onStep(step, withSound);
     if (withSound && newest && phone.matches) newest.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     if (withSound && newest && !slides[cur].onStep) {
@@ -1130,6 +1194,8 @@
     if (!tvEl.hidden && (k === 't' || k === 'T' || k === 'Escape')) return closeTrailer();
     if (k === 'm' || k === 'M') return toggleMute();
     if (!cardEl.hidden) { if (k === 'Escape') closeCard(); return; }
+    if (!menu.hidden) { if (k === 'Escape' || k === 'g' || k === 'G') openMenu(false); return; }
+    if ((k === 'g' || k === 'G') && court.hidden && filmEl.hidden) return openMenu(true);
     if (k === 'o' || k === 'O') return objection();
     if (!filmEl.hidden) {
       const i = S.films.indexOf(filmCur);
@@ -1157,8 +1223,8 @@
     }
     if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); next(); }
     else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
-    else if (k === 'Home') render(0);
-    else if (k === 'End') render(slides.length - 1);
+    else if (k === 'Home') jump(0);
+    else if (k === 'End') jump(slides.length - 1);
   });
   function toggleMute() {
     muted = !muted;
@@ -1176,6 +1242,15 @@
     }
     if (e.target.closest('a, button')) return;
     (e.clientX < window.innerWidth * 0.3 ? prev : next)();
+  });
+
+  let touch0 = null;
+  stage.addEventListener('touchstart', e => { const t = e.touches[0]; touch0 = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (!touch0) return;
+    const t = e.changedTouches[0], dx = t.clientX - touch0.x, dy = t.clientY - touch0.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - touch0.at < 800) { e.preventDefault(); (dx < 0 ? next : prev)(); }
+    touch0 = null;
   });
 
   // ---------- Hover card: poster + recap for any [data-film] (look, don't click) ----------
@@ -1241,8 +1316,11 @@
     card.style.top = `${Math.max(8, Math.min(innerHeight - h - 8, y - h / 3))}px`;
   }
   let hovered = null;
+  hideHover = () => { card.hidden = true; hovered = null; };
   if (!touch) document.addEventListener('mouseover', e => {
-    const el = e.target.closest && e.target.closest('[data-film], [data-person], [data-how]');
+    let el = e.target.closest && e.target.closest('[data-film], [data-person], [data-how]');
+    if (el && el.closest('[data-step]:not(.on)')) el = null; // not revealed yet: no peeking
+    if (el && !menu.hidden) el = null;
     if (el === hovered) return;
     hovered = el;
     if (el) showCard(el, e.clientX, e.clientY); else card.hidden = true;

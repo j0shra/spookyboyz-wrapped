@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Spookyboyz Wrapped</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,11 +21,17 @@
       <button id="soundBtn" type="button" aria-label="Sound on or off">🔊</button>
     </header>
     <main id="stage" aria-live="polite"></main>
+    <nav id="nav" aria-label="Find your place">
+      <button id="navPrev" type="button" aria-label="Back">◀</button>
+      <div id="track" title="Jump to any slide"></div>
+      <button id="navNext" type="button" aria-label="Next">▶</button>
+      <button id="navMenu" type="button" aria-label="All chapters">☰</button>
+    </nav>
     <footer class="hint">
-      <span>← → step</span><span>T trailer</span><span>O objection</span><span>M mute</span><span>C courtroom</span><span>F fullscreen</span>
+      <span>← → step</span><span>T trailer</span><span>O objection</span><span>M mute</span><span>C courtroom</span><span>G chapters</span><span>F fullscreen</span>
     </footer>
-    <div id="progress"><div></div></div>
   </div>
+  <section id="menu" hidden aria-label="Chapters"></section>
 
   <section id="court" hidden>
     <div class="court-head">
