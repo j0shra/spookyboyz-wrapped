@@ -267,6 +267,17 @@ def fanart_logo(key, tmdb_id):
     return best["url"]
 
 
+# Trailers YouTube won't play inside another site (age-restricted or embedding switched off: player error 150),
+# swapped for another official upload of the same film that does play.
+TRAILER_OVERRIDES = {
+    "hellbender-2021": {"site": "YouTube", "key": "zNs_I635KM8", "name": "Official Trailer"},
+    "they-will-kill-you-2026": {"site": "YouTube", "key": "s0PGrtw0X1Q", "name": "Tickets On Sale"},
+    "faces-of-death-2026": {"site": "YouTube", "key": "D6ScdXrsTMo", "name": "Trailer"},
+    "evil-dead-burn-2026": {"site": "YouTube", "key": "TnHby2cxJzs", "name": "Official Trailer"},
+    "evil-dead-ii-1987": {"site": "YouTube", "key": "7qBGnzz7mPI", "name": "Trailer #1"},
+}
+
+
 def pick_trailer(videos):
     yt = [v for v in videos if v.get("site") == "YouTube" and v.get("key") and v.get("type") in ("Trailer", "Teaser")]
     if not yt:
@@ -536,7 +547,7 @@ def main():
             "rt": scores.get("rt"), "imdb": scores.get("imdb"), "metacritic": scores.get("metacritic"),
             "tmdbId": tmdb_id, "imdbId": imdb_id, "letterboxd": lb.get("lbUrl") or f["letterboxd"],
             "lbAvg": lb.get("lbAvg"), "lbCount": lb.get("lbCount"),
-            "trailer": pick_trailer((d.get("videos") or {}).get("results") or []),
+            "trailer": TRAILER_OVERRIDES.get(f["slug"]) or pick_trailer((d.get("videos") or {}).get("results") or []),
             "cast": cast, "budget": d.get("budget") or None, "revenue": d.get("revenue") or None,
             "recap": recap(d) or None, "tagline": (d.get("tagline") or "").strip() or None,
             "wikipedia": wikipedia_url(d, f["title"], f["year"]),

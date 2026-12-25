@@ -189,7 +189,7 @@ window.SURVEY = {
    "wikipedia": "https://en.wikipedia.org/wiki/Hellbender_%28film%29",
    "director": "Zelda Adams & Toby Poser & John Adams",
    "runtime": 83,
-   "trailer": "PtxPffFiLo8",
+   "trailer": "zNs_I635KM8",
    "killCount": false
   },
   {
@@ -287,7 +287,7 @@ window.SURVEY = {
    "wikipedia": "https://en.wikipedia.org/wiki/They_Will_Kill_You",
    "director": "Kirill Sokolov",
    "runtime": 94,
-   "trailer": "AqNFJUihSHg",
+   "trailer": "s0PGrtw0X1Q",
    "killCount": false
   },
   {
@@ -385,7 +385,7 @@ window.SURVEY = {
    "wikipedia": "https://en.wikipedia.org/wiki/Faces_of_Death_%282026_film%29",
    "director": "Daniel Goldhaber",
    "runtime": 97,
-   "trailer": "Nl1UfQ_kkmM",
+   "trailer": "D6ScdXrsTMo",
    "killCount": true
   },
   {
@@ -469,7 +469,7 @@ window.SURVEY = {
    "wikipedia": "https://en.wikipedia.org/wiki/Evil_Dead_Burn",
    "director": "Sébastien Vaniček",
    "runtime": 110,
-   "trailer": "nMzhf6qYJ4I",
+   "trailer": "TnHby2cxJzs",
    "killCount": true
   },
   {
@@ -483,7 +483,7 @@ window.SURVEY = {
    "wikipedia": "https://en.wikipedia.org/wiki/Evil_Dead_II",
    "director": "Sam Raimi",
    "runtime": 84,
-   "trailer": "s7WNgzilRBw",
+   "trailer": "7qBGnzz7mPI",
    "killCount": true
   },
   {

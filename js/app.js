@@ -503,7 +503,7 @@
         ${jumpsOK ? `<div class="stat" data-step="3"><div class="num">${BC.totalJumps}</div><div class="lbl">jump scares survived</div></div>
         <div class="stat" data-step="4"><div class="num">${BC.totalMajor}</div><div class="lbl">“major” ones (we screamed)</div></div>` : ''}
       </div>
-      <p class="lede" data-step="5">That’s <b>${BC.perHour.toFixed(1)} kills an hour</b>. ${BC.estimated ? `<span class="dim">(${BC.estimated} film${BC.estimated > 1 ? 's' : ''} had no published count, so we used the group’s estimate.)</span>` : ''}
+      <p class="lede" data-step="${jumpsOK ? 5 : 3}">That’s <b>${BC.perHour.toFixed(1)} kills an hour</b>. ${BC.estimated ? `<span class="dim">(${BC.estimated} film${BC.estimated > 1 ? 's' : ''} had no published count, so we used the group’s estimate.)</span>` : ''}
         ${BC.counted < S.films.length || BC.minimums ? `<span class="dim">Counted for ${BC.counted} of ${S.films.length} films${BC.minimums ? `; ${BC.minimums} of those are minimums, so the real toll is higher` : ''}.</span>` : ''}</p>`, '', { film: BC.deadliest[0] });
 
     const top = BC.deadliest.slice(0, 8);
@@ -959,8 +959,7 @@
         // Only start the trailer once this scene has stayed put for a moment (not while scrubbing past it).
         setTimeout(() => {
           if (!el.isConnected || sceneKey !== key) return;
-          el.append(fr);
-          setTimeout(() => el.classList.add('playing'), 12000); // if YouTube never reports back, show it anyway
+          el.append(fr); // shown only once YouTube says it's playing; until then (or if it never does) the stills carry on
         }, 700);
       }
     }
@@ -978,9 +977,11 @@
   window.addEventListener('message', e => {
     if (!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin)) return;
     let d; try { d = typeof e.data === 'string' ? JSON.parse(e.data) : e.data; } catch { return; }
+    const fr = [...deck.querySelectorAll('iframe')].find(x => x.contentWindow === e.source);
+    // A trailer YouTube won't play here (age-restricted, embedding off, removed): drop it and keep the stills.
+    if (d && d.event === 'onError') { if (fr) fr.remove(); return; }
     const state = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
     if (state !== 1) return;
-    const fr = [...deck.querySelectorAll('iframe')].find(x => x.contentWindow === e.source);
     // YouTube flashes its own play/pause buttons for a few seconds after starting: wait them out.
     if (fr && !fr.dataset.started) { fr.dataset.started = '1'; setTimeout(() => fr.parentElement && fr.parentElement.classList.add('playing'), 3500); }
   });
@@ -1097,12 +1098,14 @@
       else sfx.tick();
     }
   }
+  // A step number with nothing on it would make a tap look dead, so stepping skips over any gaps.
+  const hasStep = k => k === 0 || !!stage.querySelector(`[data-step="${k}"]`);
   function next() {
-    if (step < maxStep()) { step++; applySteps(true); }
+    if (step < maxStep()) { do step++; while (step < maxStep() && !hasStep(step)); applySteps(true); }
     else if (cur < slides.length - 1) { render(cur + 1); /^REEL /.test(slides[cur].chapter) ? sfx.sting() : sfx.clunk(); }
   }
   function prev() {
-    if (step > 0) { step--; applySteps(false); }
+    if (step > 0) { do step--; while (step > 0 && !hasStep(step)); applySteps(false); }
     else if (cur > 0) render(cur - 1, true);
   }
   // T: play the current slide's film trailer full screen, with sound. T or Esc again closes it.
