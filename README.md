@@ -31,6 +31,13 @@ Then open http://localhost:8417.
 | F | Fullscreen |
 | Home / End | First / last slide |
 
+## Tied Spookies
+
+When everyone picks a different film, the slide stamps HUNG JURY. In `wrapped.config.json`, an award can say what happens next:
+
+- `"tiebreak": "highest"` or `"lowest"`: the recount score picks the winner. If the scores tie too, it stays split.
+- `"tieStamp"` and `"tieNote"`: your own words for the stamp and the line under a split award.
+
 ## Film pages
 
 Every film has its own page at `#film/<title>-<year>`, for example `index.html#film/hereditary-2018`.
