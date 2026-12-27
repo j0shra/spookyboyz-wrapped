@@ -96,7 +96,9 @@
       <div class="lc-press blink">${touch ? 'TAP' : 'PRESS ►'} TO ROLL TAPE</div>
       <i data-step="1" class="lc-go"></i>
     </div>`, 'center leader-slide', null, {
+    rerun: true, // coming back to it starts it over, so the play button always plays
     onStep(st, live) {
+      if (st < 1 && slideCleanup) { slideCleanup(); slideCleanup = null; } // backed out: stop the countdown
       if (st < 1 || !live) return;
       const posters = leaderPosters;
       const box = stage.querySelector('.lc-poster'), num = stage.querySelector('.lc-num');
@@ -109,7 +111,11 @@
         if (left !== last) { last = left; num.textContent = Math.max(left, 1); sfx.leader(left); }
         if (el >= total) { clearInterval(timer); slideCleanup = null; render(cur + 1); sfx.sting(); }
       }, 230);
-      slideCleanup = () => clearInterval(timer);
+      slideCleanup = () => {
+        clearInterval(timer);
+        stage.querySelector('.leader').classList.remove('rolling');
+        box.style.backgroundImage = ''; num.textContent = '10';
+      };
     },
   });
 
@@ -894,10 +900,10 @@
     seen.add(cur);
     try { localStorage.setItem('spookyboyz-seen', JSON.stringify([...seen])); } catch {}
     const s = slides[cur];
-    closeTrailer();
     stage.innerHTML = `<div class="slide ${s.cls}">${s.html}</div>`;
+    closeTrailer();
     setScene(sceneFor(cur), /\bcenter\b/.test(s.cls));
-    step = atEnd ? maxStep() : 0;
+    step = atEnd && !s.rerun ? maxStep() : 0;
     stage.scrollTop = 0;
     applySteps(false);
     fit();
@@ -954,6 +960,7 @@
         const at = 12 + ([...f.slug].reduce((h, c) => h + c.charCodeAt(0), 0) % 40);
         const src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(f.trailer.key)}?autoplay=1&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&rel=0&playsinline=1&loop=1&playlist=${encodeURIComponent(f.trailer.key)}&start=${at}&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
         const fr = document.createElement('iframe');
+        fr.startAt = at;
         fr.src = src; fr.tabIndex = -1; fr.title = ''; fr.allow = 'autoplay; encrypted-media';
         fr.addEventListener('load', () => fr.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: key, channel: 'widget' }), '*'));
         // Only start the trailer once this scene has stayed put for a moment (not while scrubbing past it).
@@ -981,10 +988,34 @@
     // A trailer YouTube won't play here (age-restricted, embedding off, removed): drop it and keep the stills.
     if (d && d.event === 'onError') { if (fr) fr.remove(); return; }
     const state = d && (d.event === 'onStateChange' ? d.info : d.info && d.info.playerState);
-    if (state !== 1) return;
-    // YouTube flashes its own play/pause buttons for a few seconds after starting: wait them out.
-    if (fr && !fr.dataset.started) { fr.dataset.started = '1'; setTimeout(() => fr.parentElement && fr.parentElement.classList.add('playing'), 3500); }
+    if (!fr || !d) return;
+    // YouTube captions muted clips by itself (cc_load_policy=0 doesn't stop it), so switch its captions off once they load.
+    if (state === 1 || d.event === 'apiInfoDelivery') tell(fr, 'unloadModule', 'captions');
+    if (state === 1) showClip(fr); else if (typeof state === 'number') hideClip(fr);
+    // Loop it ourselves just before the end: YouTube's own loop goes black, shows its buttons and starts from the logos.
+    const info = d.info && typeof d.info === 'object' ? d.info : {};
+    if (info.duration) fr.duration = info.duration;
+    if (!fr.looping && fr.duration > fr.startAt + 15 && info.currentTime > fr.duration - 5) {
+      fr.looping = true;
+      hideClip(fr);
+      setTimeout(() => { // once it has faded out
+        if (!fr.isConnected) return;
+        tell(fr, 'seekTo', fr.startAt, true);
+        showClip(fr);
+        setTimeout(() => { fr.looping = false; }, 3000); // ignore times reported from before the jump
+      }, 1900);
+    }
   });
+  function tell(fr, func, ...args) { fr.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), '*'); }
+  // YouTube flashes its own play/pause buttons for a few seconds whenever a clip starts or stalls, so the stills
+  // stand in until it has been playing for a moment.
+  function showClip(fr) {
+    if (!fr.reveal) fr.reveal = setTimeout(() => fr.parentElement && fr.parentElement.classList.add('playing'), 3500);
+  }
+  function hideClip(fr) {
+    clearTimeout(fr.reveal); fr.reveal = 0;
+    fr.parentElement.classList.remove('playing');
+  }
 
   // Jump straight to a slide: from the tracker, the chapter list or the keyboard.
   function jump(i) { render(i, seen.has(i)); }
@@ -1058,6 +1089,8 @@
     if (h > avail) sl.style.zoom = String(Math.max(0.55, avail / h));
   }
   window.addEventListener('resize', fit);
+  // The feature's logo sets the slide's height, and the first time it's still loading when the slide is measured.
+  stage.addEventListener('load', e => { if (e.target.matches('.fy-logo')) fit(); }, true);
   // Phones: long slides scroll, so say so once everything on the slide is out and some of it is still below the fold.
   const more = $('#more');
   function moreCue() {
@@ -1071,19 +1104,24 @@
   window.addEventListener('blur', () => setTimeout(() => {
     if (document.activeElement && document.activeElement.tagName === 'IFRAME') { document.activeElement.blur(); window.focus(); }
   }, 0));
+  // A revealed .tv starts its trailer (with sound: the key press counts as the user's go-ahead). Hiding it, or covering
+  // the slide with the full-screen trailer, a film page or the Courtroom, stops it, so nothing plays out of sight.
+  function syncTv() {
+    const covered = !tvEl.hidden || !filmEl.hidden || !court.hidden;
+    stage.querySelectorAll('.tv[data-yt]').forEach(e => {
+      const want = e.classList.contains('on') && !covered, playing = e.querySelector('iframe');
+      if (want && !playing) e.innerHTML = `<iframe src="${ytSrc(e.dataset.yt, true)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Trailer"></iframe>`;
+      if (!want && playing) e.innerHTML = '';
+    });
+  }
   function applySteps(withSound) {
     let newest = null;
     stage.querySelectorAll('[data-step]').forEach(e => {
       const on = +e.dataset.step <= step;
       if (on && !e.classList.contains('on') && +e.dataset.step === step) newest = e;
       e.classList.toggle('on', on);
-      // A revealed .tv starts its trailer (with sound: the key press counts as the user's go-ahead); hiding it stops it.
-      if (e.dataset.yt) {
-        const playing = e.querySelector('iframe');
-        if (on && !playing) e.innerHTML = `<iframe src="${ytSrc(e.dataset.yt, true)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="Trailer"></iframe>`;
-        if (!on && playing) e.innerHTML = '';
-      }
     });
+    syncTv();
     hideHover();
     // A revealed [data-scene] (an award winner, say) swaps in that film's trailer; a playing trailer with sound quiets the deck.
     const sc = [...stage.querySelectorAll('[data-scene]')].filter(e => e.classList.contains('on') || !e.dataset.step).pop();
@@ -1112,11 +1150,12 @@
   const tvEl = document.createElement('div');
   tvEl.id = 'trailerbox'; tvEl.hidden = true;
   document.body.appendChild(tvEl);
-  function closeTrailer() { tvEl.hidden = true; tvEl.innerHTML = ''; }
+  function closeTrailer() { tvEl.hidden = true; tvEl.innerHTML = ''; syncTv(); }
   function openTrailer(f) {
     if (!f || !f.trailer || f.trailer.site !== 'YouTube') return false;
     tvEl.innerHTML = `<div class="tb-head"><b>${esc(f.title)}</b> <span class="dim">· T or Esc to close</span></div><iframe src="${ytSrc(f.trailer.key, true)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${esc(f.title)} trailer"></iframe>`;
     tvEl.hidden = false;
+    syncTv();
     return true;
   }
   tvEl.addEventListener('click', closeTrailer);
@@ -1173,6 +1212,7 @@
   }
   function toggleCourt(show = court.hidden) {
     court.hidden = !show;
+    syncTv();
     if (show) renderCourt();
   }
   court.addEventListener('click', e => {
@@ -1294,6 +1334,7 @@
     filmCur = f;
     filmEl.innerHTML = filmHtml(f);
     filmEl.hidden = false;
+    syncTv();
     filmEl.scrollTop = 0;
     document.title = `${f.title} · Spookyboyz Wrapped`;
   }
@@ -1305,7 +1346,7 @@
     const m = location.hash.match(/^#film\/(.+)$/);
     const f = m && bySlug[decodeURIComponent(m[1])];
     if (f) { if (fromApp && filmEl.hidden) filmFromApp = true; showFilm(f); return; }
-    if (!filmEl.hidden) { filmEl.hidden = true; filmCur = null; filmFromApp = false; document.title = 'Spookyboyz Wrapped'; }
+    if (!filmEl.hidden) { filmEl.hidden = true; filmEl.innerHTML = ''; syncTv(); filmCur = null; filmFromApp = false; document.title = 'Spookyboyz Wrapped'; }
     const n = parseInt(location.hash.slice(1), 10);
     if (n && n - 1 !== cur) render(n - 1);
   }
@@ -1317,10 +1358,17 @@
   });
 
   // ---------- Input ----------
+  let tabbed = false; // focus was last moved with Tab, not the mouse
+  document.addEventListener('pointerdown', () => { tabbed = false; }, true);
   document.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
-    if (!tvEl.hidden && (k === 't' || k === 'T' || k === 'Escape')) return closeTrailer();
+    if (k === 'Tab') tabbed = true;
+    if (!tvEl.hidden && k !== 'f' && k !== 'F') { // the full-screen trailer covers the show, so the show gets no other keys
+      if (k === 't' || k === 'T' || k === 'Escape') closeTrailer();
+      if (k === ' ' || k === 'Enter') e.preventDefault();
+      return;
+    }
     if (k === 'm' || k === 'M') return toggleMute();
     if (!cardEl.hidden) { if (k === 'Escape') closeCard(); return; }
     if (!menu.hidden) { if (k === 'Escape' || k === 'g' || k === 'G') openMenu(false); return; }
@@ -1350,6 +1398,8 @@
       }
       return;
     }
+    // Someone who tabbed to a button or link means to press it. (A clicked button keeps focus too, but then the keys drive the show.)
+    if (tabbed && document.activeElement.matches(k === 'Enter' ? 'button, a' : k === ' ' ? 'button' : ':not(*)')) return;
     if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); next(); }
     else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
     else if (k === 'Home') jump(0);
