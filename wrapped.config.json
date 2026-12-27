@@ -28,7 +28,8 @@
     },
     {
       "category": "Best Villain",
-      "blurb": "Most iconic menace of the year."
+      "blurb": "Most iconic menace of the year.",
+      "tiebreak": "highest"
     },
     {
       "category": "Most Likely to Haunt Your Dreams",
@@ -40,7 +41,8 @@
       "exclude": [
         "the-yeti-2026"
       ],
-      "note": "Except The Yeti. We've already been trying to delete that movie."
+      "note": "Except The Yeti. We've already been trying to delete that movie.",
+      "tiebreak": "lowest"
     },
     {
       "category": "Force On a Non-Horror Friend",
@@ -52,7 +54,8 @@
     },
     {
       "category": "Deserved to Die First",
-      "blurb": "The film with the character we were all rooting against."
+      "blurb": "The film with the character we were all rooting against.",
+      "tieNote": "The jury is hung. Argue it out on the couch."
     },
     {
       "category": "Best Ending",
@@ -60,11 +63,14 @@
     },
     {
       "category": "Most Rewatchable",
-      "blurb": "We'd put it on again tonight."
+      "blurb": "We'd put it on again tonight.",
+      "tiebreak": "highest"
     },
     {
       "category": "I'd Die First in This One",
-      "blurb": "No chance. Not even past the opening scene."
+      "blurb": "No chance. Not even past the opening scene.",
+      "tieStamp": "EVERYBODY DIES",
+      "tieNote": "Three films, three bodies. Nobody makes it to the credits."
     },
     {
       "category": "Worst Pick of the Year",

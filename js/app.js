@@ -781,9 +781,22 @@
       }).join('');
       const w = a.winners;
       const n = a.ranked[0][1].length;
-      add('THE SPOOKIES', `
-        <div class="center"><div class="kicker">And the Spookie goes to…</div><h2>${esc(a.category)}</h2><p class="lede">${esc(a.blurb)}</p>${a.note ? `<p class="dim">${esc(a.note)}</p>` : ''}</div>
-        <div class="ballots">${cards}</div>
+      const head = `<div class="center"><div class="kicker">And the Spookie goes to…</div><h2>${esc(a.category)}</h2><p class="lede">${esc(a.blurb)}</p>${a.note ? `<p class="dim">${esc(a.note)}</p>` : ''}</div>
+        <div class="ballots">${cards}</div>`;
+      if (w.length > 1 && !isPerson) {
+        // Nobody agreed: the jury is hung. Some awards then go to the recount score; the rest stay split.
+        const run = a.runoff, films = w;
+        add('THE SPOOKIES', `${head}
+        <div class="hung"><div class="stamp" data-step="${step + 1}">${esc(a.tieStamp || 'HUNG JURY')}</div></div>
+        <div class="runoff" data-step="${step + 2}"${!run && bySlug[films[0].slug] ? ` data-scene="${esc(films[0].slug)}"` : ''}>
+          ${run ? `<div class="kicker">Tiebreaker: ${a.tiebreak} recount score wins</div>` : ''}
+          <div class="ro-films">${films.map(f => `<div class="ro-film ${run && f === run.champ ? 'champ' : ''}">${pimg(f, 'pmd')}<div>${run ? `<b>${f.recount.toFixed(2)}★</b>` : ''}<span>${esc(f.title)}</span></div></div>`).join('')}</div>
+          ${run ? '' : `<p class="lede">${esc(a.tieNote || 'The jury is hung.')}</p>`}
+        </div>
+        ${run ? `<div class="winner" data-step="${step + 3}" data-scene="${esc(run.champ.slug)}"><h2>🏆 ${esc(run.champ.title)}</h2></div>` : ''}`);
+        return;
+      }
+      add('THE SPOOKIES', `${head}
         <div class="winner" data-step="${step + 1}"${(() => { const wf = !isPerson && w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).find(Boolean); return wf ? ` data-scene="${esc(wf.slug)}"` : ''; })()}>${isPerson ? '' : prow(w.map(x => S.films.find(f => f.title.toLowerCase() === String(x.title).toLowerCase())).filter(Boolean), 'center')}<div class="trophy">${isPerson ? '🍅' : '🏆'}</div>
           <h2${w.length > 1 ? ' class="tie"' : ''}>${isPerson ? w.map(x => (x.member ? `<span style="color:${x.member.color}">${esc(x.title)}</span>` : esc(x.title))).join(' & ') : w.map(x => esc(x.title)).join(' & ')}</h2>
           <p class="dim">${w.length > 1 ? `A ${w.length === 2 ? '' : w.length === 3 ? 'three-way ' : `${w.length}-way `}tie · ${n} vote${n > 1 ? 's' : ''} each` : `${n} vote${n > 1 ? 's' : ''}`}</p></div>`);

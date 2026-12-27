@@ -3032,6 +3032,7 @@ window.WRAPPED = {
   {
    "category": "Best Villain",
    "blurb": "Most iconic menace of the year.",
+   "tiebreak": "highest",
    "ballots": {
     "josh": "Bring Her Back",
     "eric": "Obsession",
@@ -3054,6 +3055,7 @@ window.WRAPPED = {
     "the-yeti-2026"
    ],
    "note": "Except The Yeti. We've already been trying to delete that movie.",
+   "tiebreak": "lowest",
    "ballots": {
     "josh": "Ice Cream Man",
     "eric": "They Call Me Macho Woman",
@@ -3081,6 +3083,7 @@ window.WRAPPED = {
   {
    "category": "Deserved to Die First",
    "blurb": "The film with the character we were all rooting against.",
+   "tieNote": "The jury is hung. Argue it out on the couch.",
    "ballots": {
     "josh": "The Toxic Avenger",
     "eric": "Send Help",
@@ -3099,6 +3102,7 @@ window.WRAPPED = {
   {
    "category": "Most Rewatchable",
    "blurb": "We'd put it on again tonight.",
+   "tiebreak": "highest",
    "ballots": {
     "josh": "Jackass: Best and Last",
     "eric": "They Will Kill You",
@@ -3108,6 +3112,8 @@ window.WRAPPED = {
   {
    "category": "I'd Die First in This One",
    "blurb": "No chance. Not even past the opening scene.",
+   "tieStamp": "EVERYBODY DIES",
+   "tieNote": "Three films, three bodies. Nobody makes it to the credits.",
    "ballots": {
     "josh": "Resident Evil",
     "eric": "Until Dawn",

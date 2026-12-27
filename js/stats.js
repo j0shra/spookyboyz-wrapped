@@ -211,7 +211,14 @@ function computeStats(D) {
     const ranked = Object.entries(tally).sort((x, y) => y[1].length - x[1].length);
     const top = ranked[0][1].length;
     const win = ranked.filter(r => r[1].length === top);
-    return { ...a, ranked, winners: a.type === 'person'
+    // A tie can go to the recount: "tiebreak" says whether the highest or lowest score takes it. Compared as shown, to two decimals.
+    let runoff = null;
+    if (win.length > 1 && a.tiebreak && win.every(r => titleMap[r[0]])) {
+      const sc = f => +f.recount.toFixed(2);
+      const order = win.map(r => titleMap[r[0]]).sort((x, y) => (a.tiebreak === 'lowest' ? sc(x) - sc(y) : sc(y) - sc(x)));
+      if (sc(order[0]) !== sc(order[1])) runoff = { order, champ: order[0] };
+    }
+    return { ...a, ranked, runoff, winners: a.type === 'person'
       ? win.map(r => ({ title: (mById[r[0]] || { name: r[0] }).name, member: mById[r[0]] }))
       : win.map(r => titleMap[r[0]] || { title: r[0] }) };
   });
