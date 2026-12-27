@@ -33,14 +33,14 @@ VALID_SCORES = {x / 2 for x in range(1, 11)}  # 0.5 … 5.0
 
 
 def read_data(path):
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8-sig")
     start = text.index(PREFIX) + len(PREFIX)
     return json.loads(text[start:].rstrip().rstrip(";"))
 
 
 def write_data(path, data):
     path.write_text("// Votes loaded by scripts/import_ballots.py from sealed survey ballots.\n"
-                    + PREFIX + json.dumps(data, indent=1, ensure_ascii=False) + ";\n")
+                    + PREFIX + json.dumps(data, indent=1, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 
 def parse_time(s):
@@ -99,7 +99,7 @@ def load_ballots(paths, problems):
     for p in paths:
         if p == "-":
             if sys.stdin.isatty():
-                print("Paste the ballot codes (whole texts are fine), then press Ctrl-D:", file=sys.stderr)
+                print("Paste the ballot codes (whole texts are fine), then press Ctrl-D (on Windows: Ctrl-Z, then Enter):", file=sys.stderr)
             yield from read_codes(sys.stdin.read(), "pasted text", problems)
             continue
         p = Path(p).expanduser()
@@ -110,12 +110,12 @@ def load_ballots(paths, problems):
                 continue
             if f.suffix.lower() == ".json":
                 try:
-                    yield json.loads(f.read_text()), f.name
+                    yield json.loads(f.read_text(encoding="utf-8-sig")), f.name
                 except json.JSONDecodeError as e:
                     problems.append(f"{f.name}: not valid JSON ({e})")
                 continue
             if f.suffix.lower() != ".csv":
-                yield from read_codes(f.read_text(encoding="utf-8", errors="replace"), f.name, problems)
+                yield from read_codes(f.read_text(encoding="utf-8-sig", errors="replace"), f.name, problems)
                 continue
             with f.open(newline="", encoding="utf-8-sig") as fh:
                 for i, row in enumerate(csv.reader(fh), start=1):
@@ -135,7 +135,7 @@ def load_summaries(path, films, members, problems):
     """Written summaries of what people said: {"overall": text, "people": {member: text}, "films": {slug: text}}."""
     if not path.exists():
         return None
-    raw = json.loads(path.read_text())
+    raw = json.loads(path.read_text(encoding="utf-8-sig"))
     for kind, known in (("people", members), ("films", films)):
         for key in raw.get(kind) or {}:
             if key not in known:
@@ -146,6 +146,8 @@ def load_summaries(path, films, members, problems):
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")  # a title the terminal can't show shouldn't stop the run
+    sys.stdin.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sources", nargs="+", help="'-' to paste ballot codes, or text files of codes, ballot .json files, Sheet CSV exports, or a folder of them")
     ap.add_argument("--data", default=ROOT / "js" / "data.js", type=Path, help="data file to read (default js/data.js)")

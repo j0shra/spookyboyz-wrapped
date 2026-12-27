@@ -54,7 +54,7 @@ OUTSIDE_COLUMNS = ["slug", "title", "year", "picked_by", "subgenre", "kills", "k
 def load_env():
     env = ROOT / ".env"
     if env.exists():
-        for line in env.read_text().splitlines():
+        for line in env.read_text(encoding="utf-8-sig").splitlines():
             if "=" in line and not line.lstrip().startswith("#"):
                 k, v = line.split("=", 1)
                 os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
@@ -65,7 +65,7 @@ def http_json(url, headers=None):
     key = hashlib.sha1((url + json.dumps(headers or {}, sort_keys=True)).encode()).hexdigest()
     path = CACHE / f"{key}.json"
     if path.exists() and not REFRESH:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8-sig"))
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json", **(headers or {})})
     for attempt in range(5):
         try:
@@ -81,7 +81,7 @@ def http_json(url, headers=None):
                 continue
             raise RuntimeError(f"HTTP {e.code} from {urllib.parse.urlsplit(url).netloc}") from None
     CACHE.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data))
+    path.write_text(json.dumps(data), encoding="utf-8")
     return data
 
 
@@ -105,7 +105,7 @@ def http_text(url, min_gap=1.5):
     key = hashlib.sha1(("text:" + url).encode()).hexdigest()
     path = CACHE / f"{key}.json"
     if path.exists() and not REFRESH:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8-sig"))
     time.sleep(min_gap)
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
     try:
@@ -116,7 +116,7 @@ def http_text(url, min_gap=1.5):
             raise RuntimeError(f"HTTP {e.code} from {urllib.parse.urlsplit(url).netloc}") from None
         page = None
     CACHE.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(page))
+    path.write_text(json.dumps(page), encoding="utf-8")
     return page
 
 
@@ -426,7 +426,7 @@ def write_outside(path, films, existing):
     rows = [existing.get(f["slug"]) or {"slug": f["slug"], "title": f["title"], "year": f["year"]} for f in films]
     rows += [r for s, r in existing.items() if s not in {f["slug"] for f in films}]  # never drop someone's typing
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="") as fh:
+    with path.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=OUTSIDE_COLUMNS, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
@@ -435,7 +435,7 @@ def write_outside(path, films, existing):
 def read_existing(path):
     if not path.exists():
         return None
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8-sig")
     try:
         return json.loads(text[text.index(PREFIX) + len(PREFIX):].rstrip().rstrip(";"))
     except ValueError:
@@ -444,6 +444,7 @@ def read_existing(path):
 
 # ---------- main ----------
 def main():
+    sys.stdout.reconfigure(errors="replace")  # a title the terminal can't show shouldn't stop the run
     global REFRESH
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("letterboxd", help="unzipped Letterboxd export folder, or its diary.csv")
@@ -457,7 +458,7 @@ def main():
     REFRESH = args.refresh
 
     load_env()
-    cfg = json.loads(args.config.read_text())
+    cfg = json.loads(args.config.read_text(encoding="utf-8-sig"))
     tmdb_key = os.environ.get("TMDB_API_KEY", "").strip()
     if not tmdb_key:
         sys.exit("TMDB_API_KEY isn't set. Copy .env.example to .env and add your free TMDB key.")
@@ -593,7 +594,7 @@ def main():
         data["summaries"] = existing["summaries"]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("// Built by scripts/build_data.py from the Letterboxd export, TMDB, OMDb and fanart.tv.\n"
-                        + PREFIX + json.dumps(data, indent=1, ensure_ascii=False) + ";\n")
+                        + PREFIX + json.dumps(data, indent=1, ensure_ascii=False) + ";\n", encoding="utf-8")
     survey = {
         "group": cfg["group"], "year": cfg["year"], "sample": False, "members": cfg["members"],
         # killCount false = no kill count yet, so the ballot skips the kill guess for it (the count itself stays secret).
@@ -608,7 +609,7 @@ def main():
     }
     (args.out.parent / "survey-films.js").write_text(
         "// Built by scripts/build_data.py. Films for the survey; contains NO votes.\n"
-        "window.SURVEY = " + json.dumps(survey, indent=1, ensure_ascii=False) + ";\n")
+        "window.SURVEY = " + json.dumps(survey, indent=1, ensure_ascii=False) + ";\n", encoding="utf-8")
     write_outside(args.outside, out_films, outside)
 
     # ---------- report ----------

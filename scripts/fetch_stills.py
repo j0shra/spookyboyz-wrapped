@@ -18,6 +18,7 @@ import build_data as bd  # noqa: E402  (TMDB client, cache, download helper)
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")  # a title the terminal can't show shouldn't stop the run
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--per", type=int, default=3, help="stills per film (default 3)")
     ap.add_argument("--data", default=bd.ROOT / "js" / "data.js", type=Path)
@@ -28,7 +29,7 @@ def main():
     if not key:
         sys.exit("TMDB_API_KEY is missing from .env")
     tmdb = bd.TMDB(key)
-    t = args.data.read_text()
+    t = args.data.read_text(encoding="utf-8-sig")
     films = json.loads(t[t.index("{"):t.rindex("}") + 1])["films"]
 
     stills = {}
@@ -50,7 +51,7 @@ def main():
 
     out = bd.ROOT / "js" / "stills.js"
     out.write_text("// Extra film stills for the moving backgrounds. Made by scripts/fetch_stills.py.\nwindow.STILLS = "
-                   + json.dumps(stills, indent=1) + ";\n")
+                   + json.dumps(stills, indent=1) + ";\n", encoding="utf-8")
     print(f"\nWrote {out.relative_to(bd.ROOT)}: {sum(map(len, stills.values()))} stills for {len(stills)} films.")
 
 
