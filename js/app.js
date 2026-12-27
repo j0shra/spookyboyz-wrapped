@@ -40,7 +40,7 @@
   const svgPoster = (f, x, y, w = 30) => f && f.poster ? `<image ${hov(f)} href="${esc(f.poster)}" x="${x - w / 2}" y="${y - w * 0.75}" width="${w}" height="${w * 1.5}" preserveAspectRatio="xMidYMid slice"/><rect x="${x - w / 2}" y="${y - w * 0.75}" width="${w}" height="${w * 1.5}" fill="none" stroke="#fff" stroke-width="1.5"/>` : '';
   const prow = (list, cls = '') => `<div class="prow ${cls}">${list.map(f => pimg(f, 'pmd')).join('')}</div>`;
   const chip = (f, text) => `<span class="chip">${pimg(f, 'pth')}<span>${text}</span></span>`;
-  const ytSrc = (key, sound) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0&playsinline=1&modestbranding=1${sound ? '' : `&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(key)}&start=8`}`;
+  const ytSrc = (key, sound) => `https://www.youtube-nocookie.com/embed/${encodeURIComponent(key)}?autoplay=1&rel=0&playsinline=1&modestbranding=1${sound ? `&enablejsapi=1${muted ? '&mute=1' : ''}` : `&mute=1&controls=0&loop=1&playlist=${encodeURIComponent(key)}&start=8`}`;
   // A film's trailer, playing with sound once its step is revealed (see applySteps).
   const tv = (f, stepN) => f.trailer && f.trailer.site === 'YouTube'
     ? `<div class="tv" data-step="${stepN}" data-yt="${esc(f.trailer.key)}" style="--bd:${cssUrl(f.backdrop || f.poster || '')}"></div>` : '';
@@ -103,10 +103,14 @@
       const posters = leaderPosters;
       const box = stage.querySelector('.lc-poster'), num = stage.querySelector('.lc-num');
       stage.querySelector('.leader').classList.add('rolling');
-      const t0 = performance.now(), total = 10000;
-      let last = -1, pi = 0;
+      const total = 10000;
+      let t0 = performance.now(), seenAt = t0, last = -1, pi = 0;
       const timer = setInterval(() => {
-        const el = performance.now() - t0, left = Math.ceil((total - el) / 1000);
+        const now = performance.now(), covered = [menu, court, filmEl, cardEl, tvEl].some(e => !e.hidden);
+        if (covered) t0 += now - seenAt; // hold the count while something is open on top of it
+        seenAt = now;
+        if (covered) return;
+        const el = now - t0, left = Math.ceil((total - el) / 1000);
         box.style.backgroundImage = `url('${posters[pi++ % posters.length]}')`;
         if (left !== last) { last = left; num.textContent = Math.max(left, 1); sfx.leader(left); }
         if (el >= total) { clearInterval(timer); slideCleanup = null; render(cur + 1); sfx.sting(); }
@@ -777,7 +781,7 @@
         const t = isPerson ? (M(raw) ? M(raw).name : raw) : raw;
         step++;
         return `<div class="vote" style="--c:${m.color}"><div class="name">${esc(m.name)}</div>
-          <div class="flip" data-step="${step}"><div class="inner"><div class="face"><div class="score">${esc(t)}</div></div><div class="face back">?</div></div></div></div>`;
+          <div class="flip" data-step="${step}"><div class="inner"><div class="face"><div class="score">${esc(t).replace(/\//g, '/<wbr>')}</div></div><div class="face back">?</div></div></div></div>`;
       }).join('');
       const w = a.winners;
       const n = a.ranked[0][1].length;
@@ -1357,7 +1361,9 @@
   }
   function route(fromApp) {
     const m = location.hash.match(/^#film\/(.+)$/);
-    const f = m && bySlug[decodeURIComponent(m[1])];
+    let slug = m && m[1];
+    try { slug = m && decodeURIComponent(slug); } catch {} // a mangled link is just an unknown film
+    const f = m && bySlug[slug];
     if (f) { if (fromApp && filmEl.hidden) filmFromApp = true; showFilm(f); return; }
     if (!filmEl.hidden) { filmEl.hidden = true; filmEl.innerHTML = ''; syncTv(); filmCur = null; filmFromApp = false; document.title = 'Spookyboyz Wrapped'; }
     const n = parseInt(location.hash.slice(1), 10);
@@ -1422,6 +1428,7 @@
     muted = !muted;
     try { localStorage.setItem('spookyboyz-muted', muted ? '1' : '0'); } catch {}
     showMute();
+    document.querySelectorAll('.tv iframe, #trailerbox iframe').forEach(fr => tell(fr, muted ? 'mute' : 'unMute')); // trailers too
   }
   function showMute() { $('#muteTag').hidden = !muted; $('#soundBtn').textContent = muted ? '🔇' : '🔊'; }
   $('#soundBtn').addEventListener('click', toggleMute);
