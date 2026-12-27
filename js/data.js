@@ -638,7 +638,7 @@ window.WRAPPED = {
     "wilson": 3.5
    },
    "quotes": {
-    "josh": "Lowered by half of a star because its forgettable",
+    "josh": "Lowered by half of a star because it's forgettable",
     "wilson": "Good little romhorror"
    },
    "killGuesses": {
@@ -803,7 +803,7 @@ window.WRAPPED = {
     "wilson": 3.0
    },
    "quotes": {
-    "josh": "This franchise kind of stinlks"
+    "josh": "This franchise kind of stinks"
    },
    "killGuesses": {
     "josh": 7,
@@ -1091,7 +1091,7 @@ window.WRAPPED = {
     "wilson": 0.5
    },
    "quotes": {
-    "wilson": "Garbage adaption and movie"
+    "wilson": "Garbage adaptation and movie"
    },
    "killGuesses": {
     "josh": 8,
@@ -1322,7 +1322,7 @@ window.WRAPPED = {
     "wilson": 3.5
    },
    "quotes": {
-    "josh": "Better than the rest of the franchsie",
+    "josh": "Better than the rest of the franchise",
     "eric": "Redeemed the series, deserves a bump"
    },
    "killGuesses": {
@@ -1878,7 +1878,7 @@ window.WRAPPED = {
     "wilson": 2.5
    },
    "quotes": {
-    "eric": "Completely forgettable probably held up by Willys vote",
+    "eric": "Completely forgettable probably held up by Willy's vote",
     "wilson": "Mid I was over hyped, love the series"
    },
    "killGuesses": {
@@ -2114,7 +2114,7 @@ window.WRAPPED = {
     "wilson": 3.0
    },
    "quotes": {
-    "josh": "Upped because its unique and the bad guy is pretty bad",
+    "josh": "Upped because it's unique and the bad guy is pretty bad",
     "wilson": "Jai courtney"
    },
    "killGuesses": {
@@ -2279,7 +2279,7 @@ window.WRAPPED = {
    },
    "quotes": {
     "eric": "Cool idea, loved the audio. Deserves a .5 bump",
-    "wilson": "Understand what it wanted to be, still didn't like ot"
+    "wilson": "Understand what it wanted to be, still didn't like it"
    },
    "killGuesses": {
     "josh": 1,
@@ -2900,7 +2900,7 @@ window.WRAPPED = {
     "wilson": 5.0
    },
    "quotes": {
-    "wilson": "Not the best adaption still a good movie"
+    "wilson": "Not the best adaptation still a good movie"
    },
    "killGuesses": {},
    "dog": true
@@ -3008,7 +3008,7 @@ window.WRAPPED = {
     "wilson": 3.0
    },
    "quotes": {
-    "wilson": "More lor"
+    "wilson": "More lore"
    },
    "killGuesses": {
     "josh": 3,
@@ -5739,7 +5739,7 @@ window.WRAPPED = {
    "they-will-kill-you-2026": "Probably Eric's favorite movie of the year, with a 5.0 to prove it. Wilson's full review: \"Beatz.\"",
    "send-help-2026": "Josh bumped it for being something different. Eric's take, in full: \"Rachel, let me be your Mr. McAdams.\"",
    "lee-cronin-s-the-mummy-2026": "Nobody expected much. Josh walked out with a 4.5, and Wilson admits it's better than he thought, even if it's not the Mummy.",
-   "scream-7-2026": "Eric guessed the night's 3.0 was \"probably held up by Willys vote.\" The recount says Wilson gave it a 2.5. It was Josh.",
+   "scream-7-2026": "Eric guessed the night's 3.0 was \"probably held up by Willy's vote.\" The recount says Wilson gave it a 2.5. It was Josh.",
    "faces-of-death-2026": "Josh bumped it for being a good reboot. Eric: \"Was fun.\"",
    "dangerous-animals-2025": "Josh bumped it to 4.0 for being unique and for a properly bad bad guy. Wilson's review: \"Jai courtney.\"",
    "jackass-best-and-last-2026": "Wilson wanted more stunts and less nostalgia. Eric is counting Vito in his death count whether that's allowed or not.",
